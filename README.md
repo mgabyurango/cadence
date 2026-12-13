@@ -38,6 +38,7 @@ python3 -m venv .venv && .venv/bin/pip install -r etl/requirements.txt
 # 3. Servicio de IA (en otra terminal)
 .venv/bin/pip install -r services/ai/requirements.txt
 cd services/ai && ../../.venv/bin/uvicorn app.main:app --reload --port 8000
+.venv/bin/python etl/sembrar_casos.py      # desde la raíz, con el ai-service arriba: casos de la Liga desde quejas reales (quedan en revisión)
 
 # 4. Web (en otra terminal)
 cd apps/web && cp .env.example .env.local && npm install && npm run dev
@@ -62,7 +63,8 @@ cd apps/extension && npm test   # lógica de las pausas de Lucero (node --test, 
 
 - `apps/web/tests/unit/`: formato de números y fechas, diagnóstico de entidades, informes (validación y errores del ai-service) y una regla anti-hidratación: ningún componente de cliente puede usar `toLocaleString` (Node y el navegador formatean distinto y React se rompe). Usa `src/lib/formato.ts`.
 - `apps/web/tests/integracion/`: corre todas las consultas de los tableros y calcula los hechos del informe para **todas** las entidades. Si no hay base con datos, se saltan solos.
-- `services/ai/tests/`: endpoints con el modelo reemplazado por un doble (informe, reglas de Lucero, reintento, rechazo).
+- `services/ai/tests/`: endpoints con el modelo reemplazado por un doble (informe, reglas de Lucero, reintento, rechazo, caso desde encuestas).
+- `etl/tests/`: sin red ni base (`cd etl && python -m pytest -q tests`): emparejamiento SIGEP y la anonimización y agrupación de `sembrar_casos.py`.
 - GitHub Actions (`.github/workflows/tests.yml`) corre `tsc`, lint y los tests en cada PR.
 
 ## Usuarios y acceso
@@ -124,6 +126,18 @@ echo 'CROMA_API_KEY=...' >> .env                 # llave del equipo
 Llena `core.entidad.planta_sigep_servidores`, `planta_sigep_contratistas` y `planta_sigep_as_of`. Solo guarda **conteos**: pide 1 resultado por página y no escribe datos de personas. Respeta el límite de 100 llamadas al día por endpoint (cuenta en `data/cache/`, ignorado por git); cada entidad gasta 2, así que unas 47 por día y el resto al día siguiente. Croma cuenta hasta 1.000 personas por consulta: si una entidad tiene más, queda marcado `planta_sigep_minimo`. Si una entidad no se empareja sola, se agrega a `MANUAL` en el script.
 
 **Hallazgo (12 dic 2026):** las 54 entidades se emparejan con su código SIGEP y NIT, pero el directorio de personas de SIGEP en Croma está muy incompleto (2 personas en la Secretaría General, 0 en Hacienda, máximo 14 en las 47 revisadas). Por eso el script **no guarda conteos por debajo de 20 personas** (`MINIMO_CREIBLE`) y solo anota la fecha de revisión para no gastar llamadas otra vez en 7 días. La planta de referencia para la meta del 10 % sigue siendo la nómina de atención que carga el enlace (como prevé `docs/ARQUITECTURA.md`).
+
+### Casos sembrados desde las encuestas (Liga Confía)
+
+`etl/sembrar_casos.py` toma las quejas reales de `staging.encuesta_canal_respuesta`: la razón de «no resuelto» y las observaciones, solo de personas insatisfechas (no resuelto, no recomendaría o alguna nota de 1 a 3). Las anonimiza antes de que salgan de la base: borra correos, enlaces, números de 4 o más dígitos (documentos, radicados, teléfonos) y nombres después de «la funcionaria», «el señor», «me atendió»… o nombres de pila frecuentes. Después las agrupa: una entidad por caso, en el canal con más quejas, hasta 6 comentarios. Cada grupo pasa por el ai-service (`POST /lucero/caso-encuesta`) y el resultado queda en `core.caso` con `origen = 'encuesta_ciudadana'` y estado `en_revision`.
+
+```bash
+.venv/bin/python etl/sembrar_casos.py --ver    # qué se mandaría, ya anonimizado (sin IA ni escritura)
+.venv/bin/python etl/sembrar_casos.py --n 15   # 15 casos de 15 entidades distintas
+.venv/bin/python etl/sembrar_casos.py --borrar # quita los sembrados que siguen en revisión
+```
+
+**Nada se publica solo.** Revisa `data/processed/casos_sembrados.md` (cada caso junto a los comentarios que lo originaron, sin subirlo al repo) y publica en `/secretaria/casos`. Si los comentarios originales traían datos personales, el caso llega marcado y la pantalla pide confirmar antes de publicar. Se puede repetir: salta las entidades que ya tienen un caso sembrado, salvo si se rechazó.
 
 ### Pausas de Lucero (extensión de navegador)
 

@@ -51,6 +51,8 @@ export type CasoEnRevision = {
   eje: string | null;
   referencia_manual: string | null;
   datos_personales_detectados: boolean;
+  origen: string;
+  entidad: string | null;
   autor: string | null;
   creado_en: string;
   habilidades: string[];
@@ -60,13 +62,15 @@ export type CasoEnRevision = {
 export function listarCasos(estado: string) {
   return rows<CasoEnRevision>(
     `SELECT c.id, c.titulo, c.situacion, c.canal, c.poblacion, c.eje, c.referencia_manual,
-            c.datos_personales_detectados, p.nombre_mostrar AS autor, c.creado_en,
+            c.datos_personales_detectados, c.origen, coalesce(e.sigla, e.nombre) AS entidad,
+            p.nombre_mostrar AS autor, c.creado_en,
             coalesce((SELECT array_agg(h.nombre ORDER BY h.nombre) FROM core.caso_habilidad ch
                       JOIN core.habilidad h ON h.id = ch.habilidad_id WHERE ch.caso_id = c.id), '{}') AS habilidades,
             (SELECT json_agg(json_build_object('id', o.id, 'texto', o.texto, 'es_mejor', o.es_mejor,
                                                'explicacion', o.explicacion) ORDER BY o.id)
              FROM core.caso_opcion o WHERE o.caso_id = c.id) AS opciones
      FROM core.caso c LEFT JOIN core.persona p ON p.id = c.autor_id
+     LEFT JOIN core.entidad e ON e.id = c.entidad_id
      WHERE c.estado = $1
      ORDER BY c.creado_en`,
     [estado],

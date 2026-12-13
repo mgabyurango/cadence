@@ -4,10 +4,12 @@ from . import prompts
 from .cliente import MODELO, PROVEEDOR, RespuestaRechazada, estructurado
 from .esquemas import (
     AnalisisFeedback,
+    CasoGenerado,
     InformeEntidad,
     Newsletter,
     ResumenCalificacion,
     SolicitudCaso,
+    SolicitudCasoEncuesta,
     SolicitudFeedbackSesion,
     SolicitudInforme,
     SolicitudNewsletter,
@@ -71,13 +73,39 @@ def _problema_caso(turno: TurnoLucero) -> str | None:
         return None
     if turno.caso is None:
         return "listo = true pero sin caso"
-    opciones = turno.caso.opciones
+    return _problema_opciones(turno.caso)
+
+
+def _problema_opciones(caso: CasoGenerado) -> str | None:
+    opciones = caso.opciones
     if len(opciones) != 3:
         return f"tiene {len(opciones)} opciones y deben ser 3"
     mejores = sum(o.es_mejor for o in opciones)
     if mejores != 1:
         return f"tiene {mejores} opciones marcadas como mejores y debe ser 1"
     return None
+
+
+@app.post("/lucero/caso-encuesta", response_model=CasoGenerado)
+def lucero_caso_encuesta(sol: SolicitudCasoEncuesta):
+    """Un caso de práctica a partir de comentarios reales (anonimizados) de las encuestas ciudadanas."""
+    lineas = [f"Entidad: {sol.entidad}", f"Canal: {sol.canal}"]
+    if sol.tramites:
+        lineas.append("Trámites mencionados: " + "; ".join(sol.tramites))
+    lineas.append(f"Comentarios de la ciudadanía ({len(sol.comentarios)}):")
+    lineas += [f"- {c}" for c in sol.comentarios]
+    mensajes = [{"role": "user", "content": "\n".join(lineas)}]
+
+    caso = estructurado(prompts.LUCERO_CASO_ENCUESTA, mensajes, CasoGenerado)
+    problema = _problema_opciones(caso)
+    if problema:
+        mensajes[0]["content"] += f"\n\n[Nota para Lucero: el caso anterior era inválido ({problema}). Corrígelo.]"
+        caso = estructurado(prompts.LUCERO_CASO_ENCUESTA, mensajes, CasoGenerado)
+        problema = _problema_opciones(caso)
+        if problema:
+            raise HTTPException(502, f"Lucero armó un caso inválido: {problema}")
+    caso.canal = sol.canal  # el canal viene de la encuesta, no se adivina
+    return caso
 
 
 @app.post("/calificacion/resumen", response_model=ResumenCalificacion)
