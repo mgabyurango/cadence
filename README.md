@@ -42,6 +42,12 @@ cd apps/web && cp .env.example .env.local && npm install && npm run dev
 # → http://localhost:3000
 ```
 
+**Migraciones nuevas** (`db/004_…sql` en adelante): Docker solo aplica los archivos la primera vez. Si tu base ya existía, aplícalas a mano (son seguras de repetir):
+
+```bash
+docker compose exec -T db psql -U confia -d confia < db/004_casos_lucero.sql
+```
+
 Sin Docker: cualquier PostgreSQL 15+ sirve. Aplica `db/001_schema.sql`, `db/003_analytics.sql` y `db/seed/001_catalogos.sql` (`002_vector.sql` es opcional y requiere pgvector).
 
 ## Datos
