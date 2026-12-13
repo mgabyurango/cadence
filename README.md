@@ -21,31 +21,42 @@ docs/              Documentación de la propuesta
 
 ## Correr en local
 
+### Todo con Docker (lo más fácil, sirve para la demo)
+
+Requisitos: Docker y los datos del reto.
+
+```bash
+./scripts/descargar_insumos.sh            # encuestas a data/raw (no se suben al repo)
+echo "ANTHROPIC_API_KEY=..." >> .env      # opcional: sin ella no hay IA ni casos sembrados
+docker compose up --build
+# → http://localhost:3000  (usuarios y claves de demo más abajo)
+```
+
+La primera vez, el servicio `preparar` llena la base con migraciones, encuestas, usuarios de demo, la simulación del piloto y del sistema académico, y casos sembrados con IA. Tarda unos minutos. Las siguientes veces ve que la base ya está lista y la web arranca de una. Para empezar de cero: `docker compose down -v`.
+
+### Para desarrollar (web e IA por fuera de Docker)
+
 Requisitos: Docker, Node 22+, Python 3.12+.
 
 ```bash
 cp .env.example .env                      # pon tu ANTHROPIC_API_KEY (o usa `ant auth login`)
-
-# 1. Base de datos (crea esquema y catálogos la primera vez)
-docker compose up -d db
-
-# 2. Datos reales del reto
 ./scripts/descargar_insumos.sh
-python3 -m venv .venv && .venv/bin/pip install -r etl/requirements.txt
-.venv/bin/python etl/cargar_encuestas.py   # ~13.000 respuestas ciudadanas, sep–dic 2026; al final unifica entidades (db/seed/002_entidades.sql)
-.venv/bin/python etl/simular_piloto.py     # datos SIMULADOS de entrenamiento para los tableros (después de npm run usuarios:demo)
-.venv/bin/python etl/simular_academico.py   # avance SIMULADO en Fundamentos/Cultivando (certificación v2), después del anterior
 
-# 3. Servicio de IA (en otra terminal)
-.venv/bin/pip install -r services/ai/requirements.txt
+# 1. Base de datos lista (migraciones, encuestas, usuarios, simulación) — solo hace algo la primera vez
+docker compose up -d db preparar
+
+# 2. Servicio de IA (en otra terminal)
+python3 -m venv .venv && .venv/bin/pip install -r services/ai/requirements.txt
 cd services/ai && ../../.venv/bin/uvicorn app.main:app --reload --port 8000
 
-# 4. Web (en otra terminal)
+# 3. Web (en otra terminal)
 cd apps/web && cp .env.example .env.local && npm install && npm run dev
 # → http://localhost:3000
 ```
 
-**Migraciones nuevas** (`db/004_…sql` en adelante): Docker solo aplica los archivos la primera vez. Si tu base ya existía, aplícalas a mano (son seguras de repetir):
+Si quieres correr la carga a mano (sin el servicio `preparar`): `scripts/preparar-base.sh "postgresql://confia:confia@localhost:5432/confia"`, con `.venv` y `etl/requirements.txt` instalados (`PYTHON=.venv/bin/python`).
+
+**Migraciones nuevas** en una base que ya existía: aplícalas a mano (son seguras de repetir):
 
 ```bash
 docker compose exec -T db psql -U confia -d confia < db/004_casos_lucero.sql
