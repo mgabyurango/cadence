@@ -107,7 +107,12 @@ Migraciones para bases existentes (las nuevas solo se aplican solas con un volum
 ```bash
 docker compose exec -T db psql -U confia -d confia < db/005_auth.sql
 docker compose exec -T db psql -U confia -d confia < db/006_informes.sql   # informes para entidades
+docker compose exec -T db psql -U confia -d confia < db/007_indicadores.sql   # indicadores del reto
 ```
+
+### Indicadores del reto
+
+`SELECT * FROM analytics.v_indicadores;` (o `analytics.indicadores(2025)` para otro año) devuelve una fila por indicador con valor, línea base, meta del piloto, si se cumple, el cambio con la fórmula del reto y de dónde sale cada número (`fuente_valor` = `simulado` cuando viene del piloto simulado). La satisfacción compara calificaciones del QR de personas certificadas contra no certificadas en las mismas entidades (METRICAS §3.2); las encuestas actuales reales quedan como referencia en la nota, porque son otro instrumento.
 
 ### Informes para las entidades
 

@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { diagnosticoEntidad, type EstadoMeta } from "@/lib/diagnostico";
 import type { DatosTablero } from "@/lib/tablero-datos";
+import type { MetaReto } from "@/lib/tablero";
 import { fechaHora } from "@/lib/formato";
 import { BarrasH, ColumnasSemana, LineaAcumulada, LineasMes, MapaCalor } from "./graficos";
+import { filasMetas, TablaMetas } from "./metas";
 import { MultiSelect } from "./multiselect";
 import { fmt, MESES, NOMBRE_CANAL, NOMBRE_MODALIDAD, NOMBRE_TIPO, pct, T } from "./tema";
 import { ProveedorTip, useTip } from "./tip";
@@ -58,17 +60,19 @@ const alternar = <V,>(xs: V[], v: V) => (xs.includes(v) ? xs.filter((x) => x !==
 
 // ---------- Componente ----------
 
-export function PanelSecretaria({ datos, anios, inicial }: { datos: DatosTablero; anios: number[]; inicial: Record<string, string | undefined> }) {
+type PropsPanel = { datos: DatosTablero; metas: MetaReto[] | null; anios: number[]; inicial: Record<string, string | undefined> };
+
+export function PanelSecretaria(props: PropsPanel) {
   return (
     <ProveedorTip>
-      <Panel datos={datos} anios={anios} inicial={inicial} />
+      <Panel {...props} />
     </ProveedorTip>
   );
 }
 
 type Pestana = "resumen" | "entidades" | "formacion" | "ciudadania";
 
-function Panel({ datos: D, anios, inicial }: { datos: DatosTablero; anios: number[]; inicial: Record<string, string | undefined> }) {
+function Panel({ datos: D, metas, anios, inicial }: PropsPanel) {
   const router = useRouter();
   const [f, setF] = useState<Filtros>(() => leerURL(inicial));
   const [tab, setTab] = useState<Pestana>((inicial.vista as Pestana) || "resumen");
@@ -389,7 +393,7 @@ function Panel({ datos: D, anios, inicial }: { datos: DatosTablero; anios: numbe
             ["resumen", "Resumen"],
             ["entidades", `Entidades (${A.filas.length})`],
             ["formacion", "Formación"],
-            ["ciudadania", "Ciudadanía e indicadores"],
+            ["ciudadania", "Metas e indicadores"],
           ] as [Pestana, string][]).map(([id, t]) => (
             <button key={id} role="tab" aria-selected={tab === id} type="button" onClick={() => setTab(id)}
               className={`-mb-px border-b-[3px] px-4 py-2.5 text-sm font-semibold transition ${tab === id ? "border-[#C8102E] text-[#1D1D1B]" : "border-transparent text-[#5F5F5F] hover:text-[#1D1D1B]"}`}>
@@ -530,6 +534,15 @@ function Panel({ datos: D, anios, inicial }: { datos: DatosTablero; anios: numbe
 
         {tab === "ciudadania" && (
           <div className="mt-6 space-y-4">
+            <Tarjeta titulo={`Metas del piloto: real vs. meta · ${D.anio}`} sim={sim} tabla={metas ? filasMetas(metas) : undefined}
+              lectura="Todo el Distrito; no aplica los filtros de arriba. Pasa el mouse por una fila para ver cómo se calcula.">
+              {metas ? <TablaMetas metas={metas} /> : (
+                <p className="rounded-2xl border border-dashed border-[#C8102E] p-4 text-sm">
+                  Falta la migración de indicadores. Corre <code className="font-mono">docker compose exec -T db psql -U confia -d confia &lt; db/007_indicadores.sql</code> y recarga.
+                </p>
+              )}
+            </Tarjeta>
+            <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-[#5F5F5F]">Con los filtros de arriba</p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Indicador titulo="Uso activo mensual" valor={pct(k.activos, k.acceso)} meta={45} detalle={`${fmt(k.activos)} de ${fmt(k.acceso)} con acceso (entidades piloto)`} />
               <Indicador titulo="Recuerdan lo aprendido a 3 meses" valor={recordacion.pct} meta={70} detalle={`${fmt(recordacion.n)} respuestas`} />
