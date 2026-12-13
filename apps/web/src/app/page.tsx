@@ -1,23 +1,30 @@
 import Link from "next/link";
+import { requerirUsuario } from "@/lib/auth";
+import { contarCasosPendientes } from "@/lib/casos";
+import { NOMBRE_ROL, ROLES, SECCIONES, type Rol } from "@/lib/roles";
 
-const vistas = [
-  { href: "/servidor/diagnostico", titulo: "Diagnóstico", desc: "10 minutos para armar tu ruta" },
-  { href: "/servidor/practica", titulo: "Liga Confía", desc: "Casos reales para practicar hoy" },
-  { href: "/servidor/lucero", titulo: "Cuéntale a Lucero", desc: "Convierte tu caso en una lección" },
-  { href: "/servidor/perfil", titulo: "Mi perfil", desc: "Trayectoria, Luces y calificaciones" },
-  { href: "/c/demo", titulo: "QR ciudadano", desc: "Califica la atención que recibiste" },
-  { href: "/entidad/1", titulo: "Vista entidad", desc: "Avance y comparación con otras entidades" },
-  { href: "/secretaria", titulo: "Secretaría General", desc: "Los 4 indicadores y la línea base real" },
-];
+export const instant = false;
 
-export default function Home() {
+const TODOS = Object.keys(NOMBRE_ROL) as Rol[];
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ sin_acceso?: string }> }) {
+  const u = await requerirUsuario(TODOS);
+  const { sin_acceso } = await searchParams;
+  const pendientes = ROLES.secretaria.includes(u.rol) ? await contarCasosPendientes() : 0;
+  const secciones = SECCIONES.filter((s) => s.roles.includes(u.rol));
+
   return (
     <main className="mx-auto max-w-3xl p-8">
-      <p className="text-4xl">⭐</p>
-      <h1 className="mt-2 text-3xl font-semibold">Confía</h1>
-      <p className="mt-1 text-zinc-600">Cuidadores de la Confianza, todos los días.</p>
+      <h1 className="text-3xl font-semibold">Hola, {u.nombre.split(" ")[0]}</h1>
+      <p className="mt-1 text-zinc-600">{NOMBRE_ROL[u.rol]}{u.entidad && ` · ${u.entidad}`}</p>
+      {sin_acceso && <p className="mt-4 rounded bg-white p-3 text-sm text-red-600">Esa sección no está disponible para tu perfil.</p>}
+      {pendientes > 0 && (
+        <Link href="/secretaria/casos" className="mt-4 block rounded-xl border border-red-200 bg-white p-4">
+          🔔 Hay <b>{pendientes}</b> {pendientes === 1 ? "caso nuevo" : "casos nuevos"} de funcionarios esperando revisión
+        </Link>
+      )}
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        {vistas.map((v) => (
+        {secciones.map((v) => (
           <Link key={v.href} href={v.href} className="rounded-xl border border-amber-200 bg-white p-4 hover:border-amber-400">
             <p className="font-medium">{v.titulo}</p>
             <p className="text-sm text-zinc-500">{v.desc}</p>

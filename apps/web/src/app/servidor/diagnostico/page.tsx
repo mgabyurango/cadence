@@ -1,6 +1,11 @@
 import { PorConstruir } from "@/components/por-construir";
+import { requerirUsuario } from "@/lib/auth";
+import { ROLES } from "@/lib/roles";
 
-export default function Page() {
+export const instant = false;
+
+export default async function Page() {
+  await requerirUsuario(ROLES.funcionario);
   return (
     <PorConstruir
       titulo="Diagnóstico"

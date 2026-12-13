@@ -1,9 +1,12 @@
 import { PorConstruir } from "@/components/por-construir";
+import { requerirUsuario } from "@/lib/auth";
+import { ROLES } from "@/lib/roles";
 
 // Página que lee la base en cada visita: se renderiza al pedirla.
 export const instant = false;
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  await requerirUsuario(ROLES.entidad);
   const { id } = await params;
   return (
     <PorConstruir

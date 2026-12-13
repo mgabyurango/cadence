@@ -2,11 +2,13 @@
 
 // Bandeja de revisión funcional. Sin diseño final.
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { CasoEnRevision } from "@/lib/casos";
 
 export function RevisionCasos({ casos: iniciales }: { casos: CasoEnRevision[] }) {
   const [casos, setCasos] = useState(iniciales);
   const [mensaje, setMensaje] = useState<string | null>(null);
+  const router = useRouter();
 
   async function revisar(c: CasoEnRevision, decision: "publicar" | "rechazar") {
     let motivo: string | undefined;
@@ -21,6 +23,7 @@ export function RevisionCasos({ casos: iniciales }: { casos: CasoEnRevision[] })
     const data = await res.json();
     if (!res.ok) return setMensaje(data.error);
     setCasos(casos.filter((x) => x.id !== c.id));
+    router.refresh(); // actualiza el contador de casos pendientes del encabezado
     setMensaje(decision === "publicar" ? `Caso #${c.id} publicado · +${data.luces_otorgadas} Luces para ${c.autor ?? "el autor"}` : `Caso #${c.id} rechazado`);
   }
 

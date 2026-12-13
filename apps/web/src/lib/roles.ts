@@ -1,0 +1,33 @@
+// Perfiles de la plataforma. Archivo sin dependencias de servidor: lo usan también componentes de cliente.
+
+export type Rol = "servidor" | "enlace_entidad" | "equipo_central" | "admin";
+
+/** Nombre que ve la gente. En la base, quien atiende a la ciudadanía es `servidor`. */
+export const NOMBRE_ROL: Record<Rol, string> = {
+  servidor: "Funcionario",
+  enlace_entidad: "Enlace de entidad",
+  equipo_central: "Secretaría General",
+  admin: "Administración",
+};
+
+/** Prioridad al elegir el rol de una persona que tiene varios. */
+export const PRIORIDAD: Rol[] = ["admin", "equipo_central", "enlace_entidad", "servidor"];
+
+export const ROLES = {
+  funcionario: ["servidor"] as Rol[],
+  secretaria: ["equipo_central", "admin"] as Rol[],
+  entidad: ["enlace_entidad", "equipo_central", "admin"] as Rol[],
+};
+
+export type Seccion = { href: string; titulo: string; desc: string; roles: Rol[] };
+
+/** Menú principal. El QR ciudadano no aparece: lo abre la ciudadanía desde el QR, sin login. */
+export const SECCIONES: Seccion[] = [
+  { href: "/servidor/diagnostico", titulo: "Diagnóstico", desc: "10 minutos para armar tu ruta", roles: ROLES.funcionario },
+  { href: "/servidor/practica", titulo: "Liga Confía", desc: "Casos reales para practicar hoy", roles: ROLES.funcionario },
+  { href: "/servidor/lucero", titulo: "Cuéntale a Lucero", desc: "Convierte tu caso en una lección", roles: ROLES.funcionario },
+  { href: "/servidor/perfil", titulo: "Mi perfil", desc: "Trayectoria, Luces y calificaciones", roles: ROLES.funcionario },
+  { href: "/secretaria", titulo: "Secretaría General", desc: "Los 4 indicadores y la línea base real", roles: ROLES.secretaria },
+  { href: "/secretaria/casos", titulo: "Casos por revisar", desc: "Casos que enviaron los funcionarios con Lucero", roles: ROLES.secretaria },
+  { href: "/entidad/1", titulo: "Vista entidad", desc: "Avance y comparación con otras entidades", roles: ROLES.entidad },
+];
