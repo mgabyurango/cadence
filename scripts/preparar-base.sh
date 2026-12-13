@@ -32,16 +32,18 @@ done
 echo "2/5 Encuestas ciudadanas reales"
 DATABASE_URL="$URL" "$PY" etl/cargar_encuestas.py
 
+# CLAVE_DANIELA / CLAVE_SECRETARIA / CLAVE_ENLACE fijan la clave (solo en local, docker-compose);
+# sin ellas se genera una nueva.
 echo "3/5 Usuarios (claves nuevas: se muestran UNA sola vez, guárdalas)"
 (
   cd apps/web
   export DATABASE_URL="$URL"
   node scripts/crear-usuario.mjs --usuario daniela --nombre "Daniela (demo)" --rol servidor --correo daniela@demo.confia \
-    --entidad "Secretaría Distrital de Hacienda - SDH" --canal presencial
+    --entidad "Secretaría Distrital de Hacienda - SDH" --canal presencial ${CLAVE_DANIELA:+--clave "$CLAVE_DANIELA"}
   node scripts/crear-usuario.mjs --usuario secretaria --nombre "Equipo Secretaría (demo)" --rol equipo_central --correo equipo@demo.confia \
-    --entidad "Secretaría General Alcaldía Mayor de Bogotá"
+    --entidad "Secretaría General Alcaldía Mayor de Bogotá" ${CLAVE_SECRETARIA:+--clave "$CLAVE_SECRETARIA"}
   node scripts/crear-usuario.mjs --usuario enlace --nombre "Enlace Hacienda (demo)" --rol enlace_entidad --correo enlace@demo.confia \
-    --entidad "Secretaría Distrital de Hacienda - SDH" --canal backoffice
+    --entidad "Secretaría Distrital de Hacienda - SDH" --canal backoffice ${CLAVE_ENLACE:+--clave "$CLAVE_ENLACE"}
 )
 
 echo "4/5 Simulación del piloto"
@@ -53,7 +55,8 @@ fi
 
 if [ -z "${SIN_CASOS:-}" ]; then
   echo "5/5 Casos sembrados desde las encuestas (quedan en revisión)"
-  DATABASE_URL="$URL" "$PY" etl/sembrar_casos.py
+  # Si la IA falla, la base igual queda lista: los casos se pueden sembrar después.
+  DATABASE_URL="$URL" "$PY" etl/sembrar_casos.py || echo "  · No se pudieron sembrar los casos (revisa el ai-service); el resto quedó listo."
 else
   echo "5/5 Casos sembrados: omitido (SIN_CASOS)"
 fi

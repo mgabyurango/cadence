@@ -1,0 +1,10 @@
+# Solo aplica a scripts/preparar.Dockerfile (contexto = raíz del repo). Los datos van como volumen.
+*
+!db/
+!etl/
+!apps/web/scripts/
+!scripts/preparar-base.sh
+!scripts/preparar-una-vez.sh
+**/__pycache__
+**/node_modules
+etl/tests

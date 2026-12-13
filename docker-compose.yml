@@ -1,4 +1,9 @@
-# Desarrollo local. Lo más común: `docker compose up db` y correr web / ai con npm y uvicorn.
+# Todo Confía en local con un solo comando:   docker compose up --build
+#   → http://localhost:3000  (daniela / secretaria / enlace, claves de demo del README)
+# La primera vez el servicio `preparar` llena la base (migraciones, encuestas, usuarios, simulación y casos);
+# las siguientes veces ve que ya está lista y no hace nada. Para empezar de cero: docker compose down -v
+# Requiere los xlsx en data/raw (scripts/descargar_insumos.sh) y, para la IA, ANTHROPIC_API_KEY en .env.
+# Para desarrollar con npm/uvicorn por fuera:  docker compose up db preparar
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -9,23 +14,6 @@ services:
     ports: ["5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Se aplican en orden alfabético solo la primera vez (volumen vacío)
-      - ./db/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
-      - ./db/002_vector.sql:/docker-entrypoint-initdb.d/002_vector.sql:ro
-      - ./db/003_analytics.sql:/docker-entrypoint-initdb.d/003_analytics.sql:ro
-      - ./db/004_casos_lucero.sql:/docker-entrypoint-initdb.d/004_casos_lucero.sql:ro
-      - ./db/005_auth.sql:/docker-entrypoint-initdb.d/005_auth.sql:ro
-      - ./db/006_informes.sql:/docker-entrypoint-initdb.d/006_informes.sql:ro
-      - ./db/007_indicadores.sql:/docker-entrypoint-initdb.d/007_indicadores.sql:ro
-      - ./db/008_sigep_feedback.sql:/docker-entrypoint-initdb.d/008_sigep_feedback.sql:ro
-      - ./db/010_boletin.sql:/docker-entrypoint-initdb.d/010_boletin.sql:ro
-      - ./db/009_p2_academico.sql:/docker-entrypoint-initdb.d/009_p2_academico.sql:ro
-      - ./db/011_p2_insumos.sql:/docker-entrypoint-initdb.d/011_p2_insumos.sql:ro
-      - ./db/012_p2_certificacion_v2.sql:/docker-entrypoint-initdb.d/012_p2_certificacion_v2.sql:ro
-      - ./db/seed/001_catalogos.sql:/docker-entrypoint-initdb.d/010_seed_catalogos.sql:ro
-      - ./db/seed/003_academico.sql:/docker-entrypoint-initdb.d/013_seed_academico.sql:ro
-      - ./db/seed/004_insumo_familia.sql:/docker-entrypoint-initdb.d/014_seed_insumo_familia.sql:ro
-      - ./db/seed/005_habilidades_familias.sql:/docker-entrypoint-initdb.d/015_seed_habilidades_familias.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U confia"]
       interval: 5s
@@ -38,14 +26,34 @@ services:
       AI_PROVIDER: ${AI_PROVIDER:-anthropic}
     ports: ["8000:8000"]
 
+  preparar:
+    build:
+      context: .
+      dockerfile: scripts/preparar.Dockerfile
+    environment:
+      DATABASE_URL: postgresql://confia:confia@db:5432/confia
+      AI_SERVICE_URL: http://ai:8000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Claves de demo, públicas a propósito y solo para local (nunca en un despliegue público)
+      CLAVE_DANIELA: vjH8DbA3Y0Bz
+      CLAVE_SECRETARIA: CDdLllI63DZh
+      CLAVE_ENLACE: Ql7Rk2Vw9Hn4
+    volumes:
+      - ./data:/srv/data:ro
+    depends_on:
+      db: { condition: service_healthy }
+      ai: { condition: service_started }
+    restart: "no"
+
   web:
     build: ./apps/web
     environment:
       DATABASE_URL: postgresql://confia:confia@db:5432/confia
       AI_SERVICE_URL: http://ai:8000
+      APP_URL: http://localhost:3000
     ports: ["3000:3000"]
     depends_on:
-      db: { condition: service_healthy }
+      preparar: { condition: service_completed_successfully }
       ai: { condition: service_started }
 
 volumes:
