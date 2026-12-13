@@ -48,7 +48,7 @@ export default async function Entidad({
     return (
       <main className="mx-auto max-w-3xl p-8">
         <h1 className="text-2xl font-semibold">{existe.nombre}</h1>
-        <p className="mt-2 text-[#666666]">Esta entidad aún no ha cargado su nómina de atención a la ciudadanía.</p>
+        <p className="mt-2 text-[#5F5F5F]">Esta entidad aún no ha cargado su nómina de atención a la ciudadanía.</p>
       </main>
     );
   }
@@ -71,13 +71,13 @@ export default async function Entidad({
   ]);
 
   return (
-    <main className="min-h-screen bg-[#f9f9f9] text-[#191919]">
+    <main className="min-h-screen bg-[#F5F5F2] text-[#1D1D1B]">
       <div className="mx-auto max-w-6xl px-6 py-8">
-        <Link href={usuario.rol === "enlace_entidad" ? "/" : `/secretaria?anio=${anio}#entidades`} className="text-sm text-[#666666] hover:text-[#191919]">← Volver</Link>
+        <Link href={usuario.rol === "enlace_entidad" ? "/" : `/secretaria?anio=${anio}#entidades`} className="text-sm text-[#5F5F5F] hover:text-[#1D1D1B]">← Volver</Link>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold">{e.entidad}</h1>
-            <p className="text-sm text-[#666666]">{e.sector} · {fmt(e.planta)} personas atienden a la ciudadanía · puesto {puesto} de {todas.length} en avance</p>
+            <p className="text-sm text-[#5F5F5F]">{e.sector} · {fmt(e.planta)} personas atienden a la ciudadanía · puesto {puesto} de {todas.length} en avance</p>
           </div>
           <Estado estado={d.estado} />
         </div>
@@ -85,7 +85,7 @@ export default async function Entidad({
         <FiltrosTablero anios={listaAnios} anio={anio} />
 
         <section className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <Cifra hero etiqueta={`Certificados en ${anio}`} valor={fmt(e.certificados)} detalle={<>meta del 10 %: <b className="text-[#191919]">{fmt(e.meta)}</b>{d.faltan ? ` · faltan ${fmt(d.faltan)}` : " · cumplida"}</>}>
+          <Cifra hero etiqueta={`Certificados en ${anio}`} valor={fmt(e.certificados)} detalle={<>meta del 10 %: <b className="text-[#1D1D1B]">{fmt(e.meta)}</b>{d.faltan ? ` · faltan ${fmt(d.faltan)}` : " · cumplida"}</>}>
             <Medidor valor={e.certificados} meta={e.meta} etiqueta={`${fmt(e.pct, 1)} % de quienes atienden (meta 10 %)`} />
           </Cifra>
           <Cifra etiqueta="Entrenados" valor={fmt(e.entrenados)} detalle={`${fmt(pct(e.entrenados, e.planta), 1)} % de la planta`} />
@@ -93,7 +93,7 @@ export default async function Entidad({
           <Cifra etiqueta="Listos sin emitir" valor={fmt(e.listos_sin_emitir)} detalle="3 sesiones válidas" />
         </section>
 
-        <p className="mt-4 rounded-2xl border border-[#e7e7e7] bg-white px-5 py-4 text-sm">
+        <p className="mt-4 rounded-3xl border border-[#E6E6E6] bg-white px-5 py-4 text-sm">
           <b>Qué hacer esta semana:</b> {d.accion}.
         </p>
 
@@ -115,7 +115,7 @@ export default async function Entidad({
             <div className="mb-2 flex flex-wrap gap-4 text-xs">
               {MODALIDADES.map((m, i) => (
                 <span key={m.clave} className="inline-flex items-center gap-1.5">
-                  <span className="inline-block size-2.5 rounded-sm" style={{ background: ["#257de0", "#f47230", "#00b894"][i] }} />
+                  <span className="inline-block size-2.5 rounded-sm" style={{ background: ["#C8102E", "#E8A300", "#2E6DA4"][i] }} />
                   {m.nombre}
                 </span>
               ))}
@@ -135,7 +135,7 @@ export default async function Entidad({
               <ul className="space-y-2">
                 {calif.map((c) => (
                   <li key={c.mes} className="grid grid-cols-[5rem_1fr_auto] items-center gap-3 text-sm">
-                    <span className="text-[#666666]">{c.mes}</span>
+                    <span className="text-[#5F5F5F]">{c.mes}</span>
                     <BarraH valor={c.pct_trato_bajo} max={Math.max(10, ...calif.map((x) => x.pct_trato_bajo))}
                       tooltip={<>{c.mes}: {fmt(c.pct_trato_bajo, 1)} % con trato 1–3 · {fmt(c.pct_no_resuelto, 1)} % no resuelto · {fmt(c.n)} calificaciones</>} />
                     <span className="w-28 text-right tabular-nums">{fmt(c.pct_trato_bajo, 1)} % trato 1–3</span>
