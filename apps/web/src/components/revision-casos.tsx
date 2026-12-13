@@ -24,7 +24,7 @@ export function RevisionCasos({ casos: iniciales }: { casos: CasoEnRevision[] })
     if (!res.ok) return setMensaje(data.error);
     setCasos(casos.filter((x) => x.id !== c.id));
     router.refresh(); // actualiza el contador de casos pendientes del encabezado
-    setMensaje(decision === "publicar" ? `Caso #${c.id} publicado · +${data.luces_otorgadas} Luces para ${c.autor ?? "el autor"}` : `Caso #${c.id} rechazado`);
+    setMensaje(decision === "publicar" ? (c.autor ? `Caso #${c.id} publicado · +${data.luces_otorgadas} Luces para ${c.autor}` : `Caso #${c.id} publicado`) : `Caso #${c.id} rechazado`);
   }
 
   return (
@@ -34,7 +34,7 @@ export function RevisionCasos({ casos: iniciales }: { casos: CasoEnRevision[] })
       {casos.map((c) => (
         <article key={c.id} className="rounded border bg-white p-4">
           <p className="text-xs text-zinc-500">
-            #{c.id} · {c.autor ?? "equipo"} · {c.canal} · {c.eje} {c.poblacion && `· ${c.poblacion}`}
+            #{c.id} · {c.origen === "encuesta_ciudadana" ? `Encuesta ciudadana${c.entidad ? ` · ${c.entidad}` : ""}` : c.autor ?? "equipo"} · {c.canal} · {c.eje} {c.poblacion && `· ${c.poblacion}`}
           </p>
           {c.datos_personales_detectados && <p className="text-sm text-red-600">⚠ El relato original tenía datos personales: revisa antes de publicar</p>}
           <h2 className="mt-1 font-semibold">{c.titulo}</h2>

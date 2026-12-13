@@ -42,6 +42,22 @@ class SolicitudCaso(BaseModel):
     canal: Optional[Canal] = None
 
 
+# ---------- Caso desde una encuesta ciudadana (sembrar casos reales) ----------
+class SolicitudCasoEncuesta(BaseModel):
+    texto: str = Field(description="Lo que escribió la persona en la encuesta (razón o observación), ya sin números largos")
+    canal: Canal
+    entidad: Optional[str] = None
+    tramite: Optional[str] = None
+    razon: Optional[str] = Field(default=None, description="Categoría de 'no resuelto' que marcó, si la hay")
+    poblacion: Optional[str] = Field(default=None, description="Pistas de la encuesta: rango de edad, discapacidad, etnia")
+
+
+class CasoDesdeEncuesta(BaseModel):
+    util: bool = Field(description="false si el texto no describe una situación de atención que un servidor del Distrito pueda practicar")
+    motivo_descarte: Optional[str] = Field(description="Por qué no sirve, si util = false")
+    caso: Optional[CasoGenerado] = Field(description="Solo cuando util = true")
+
+
 # ---------- Calificación ciudadana ----------
 class SolicitudResumen(BaseModel):
     comentario: str

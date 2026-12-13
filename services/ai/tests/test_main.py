@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from app import main, prompts
 from app.cliente import RespuestaRechazada
-from app.esquemas import CasoGenerado, InformeEntidad, Newsletter, OpcionCaso, TurnoLucero
+from app.esquemas import CasoDesdeEncuesta, CasoGenerado, InformeEntidad, Newsletter, OpcionCaso, TurnoLucero
 
 cliente = TestClient(main.app)
 
@@ -159,3 +159,36 @@ def test_boletin_envia_los_hechos_al_modelo(llamadas):
 
 def test_boletin_valida_la_solicitud():
     assert cliente.post("/newsletter/borrador", json={"semana_iso": "2026-W50"}).status_code == 422
+
+
+# ---------- Caso desde una encuesta ciudadana ----------
+def _caso_encuesta(mejores=1):
+    return CasoGenerado(
+        titulo="«Me remitieron y nadie me atendió»", canal="presencial", poblacion=None, eje="estrategica",
+        habilidades=["Gestión de peticiones"], situacion="Estás en tu módulo…",
+        opciones=[OpcionCaso(texto=f"op{i}", es_mejor=i < mejores, explicacion="porque") for i in range(3)],
+        referencia_manual="Manual v3", datos_personales_detectados=False,
+    )
+
+
+def test_encuesta_arma_el_caso_con_el_contexto(llamadas):
+    llamadas["respuestas"].append(CasoDesdeEncuesta(util=True, motivo_descarte=None, caso=_caso_encuesta()))
+    r = cliente.post("/caso/desde-encuesta", json={"texto": "Me mandaron a otra sede", "canal": "presencial", "entidad": "SDH", "razon": "Me remitieron a otra entidad"})
+    assert r.status_code == 200 and r.json()["util"] is True
+    contenido = llamadas["llamadas"][0]["mensajes"][0]["content"]
+    assert llamadas["llamadas"][0]["system"] == prompts.CASO_ENCUESTA
+    assert "Entidad: SDH" in contenido and "Me remitieron a otra entidad" in contenido and "Me mandaron a otra sede" in contenido
+
+
+def test_encuesta_descartada_no_trae_caso(llamadas):
+    llamadas["respuestas"].append(CasoDesdeEncuesta(util=False, motivo_descarte="Es sobre un banco", caso=_caso_encuesta()))
+    r = cliente.post("/caso/desde-encuesta", json={"texto": "El banco no me responde", "canal": "telefonico"})
+    assert r.json() == {"util": False, "motivo_descarte": "Es sobre un banco", "caso": None}
+
+
+def test_encuesta_reintenta_si_el_caso_es_invalido(llamadas):
+    llamadas["respuestas"] += [CasoDesdeEncuesta(util=True, motivo_descarte=None, caso=_caso_encuesta(mejores=2)),
+                               CasoDesdeEncuesta(util=True, motivo_descarte=None, caso=_caso_encuesta())]
+    r = cliente.post("/caso/desde-encuesta", json={"texto": "x", "canal": "virtual"})
+    assert r.status_code == 200 and len(llamadas["llamadas"]) == 2
+    assert "inválido" in llamadas["llamadas"][1]["mensajes"][0]["content"]

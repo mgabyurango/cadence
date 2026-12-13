@@ -130,6 +130,20 @@ Llena `core.entidad.planta_sigep_servidores`, `planta_sigep_contratistas` y `pla
 
 `apps/extension/` es una extensión Manifest V3 para Chrome y Edge, sin build ni dependencias. Para probarla: `chrome://extensions` (o `edge://extensions`) → activar **Modo de desarrollador** → **Cargar descomprimida** → escoger `apps/extension`. Ver [`apps/extension/README.md`](apps/extension/README.md).
 
+### Casos reales desde las encuestas ciudadanas
+
+`etl/sembrar_casos.py` convierte lo que escribió la ciudadanía en las encuestas en casos de práctica:
+- Usa las razones de «no resuelto» y las observaciones, solo de personas que **autorizaron** el uso de sus datos y de atenciones con problema.
+- Escoge un texto por entidad y le quita números largos, correos y teléfonos.
+- Lucero (ai-service, `/caso/desde-encuesta`) arma el caso sin nombres ni radicados, o descarta el texto si no sirve para practicar.
+- Los casos quedan **en revisión** (origen `encuesta_ciudadana`). La Secretaría los revisa y publica en `/secretaria/casos`; nada se publica solo.
+
+```bash
+python etl/sembrar_casos.py --ver      # muestra los textos escogidos, sin llamar a la IA
+python etl/sembrar_casos.py            # hasta 15 casos de entidades distintas (--n 10 para menos)
+python etl/sembrar_casos.py --rehacer  # borra los sembrados que siguen en revisión y vuelve a sembrar
+```
+
 ### Boletín para todas las entidades
 
 En `/secretaria` → **Boletín**, Lucero (ai-service, `/newsletter/borrador`) redacta el boletín con los datos de la plataforma:
