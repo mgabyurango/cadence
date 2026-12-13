@@ -130,6 +130,12 @@ docker compose exec -T db psql -U confia -d confia < db/006_informes.sql   # inf
 docker compose exec -T db psql -U confia -d confia < db/007_indicadores.sql   # indicadores del reto
 docker compose exec -T db psql -U confia -d confia < db/008_sigep_feedback.sql   # SIGEP y lo que dicen los servidores
 docker compose exec -T db psql -U confia -d confia < db/010_boletin.sql   # boletín: inscripción a sesiones y borradores
+# P2 · sistema académico v2 (el tablero las necesita: la certificación sale de aquí)
+for f in db/009_p2_academico.sql db/seed/003_academico.sql db/011_p2_insumos.sql db/seed/004_insumo_familia.sql \
+         db/seed/005_habilidades_familias.sql db/012_p2_certificacion_v2.sql; do
+  docker compose exec -T db psql -U confia -d confia < $f
+done
+.venv/bin/python etl/simular_academico.py   # después de simular_piloto.py
 ```
 
 ### SIGEP (Croma): tamaño de la planta de cada entidad

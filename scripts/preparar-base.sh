@@ -22,7 +22,9 @@ else
   echo "  · db/002_vector.sql omitida: esta base no tiene pgvector (es opcional)"
 fi
 for f in db/003_analytics.sql db/004_casos_lucero.sql db/005_auth.sql db/006_informes.sql db/007_indicadores.sql \
-         db/008_sigep_feedback.sql db/seed/001_catalogos.sql db/010_boletin.sql; do
+         db/008_sigep_feedback.sql db/seed/001_catalogos.sql db/010_boletin.sql \
+         db/009_p2_academico.sql db/seed/003_academico.sql db/011_p2_insumos.sql db/seed/004_insumo_familia.sql \
+         db/seed/005_habilidades_familias.sql db/012_p2_certificacion_v2.sql; do
   sql "$f"
 done
 
@@ -43,6 +45,10 @@ echo "3/5 Usuarios (claves nuevas: se muestran UNA sola vez, guárdalas)"
 
 echo "4/5 Simulación del piloto"
 DATABASE_URL="$URL" "$PY" etl/simular_piloto.py
+DATABASE_URL="$URL" "$PY" etl/simular_academico.py   # certificación v2: Fundamentos/Cultivando (P2)
+if [ -f data/raw/diagnostico_2026.xlsx ]; then
+  DATABASE_URL="$URL" "$PY" etl/cargar_insumos_ehs.py   # matriz de necesidades EHS (P2)
+fi
 
 if [ -z "${SIN_CASOS:-}" ]; then
   echo "5/5 Casos sembrados desde las encuestas (quedan en revisión)"
