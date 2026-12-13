@@ -112,13 +112,15 @@ export async function datosTablero(anio: number): Promise<DatosTablero> {
       [anio],
     ),
     rows<{ entidad_id: number | null; nombre: string; canal: string; n: number; st: number; nt: number; bajo: number; nores: number; rec: number }>(
-      `SELECT a.entidad_id, r.entidad_nombre AS nombre, r.canal, count(*)::int AS n,
+      // Agrupa por entidad unificada (db/seed/002_entidades.sql): las variantes del nombre no se repiten
+      `SELECT a.entidad_id, coalesce(e.nombre, r.entidad_nombre) AS nombre, r.canal, count(*)::int AS n,
               coalesce(sum(r.trato), 0)::int AS st, count(r.trato)::int AS nt,
               count(*) FILTER (WHERE r.trato <= 3)::int AS bajo,
               count(*) FILTER (WHERE NOT r.resuelto)::int AS nores,
               count(*) FILTER (WHERE r.recomendaria)::int AS rec
        FROM staging.encuesta_canal_respuesta r
        LEFT JOIN core.entidad_alias a ON a.alias = r.entidad_nombre
+       LEFT JOIN core.entidad e ON e.id = a.entidad_id
        GROUP BY 1, 2, 3`,
     ),
   ]);
