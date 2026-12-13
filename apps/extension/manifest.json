@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Pausas de Lucero · Confía",
+  "short_name": "Lucero",
+  "version": "0.1.0",
+  "description": "Pausas cortas para quienes atienden a la ciudadanía: respirar, grounding, pausa activa y un recordatorio amable.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Pausas de Lucero",
+    "default_icon": { "16": "iconos/16.png", "32": "iconos/32.png", "48": "iconos/48.png" }
+  },
+  "icons": { "16": "iconos/16.png", "32": "iconos/32.png", "48": "iconos/48.png", "128": "iconos/128.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["alarms", "notifications", "storage"]
+}

@@ -26,6 +26,19 @@ jobs:
       # Sin base de datos, los tests de integración se saltan solos
       - run: npm test
 
+  extension:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Sin dependencias: solo la lógica pura de las pausas
+      - run: npm test
+
   ai-service:
     runs-on: ubuntu-latest
     defaults:
