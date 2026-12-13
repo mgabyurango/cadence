@@ -10,6 +10,7 @@ import type { DatosTablero } from "@/lib/tablero-datos";
 import type { MetaReto } from "@/lib/tablero";
 import { fechaHora } from "@/lib/formato";
 import { BarrasH, ColumnasSemana, LineaAcumulada, LineasMes, MapaCalor } from "./graficos";
+import { LoQueDicen } from "./lo-que-dicen";
 import { filasMetas, TablaMetas } from "./metas";
 import { MultiSelect } from "./multiselect";
 import { fmt, MESES, NOMBRE_CANAL, NOMBRE_MODALIDAD, NOMBRE_TIPO, pct, T } from "./tema";
@@ -529,6 +530,10 @@ function Panel({ datos: D, metas, anios, inicial }: PropsPanel) {
                   })} />
               </Tarjeta>
             </div>
+            <Tarjeta titulo="Lo que dicen los servidores" sim={sim}
+              lectura={`Comentarios del final de cada sesión en ${D.anio}, agrupados por Lucero (IA) en temas y acciones para el diseño de las próximas clases. Todo el Distrito; no aplica los filtros.`}>
+              <LoQueDicen anio={D.anio} />
+            </Tarjeta>
           </div>
         )}
 

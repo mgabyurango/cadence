@@ -34,7 +34,13 @@ aspecto, deja ese campo en null."""
 FEEDBACK_SESION = """Analizas los comentarios que dejaron servidores públicos al final de una sesión de \
 entrenamiento del programa Cuidadores de la Confianza. Agrupa en temas (con frecuencia y un ejemplo textual) \
 y propone acciones concretas que el equipo de entrenamiento pueda aplicar en el diseño de las próximas \
-sesiones. No incluyas nombres de personas."""
+sesiones. No incluyas nombres de personas.
+
+Cada comentario viene marcado: [mejorar] responde «¿qué mejorarías de la sesión?» y [aplicaré] responde \
+«¿qué vas a aplicar en tu puesto?». Los temas salen de ambos (lo que hay que cambiar y lo que más caló); las \
+acciones, sobre todo de [mejorar]. La frecuencia es cuántos comentarios caen en el tema (cuéntalos, no estimes). \
+El nombre del tema es corto (máximo 5 palabras, sin paréntesis). El ejemplo es una cita textual de un comentario, sin la marca. Entre 3 y 6 temas y entre 3 y 5 acciones, \
+ordenadas por prioridad. Español de Colombia, frases cortas."""
 
 NEWSLETTER = """Escribes el newsletter semanal de la comunidad Cuidadores de la Confianza (servidores del \
 Distrito de Bogotá). Tono cálido, celebratorio y breve. Usa SOLO los datos que te pasan; no inventes cifras \
