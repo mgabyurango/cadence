@@ -1,4 +1,4 @@
-import { AI_URL } from "@/lib/ai";
+import { AI_URL, cabecerasIA } from "@/lib/ai";
 import { guardarCasoDeLucero, registrarActividad } from "@/lib/casos";
 import { type TurnoLucero, validarMensajes } from "@/lib/lucero";
 import { usuarioApi } from "@/lib/auth";
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
   const res = await fetch(`${AI_URL}/lucero/caso`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: cabecerasIA(),
     body: JSON.stringify({ mensajes: body!.mensajes, entidad: persona.entidad, canal: persona.canal }),
   }).catch(() => null);
   if (!res) return Response.json({ error: "Lucero no está disponible (ai-service apagado)" }, { status: 503 });

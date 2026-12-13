@@ -9,6 +9,7 @@ import { fundamentosDe, progresoRuta } from "@/lib/academico/servidor";
 import { NOMBRE_ROL, ROLES, SECCIONES, type Rol } from "@/lib/roles";
 import { Lucero } from "@/components/lucero";
 import { Inscribete } from "@/components/inscribete";
+import { ComunidadWhatsapp } from "@/components/whatsapp";
 import { ofertaCursos } from "@/lib/cursos";
 import { Accion, Cifras, LadrillosFundamentos, Luz } from "@/components/marca/piezas";
 import type { Tema } from "@/components/marca/temas";
@@ -106,6 +107,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       </section>
 
       {esFuncionario && <Inscribete sesiones={oferta} />}
+      {esFuncionario && <ComunidadWhatsapp url={process.env.WHATSAPP_COMUNIDAD_URL} />}
 
       {sin_acceso && (
         <p className="flex items-center gap-3 text-[15px]">

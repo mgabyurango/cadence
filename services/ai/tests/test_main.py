@@ -227,3 +227,12 @@ def test_agente_clasificar_rechaza_familia_inexistente(llamadas):
     )
     r = cliente.post("/agente/clasificar-curso", json={"nombre": "x", "descripcion": "y", "familias": FAMILIAS})
     assert r.status_code == 422
+
+
+def test_token_obligatorio_si_hay_ai_token(monkeypatch):
+    monkeypatch.setenv("AI_TOKEN", "secreto-de-prueba")
+    assert cliente.get("/salud").status_code == 200
+    assert cliente.post("/lucero/caso", json={}).status_code == 401
+    assert cliente.post("/lucero/caso", json={}, headers={"x-confia-token": "otro"}).status_code == 401
+    # con el token correcto pasa el filtro (y responde lo que toque: aquí 422 por cuerpo vacío)
+    assert cliente.post("/lucero/caso", json={}, headers={"x-confia-token": "secreto-de-prueba"}).status_code == 422

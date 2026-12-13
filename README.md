@@ -64,22 +64,28 @@ docker compose exec -T db psql -U confia -d confia < db/004_casos_lucero.sql
 
 Sin Docker: cualquier PostgreSQL 15+ sirve. Aplica `db/001_schema.sql`, `db/003_analytics.sql` y `db/seed/001_catalogos.sql` (`002_vector.sql` es opcional y requiere pgvector).
 
-## Desplegar en Railway
+## Prototipo en línea (Vercel)
 
-Tres servicios en un proyecto: **Postgres**, **ai** (`services/ai`, Dockerfile) y **web** (`apps/web`, Dockerfile).
+**https://confia-web-xi.vercel.app** · usuarios de demo con la clave igual al usuario: `daniela`, `camilo`, `secretaria`, `enlace` (solo para la demo de la hackathon).
 
-| Servicio | Variables |
-|---|---|
-| ai | `ANTHROPIC_API_KEY` (la pones tú en el panel; nunca en el repo) |
-| web | `DATABASE_URL=${{Postgres.DATABASE_URL}}` · `AI_SERVICE_URL=http://${{ai.RAILWAY_PRIVATE_DOMAIN}}:8000` (con `PORT=8000` en ai) · `APP_URL=https://<dominio público de web>` |
+Equipo **cadence** en Vercel, tres piezas:
 
-La base se prepara una vez desde tu computador con la URL pública de Postgres:
+| Pieza | Proyecto | Variables |
+|---|---|---|
+| Web (`apps/web`) | `confia-web` → confia-web-xi.vercel.app | `DATABASE_URL` (la pone Neon), `AI_SERVICE_URL=https://confia-ai.vercel.app`, `AI_TOKEN`, `APP_URL`, `WHATSAPP_COMUNIDAD_URL` (opcional) |
+| IA (`services/ai`) | `confia-ai` → confia-ai.vercel.app | `ANTHROPIC_API_KEY`, `AI_TOKEN` (el mismo de la web: sin él la IA responde 401) |
+| Base | Neon `confia-db` (marketplace de Vercel) | — |
+
+Desplegar: `vercel deploy --prod` dentro de `apps/web` o de `services/ai` (ya están enlazados con `vercel link`). Las direcciones `*.vercel.app` son de todo Vercel: confirma la tuya con `vercel inspect`.
+
+La base se prepara una vez desde tu computador con la URL sin pooler (`DATABASE_URL_UNPOOLED`, de `vercel env pull`):
 
 ```bash
-PYTHON=.venv/bin/python scripts/preparar-base.sh "postgresql://…"   # migraciones, encuestas, usuarios, simulación y casos
+CLAVE_DANIELA=daniela CLAVE_CAMILO=camilo CLAVE_SECRETARIA=secretaria CLAVE_ENLACE=enlace \
+PYTHON=.venv/bin/python scripts/preparar-base.sh "postgresql://…"
 ```
 
-Crea los usuarios con **claves nuevas** (se muestran una sola vez): en una URL pública no uses las claves de demo de este README. `db/002_vector.sql` se omite si la base no tiene pgvector (es opcional).
+Sin `CLAVE_*` se generan claves nuevas (se muestran una sola vez).
 
 ## Tests
 

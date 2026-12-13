@@ -2,6 +2,7 @@
 
 import { Lucero } from "@/components/lucero";
 import type { InformeContenido } from "@/lib/informes";
+import { EnviarWhatsapp } from "@/components/whatsapp";
 
 export function VistaInforme({ entidad, anio, c, simulado }: { entidad: string; anio: number; c: InformeContenido; simulado?: boolean }) {
   return (
@@ -53,6 +54,12 @@ export function VistaInforme({ entidad, anio, c, simulado }: { entidad: string; 
         </div>
         <p>{c.cierre}</p>
         <p className="border-t border-linea pt-4 text-sm text-tinta-suave">Equipo de Cuidadores de la Confianza · Secretaría General · Alcaldía Mayor de Bogotá</p>
+        {c.texto_whatsapp && (
+          <div className="flex flex-wrap items-center gap-3">
+            <EnviarWhatsapp texto={c.texto_whatsapp} />
+            <span className="text-sm text-tinta-suave">Abre WhatsApp con el mensaje corto del informe para el grupo de la entidad.</span>
+          </div>
+        )}
       </div>
     </article>
   );

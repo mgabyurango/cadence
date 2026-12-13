@@ -39,13 +39,13 @@ echo "3/5 Usuarios (claves nuevas: se muestran UNA sola vez, guárdalas)"
   cd apps/web
   export DATABASE_URL="$URL"
   node scripts/crear-usuario.mjs --usuario daniela --nombre "Daniela (demo)" --rol servidor --correo daniela@demo.confia \
-    --entidad "Secretaría Distrital de Hacienda - SDH" --canal presencial ${CLAVE_DANIELA:+--clave "$CLAVE_DANIELA"}
+    --entidad "Secretaría Distrital de Hacienda - SDH" --canal presencial ${CLAVE_DANIELA:+--clave "$CLAVE_DANIELA" --demo}
   node scripts/crear-usuario.mjs --usuario camilo --nombre "Camilo (demo)" --rol servidor --correo camilo@demo.confia \
-    --entidad "Secretaría Distrital de Hacienda - SDH" --canal telefonico ${CLAVE_CAMILO:+--clave "$CLAVE_CAMILO"}
+    --entidad "Secretaría Distrital de Hacienda - SDH" --canal telefonico ${CLAVE_CAMILO:+--clave "$CLAVE_CAMILO" --demo}
   node scripts/crear-usuario.mjs --usuario secretaria --nombre "Equipo Secretaría (demo)" --rol equipo_central --correo equipo@demo.confia \
-    --entidad "Secretaría General Alcaldía Mayor de Bogotá" ${CLAVE_SECRETARIA:+--clave "$CLAVE_SECRETARIA"}
+    --entidad "Secretaría General Alcaldía Mayor de Bogotá" ${CLAVE_SECRETARIA:+--clave "$CLAVE_SECRETARIA" --demo}
   node scripts/crear-usuario.mjs --usuario enlace --nombre "Enlace Hacienda (demo)" --rol enlace_entidad --correo enlace@demo.confia \
-    --entidad "Secretaría Distrital de Hacienda - SDH" --canal backoffice ${CLAVE_ENLACE:+--clave "$CLAVE_ENLACE"}
+    --entidad "Secretaría Distrital de Hacienda - SDH" --canal backoffice ${CLAVE_ENLACE:+--clave "$CLAVE_ENLACE" --demo}
 )
 
 echo "4/5 Simulación del piloto"
