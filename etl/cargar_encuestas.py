@@ -6,13 +6,17 @@ Requiere DATABASE_URL (por defecto postgresql://confia:confia@localhost:5432/con
 Se puede correr varias veces: deduplica por `inicio_grabado`.
 """
 import os
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import pandas as pd
 import psycopg
 
-RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
+RAIZ = Path(__file__).resolve().parent.parent
+RAW = RAIZ / "data" / "raw"
+UNIFICAR = RAIZ / "db" / "seed" / "002_entidades.sql"
 DB = os.environ.get("DATABASE_URL", "postgresql://confia:confia@localhost:5432/confia")
 
 ARCHIVOS = {
@@ -95,6 +99,12 @@ def a_python(v):
     return v
 
 
+def clave(nombre: str) -> str:
+    """Nombre comparable: sin tildes, minúsculas, sin puntuación ni espacios repetidos."""
+    s = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode().lower()
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
+
+
 def main() -> int:
     frames = []
     for canal, nombre in ARCHIVOS.items():
@@ -117,17 +127,23 @@ def main() -> int:
             filas,
         )
 
-        # Catálogo de entidades: una por nombre distinto en las encuestas (los nombres vienen truncados;
-        # al cruzar con SIGEP se agrega otro alias a la misma entidad).
+        # Catálogo de entidades: una por nombre distinto en las encuestas. Si el nombre solo cambia en
+        # tildes, mayúsculas o puntuación frente a un alias conocido, se vuelve alias de esa entidad.
+        # Las variantes escritas a mano ("Hacienda") las fusiona db/seed/002_entidades.sql al final.
+        cur.execute("SELECT alias, entidad_id FROM core.entidad_alias")
+        por_clave = {clave(a): eid for a, eid in cur.fetchall()}
         entidades = todo.dropna(subset=["entidad_nombre"]).groupby("entidad_nombre")["sector"].first()
         for nombre, sector in entidades.items():
             cur.execute("SELECT entidad_id FROM core.entidad_alias WHERE alias = %s", (nombre,))
             if cur.fetchone():
                 continue
-            cur.execute(
-                "INSERT INTO core.entidad (nombre, sector) VALUES (%s, %s) RETURNING id", (nombre, sector)
-            )
-            (eid,) = cur.fetchone()
+            eid = por_clave.get(clave(nombre))
+            if eid is None:
+                cur.execute(
+                    "INSERT INTO core.entidad (nombre, sector) VALUES (%s, %s) RETURNING id", (nombre, sector)
+                )
+                (eid,) = cur.fetchone()
+                por_clave[clave(nombre)] = eid
             cur.execute(
                 "INSERT INTO core.entidad_alias (alias, entidad_id, fuente) VALUES (%s, %s, 'encuestas')",
                 (nombre, eid),
@@ -144,10 +160,15 @@ def main() -> int:
             )
         conn.commit()
 
+        # Fusiona variantes escritas a mano en su entidad oficial (idempotente)
+        cur.execute(UNIFICAR.read_text(encoding="utf-8"))
+        conn.commit()
+
         cur.execute("SELECT canal, count(*) FROM staging.encuesta_canal_respuesta GROUP BY 1 ORDER BY 1")
         print("en la base:", dict(cur.fetchall()))
-        cur.execute("SELECT count(*) FROM core.entidad")
-        print("entidades:", cur.fetchone()[0])
+        cur.execute("SELECT count(*), count(*) FILTER (WHERE activa) FROM core.entidad")
+        total, activas = cur.fetchone()
+        print(f"entidades: {total} ({activas} activas del Distrito)")
     return 0
 
 
