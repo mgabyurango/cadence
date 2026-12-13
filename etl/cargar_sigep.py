@@ -17,6 +17,11 @@ Reglas que respeta:
   día: el piloto va primero y luego las de más planta. Lo que falte se completa al día siguiente.
 - Croma cuenta hasta 1.000 personas por consulta. Si una entidad tiene más, se guarda 1.000 y se marca
   planta_sigep_minimo = true.
+
+Hallazgo (12 dic 2026): el directorio de personas de SIGEP en Croma está muy incompleto (p. ej. 2 personas
+en la Secretaría General, 0 en Hacienda). Por eso un conteo por debajo de MINIMO_CREIBLE no se guarda: la
+planta de referencia sigue siendo la nómina de atención que carga el enlace. Lo que sí queda de SIGEP es el
+código oficial y el NIT de cada entidad, y su nombre como alias.
 """
 from __future__ import annotations
 
@@ -41,6 +46,7 @@ API = "https://api.croma.run"
 LIMITE_DIA = 100
 MARGEN = 5            # no llegar justo al límite
 VIGENCIA = timedelta(days=7)
+MINIMO_CREIBLE = 20   # una entidad del Distrito con menos personas en SIGEP indica directorio incompleto
 DEPARTAMENTO = "BOGOTÁ. D.C."
 
 # Emparejamientos que la similitud de nombres no resuelve (nombre en Confía -> nombre en SIGEP).
@@ -74,7 +80,9 @@ VACIAS = {"de", "del", "la", "las", "los", "el", "y", "para", "e", "s", "a", "sa
 
 
 def tokens(nombre: str) -> set[str]:
-    return {t for t in clave(nombre).split() if t not in VACIAS}
+    """Palabras significativas, sin la sigla final (" - IDU") y en singular simple (transportes -> transporte)."""
+    sin_sigla = re.sub(r"( - [A-Za-zÁÉÍÓÚÑ.]{2,})+$", "", nombre or "")
+    return {re.sub(r"(?<=[aeiou])s$", "", t) for t in clave(sin_sigla).split() if t not in VACIAS}
 
 
 def sigla_de(nombre: str) -> str | None:
@@ -162,6 +170,11 @@ class Croma:
         total, exacto, as_of = int(d.get("total") or 0), bool(d.get("total_is_exact", True)), str(d.get("as_of") or "")
         del d  # la página trae datos de una persona: no se usa ni se guarda
         return total, exacto, as_of
+
+
+def conteo_creible(servidores: int, contratistas: int, minimo: int = MINIMO_CREIBLE) -> bool:
+    """False si el total es tan bajo que solo puede ser un directorio incompleto (no la planta real)."""
+    return servidores + contratistas >= minimo
 
 
 # ---------------------------------------------------------------- emparejamiento
@@ -276,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  · {'[piloto] ' if n['piloto'] else ''}{n['nombre']}")
             return 0
 
-        hechas = 0
+        hechas = no_creibles = 0
         try:
             for n in pendientes:
                 if croma.presupuesto.quedan(ruta) < 2:
@@ -285,6 +298,14 @@ def main(argv: list[str] | None = None) -> int:
                 serv, ex1, as_of = croma.contar(code, "servidor_publico")
                 contr, ex2, _ = croma.contar(code, "contratista")
                 fecha = date.fromisoformat(as_of[:10]) if re.match(r"\d{4}-\d{2}-\d{2}", as_of) else hoy
+                if not conteo_creible(serv, contr):
+                    no_creibles += 1
+                    print(f"  {n['nombre'][:55]:<55} servidores {serv:>5} · contratistas {contr:>5}  ✗ no creíble, no se guarda")
+                    # se anota la fecha (sin conteos) para no gastar llamadas en ella otra vez durante 7 días
+                    cur.execute("""UPDATE core.entidad SET planta_sigep_servidores = NULL, planta_sigep_contratistas = NULL,
+                                          planta_sigep_as_of = %s, planta_sigep_minimo = false WHERE id = %s""", (fecha, n["id"]))
+                    con.commit()
+                    continue
                 cur.execute("""UPDATE core.entidad SET planta_sigep_servidores = %s, planta_sigep_contratistas = %s,
                                       planta_sigep_as_of = %s, planta_sigep_minimo = %s WHERE id = %s""",
                             (serv, contr, fecha, not (ex1 and ex2), n["id"]))
@@ -294,8 +315,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {n['nombre'][:55]:<55} servidores {serv:>5} · contratistas {contr:>5}{tope}")
         except SinPresupuesto as e:
             print(f"\n{e}")
-        faltan = len(pendientes) - hechas
-        print(f"\nListo: {hechas} entidades actualizadas." + (f" Faltan {faltan}: corre de nuevo mañana." if faltan else ""))
+        faltan = len(pendientes) - hechas - no_creibles
+        print(f"\nListo: {hechas} entidades actualizadas, {no_creibles} con conteo no creíble (no se guardó)."
+              + (f" Faltan {faltan}: corre de nuevo mañana." if faltan else ""))
+        if no_creibles:
+            print(f"Menos de {MINIMO_CREIBLE} personas en SIGEP suele ser directorio incompleto; la planta de referencia "
+                  "sigue siendo la nómina que carga el enlace.")
     return 0
 
 

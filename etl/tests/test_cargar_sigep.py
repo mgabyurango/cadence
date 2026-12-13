@@ -22,6 +22,10 @@ SIGEP = [
     {"sigep_code": "11", "name": "SECRETARÍA DISTRITAL DE MOVILIDAD"},
     {"sigep_code": "12", "name": "EMPRESA DE ACUEDUCTO Y ALCANTARILLADO DE BOGOTÁ - ESP"},
     {"sigep_code": "13", "name": "ORQUESTA FILARMÓNICA DE BOGOTÁ"},
+    {"sigep_code": "14", "name": "INSTITUTO DISTRITAL DE LAS ARTES"},
+    {"sigep_code": "15", "name": "TERMINAL DE TRANSPORTE S.A."},
+    {"sigep_code": "16", "name": "MINISTERIO DE TRANSPORTE"},
+    {"sigep_code": "17", "name": "ARTESANIAS DE COLOMBIA S.A."},
 ]
 
 NUESTRAS = [
@@ -38,6 +42,8 @@ NUESTRAS = [
     {"id": 42, "nombre": "Secretaría Distrital de Movilidad - SDM"},
     {"id": 11, "nombre": "Empresa de Acueducto y Alcantarillado de Bogotá ESP"},
     {"id": 33, "nombre": "Orquesta Filarmónica de Bogotá - OFB"},
+    {"id": 27, "nombre": "Instituto Distrital de las Artes - IDARTES"},
+    {"id": 56, "nombre": "Terminal de Transportes S.A."},
     {"id": 99, "nombre": "Canal Capital"},  # no está en la lista de SIGEP: no debe inventar pareja
 ]
 
@@ -45,7 +51,7 @@ NUESTRAS = [
 def test_empareja_bien_incluso_entidades_parecidas():
     p = cs.emparejar(NUESTRAS, SIGEP, manual={})
     esperado = {40: "1", 48: "2", 5: "3", 53: "4", 54: "5", 55: "6", 44: "7", 30: "8", 18: "9", 15: "10",
-                42: "11", 11: "12", 33: "13"}
+                42: "11", 11: "12", 33: "13", 27: "14", 56: "15"}
     assert {k: v["sigep_code"] for k, v in p.items()} == esperado
 
 
@@ -102,3 +108,11 @@ def test_sin_llave_explica_que_hacer(monkeypatch, capsys):
     monkeypatch.setattr(cs, "leer_env", lambda: None)
     assert cs.main([]) == 1
     assert "CROMA_API_KEY" in capsys.readouterr().err
+
+
+def test_conteos_demasiado_bajos_no_son_creibles():
+    # caso real: la Secretaría General aparecía con 2 personas en el directorio de Croma
+    assert not cs.conteo_creible(2, 0)
+    assert not cs.conteo_creible(0, 0)
+    assert cs.conteo_creible(850, 1000)
+    assert cs.conteo_creible(15, 5)
