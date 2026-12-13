@@ -6,7 +6,7 @@ Con poco tiempo, priorizamos lo que el jurado tiene que **ver funcionando**: el 
 
 | Prioridad | Pieza | Estado en la demo |
 |---|---|---|
-| P0 | Diagnóstico de 10 preguntas → segmento + ruta de 3 sesiones del Plan 2026 | Funcional |
+| P0 | Fundamentos de la Confianza → diagnóstico de 50 preguntas → ruta Cultivando Confianza de 12 UA → diploma | Funcional (ver academico/README.md) |
 | P0 | Liga Confía: 10 casos sembrados con razones reales de "no resuelto" de las encuestas (anonimizadas), con explicación citando el Manual v3 | Funcional |
 | P0 | Lucero chatbot: el servidor cuenta un caso y sale un caso estructurado, listo para aprobar | Funcional (Claude, salida estructurada) |
 | P0 | QR ciudadano: calificación de 20 segundos, con texto o voz | Funcional |

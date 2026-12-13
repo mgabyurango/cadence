@@ -31,7 +31,10 @@ export default async function Page() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6">
       <div>
-        <Link href="/secretaria" className="text-sm text-[#C8102E]">← Secretaría</Link>
+        <div className="flex gap-4 text-sm">
+          <Link href="/secretaria" className="text-[#C8102E]">← Secretaría</Link>
+          <Link href="/secretaria/catalogo/matriz" className="ml-auto font-medium text-[#C8102E]">Matriz de necesidades y trazabilidad →</Link>
+        </div>
         <h1 className="mt-3 text-2xl font-semibold">Catálogo académico · equipo EHS</h1>
         <p className="text-sm text-[#5F5F5F]">
           Fundamentos de la Confianza y Cultivando Confianza. El agente propone; publicar requiere validación humana, objetivos, evaluación y fuentes.

@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
         <div>
           <h1 className="text-2xl font-semibold">Diagnóstico y ruta</h1>
           <p className="text-sm text-[#5F5F5F]">
-            50 preguntas, unos 15 minutos. No es una evaluación de desempeño ni psicológica: me sirve para recomendarte cursos. Tus resultados son privados.
+            50 preguntas: tómate tu tiempo, puedes pausar y seguir después. No es una evaluación de desempeño ni psicológica: me sirve para recomendarte cursos. Tus resultados son privados.
           </p>
         </div>
       </div>

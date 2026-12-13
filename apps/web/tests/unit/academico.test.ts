@@ -286,3 +286,11 @@ describe("catálogo EHS", async () => {
     expect(faltantesParaPublicar({ ...base, objetivos: "o", criterio_aprobacion: "c", fuentes: [{}], justificacion_ua: "j" })).toEqual([]);
   });
 });
+
+describe("trazabilidad", async () => {
+  const { VERIFICACION } = await import("@/lib/academico/trazabilidad");
+  it("cubre las 19 situaciones con la familia correcta", () => {
+    expect(VERIFICACION.map((v) => v.pregunta)).toEqual(BANCO.questions.map((q) => q.id));
+    for (const v of VERIFICACION) expect(v.familia).toBe(BANCO.questions.find((q) => q.id === v.pregunta)!.family);
+  });
+});

@@ -1,6 +1,6 @@
 # Sistema académico v2 (P2)
 
-Implementación de `prompt_maestro_confianza_v2.md` con el banco de `diagnostico_confianza_v2.json` (copiado en `apps/web/src/lib/academico/`). Todo es **propuesta del equipo**, no oferta ni reglas oficiales de la Secretaría: falta validarlo con el equipo EHS y un piloto.
+Implementación de `prompt_maestro_confianza_v2.md` con el banco de `diagnostico_confianza_v2.json` (copiado en `apps/web/src/lib/academico/`). Todo es **propuesta del equipo**, no oferta ni reglas oficiales de la Secretaría: falta validarlo con el equipo EHS y un piloto. La matriz de necesidades y la verificación de las preguntas se hicieron contra los documentos institucionales (ver abajo).
 
 ## Qué funciona
 
@@ -30,25 +30,43 @@ Implementación de `prompt_maestro_confianza_v2.md` con el banco de `diagnostico
 
 Para una base que ya existe: `psql -f db/009_p2_academico.sql` y `psql -f db/seed/003_academico.sql`. Docker los aplica solos en una base nueva.
 
-## Inconsistencias con lo que ya estaba en el repositorio
+## Decisiones del equipo (13 dic 2026)
 
-Hay que decidirlas en equipo. No cambié nada de lo de P1 ni P3: las dos versiones conviven.
+| Tema | Decisión |
+|---|---|
+| Certificación | Se usan las reglas v2 (Fundamentos + Cultivando de 12 UA). La regla de 3 sesiones del Plan Anual 2026 es la vigente hoy y se propone cambiarla. El tablero de P1 todavía cuenta `core.certificacion` (3 sesiones) |
+| Diagnóstico | Va después de Fundamentos, con 50 preguntas y sin duración fija |
+| Puntos | Se llaman **Luces** en toda la plataforma |
+| Calificación ciudadana | claridad → TEC-04 y trato → SOC-05 (`MAPEO_CIUDADANO`) |
+| Talleres de Fundamentos | Solo presenciales; el equipo ya lo está teniendo en cuenta |
+| Familias | Pendiente: confirmar el número (el JSON trae 19) |
 
-1. **Regla de certificación.** El reto, `docs/`, el tablero de P1, el indicador de recurrentes y `simular_piloto.py` usan la regla oficial: **3 sesiones en el año** (`core.certificacion`). La especificación v2 propone **Fundamentos (9 cursos + integradora) + Cultivando (12 UA)**. Mis diplomas van en `academico.diploma` y el tablero no los cuenta. Hay que decidir cuál muestra la demo.
-2. **Momento del diagnóstico.** `docs/README.md` lo pone al inicio (PRE, 10 minutos, clasifica nuevo / con experiencia y arma 3 sesiones). La v2 lo pone **después de Fundamentos**, con 50 preguntas y sin niveles. Las tablas viejas `core.diagnostico_pregunta`, `core.diagnostico_resultado` y `core.ruta_item` quedan sin uso.
-3. **Taxonomía.** `core.habilidad` tiene 15 habilidades y Lucero (P3) usa esas 15 en su prompt. La v2 usa 19 familias con código. Los casos de Lucero no quedan ligados a las familias.
-4. **Puntos.** `docs/DATOS.md` §5 llama "Luces" a los puntos y da otros valores (asistir 100, caso publicado 150, compicuidador 30). La v2 dice "Puntos de Confianza" (caso comunitario 100, learning pal 25). Uso la tabla `core.evento_luces` existente con los valores v2 solo para lo nuevo; el caso publicado de P3 sigue dando 150.
-5. **Nombres.** Compicuidador / learning pal; Miércoles de Servicio / Miércoles de Confianza.
-6. **Calificación ciudadana → familias.** La v2 propone 7 correspondencias (orientación, canales, escucha…), pero el QR solo pregunta trato, claridad y tiempo. Mapeé provisionalmente claridad → TEC-04 y trato → SOC-05 (`MAPEO_CIUDADANO`).
-7. **Rol "Atención directa" (A02)** no tiene fila en `role_mapping`: todas sus familias quedan transversales (30).
-8. **Talleres solo presenciales.** La v2 elimina la opción virtual de los talleres de Fundamentos, pero hoy la mayoría se entrena virtual (Miércoles de Servicio, ~400 personas; 82,8 % virtual sincrónico en 2024). Afecta capacidad (1.620 estimados con 50 cupos semanales) y equidad para territorio.
+## Trazabilidad con los documentos institucionales
+
+Revisada contra el Excel *Diagnóstico y cronograma de Entrenamiento 2026* (4 hojas), el Manual de Servicio v3 cap. II y III (nov 2025), el Informe de Necesidades 2025 y el Plan Anual 2026.
+
+- **Numeración:** «CI 4» es la fila 4 de Excel de la hoja *Consolidado de insumos* (lo mismo para TC y AC).
+- **Correspondencias de la especificación §3:** todas coinciden con el tema de su fila.
+- **Referencias de las 19 preguntas:** 43 coherentes, 5 parciales y 1 que no coincide: **Q06 cita AC 6**, que es *Equipamiento urbano - POT (Hábitat)*. Propuesta: cambiarla por TC 7 o quitarla.
+- **Respuestas correctas:** 13 de 19 tienen respaldo directo en el Manual v3 (por ejemplo Q12 ↔ III 2.5 crisis emocional, Q15 ↔ III 2.2 caída de canales, Q13 ↔ III 1.10 discapacidad). Las otras 6 (Q05, Q06, Q16, Q17, Q18, Q19) no tienen un protocolo específico en los capítulos II y III.
+- **Filas sin familia:** 3 filas del Consolidado quedan *pendientes*: 14 (actualización del Manual en la Red CADE), 17 y 18 (curso virtual y protocolos a grupos poblacionales). No se fuerzan.
+- Detalle por pregunta: `apps/web/src/lib/academico/trazabilidad.ts`. Detalle por fila: `db/seed/004_insumo_familia.sql`. En pantalla: `/secretaria/catalogo/matriz`.
+
+Para cargar el Excel: guardarlo en `data/raw/diagnostico_2026.xlsx` (no se sube al repo: trae nombres del equipo) y correr `python etl/cargar_insumos_ehs.py`.
+
+## Lo que sigue distinto del resto del repositorio
+
+1. **Tablero de la Secretaría (P1):** cuenta certificados de 3 sesiones; los diplomas v2 están en `academico.diploma`.
+2. **Habilidades:** `core.habilidad` (15) y el prompt de Lucero (P3) no usan todavía las familias.
+3. **Valores de Luces:** `docs/DATOS.md` §5 y el caso publicado de P3 (150) no coinciden con los valores v2 (caso comunitario 100).
+4. **Rol "Atención directa" (A02)** no tiene fila en `role_mapping`: todas sus familias quedan transversales (30).
 
 ## Pendiente
 
-- **Trazabilidad con documentos institucionales:** desde aquí no se pudo descargar el Excel del Diagnóstico 2026 ni el informe 2025 (Google Drive bloqueado). Las referencias CI/TC/AC de cada pregunta se copiaron del JSON con `verificado: false`. Falta importar las 4 hojas (CI, TC, AC, ME) y la matriz de correspondencias.
 - Agenda de sesiones, reservas, lista de espera, registro de rúbrica y Entrenamientos a la Medida.
 - Edición versionada de cursos (hoy: crear y publicar), registro de ceremonia y pin (las columnas existen).
 - Preferencias de modalidad (D02) para ordenar alternativas: se guardan, no se usan aún.
 - Otras funciones del agente: buscar evidencia, proponer cronogramas, registro de speakers, borradores de rúbricas.
 - Reevaluación cada 6 meses y regla de transición para certificados históricos.
+- Validación del equipo EHS de las correspondencias (`validado_ehs`).
 - El agente no se probó contra Claude real (sin llave en este entorno); sí con pruebas automáticas que simulan su respuesta.

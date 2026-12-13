@@ -34,15 +34,15 @@ Nota legal: la estrella y los colores de la marca Bogotá son de la Alcaldía. P
 
 ```mermaid
 flowchart LR
-  subgraph PRE["PRE · Diagnóstico"]
-    A1["Test de autorreflexión,<br/>técnico y socioemocional"] --> A2["Clasificación:<br/>nuevo / con experiencia"]
-    A2 --> A3["Ruta de 3+ sesiones<br/>personalizada"]
-    A3 --> A4["Entra a la comunidad<br/>WhatsApp + compicuidador"]
+  subgraph PRE["BASE · Fundamentos de la Confianza"]
+    A1["9 cursos comunes:<br/>7 digitales + 2 talleres presenciales"] --> A2["Evaluación integradora<br/>+ diploma Fundamentos"]
+    A2 --> A3["Diagnóstico de 50 preguntas<br/>(sin límite de tiempo)"]
+    A3 --> A4["Ruta Cultivando Confianza<br/>de 12 UA con alternativas"]
   end
   subgraph DUR["DURANTE · Sesiones"]
-    B1["Inscripción en Confía<br/>(reemplaza Bookings)"] --> B2["Sesión presencial /<br/>Miércoles de Servicio / curso"]
+    B1["Inscripción en Confía<br/>(reemplaza Bookings)"] --> B2["Cursos de la ruta /<br/>Miércoles de Confianza"]
     B2 --> B3["Take-home flyer:<br/>diario + QR de feedback"]
-    B3 --> B4["Certificado + pin<br/>(3 sesiones)"]
+    B3 --> B4["Diploma Cultivando<br/>Confianza (12 UA)"]
   end
   subgraph POST["POST · Día a día"]
     C1["Liga Confía:<br/>casos de su entidad"]
@@ -55,17 +55,15 @@ flowchart LR
   POST -. "nuevo diagnóstico<br/>cada ciclo" .-> PRE
 ```
 
-### PRE: diagnóstico y ruta
+### BASE: Fundamentos, diagnóstico y ruta
 
-1. **Diagnóstico de 10 minutos** desde el celular. Tiene tres bloques, alineados con los tres ejes del programa y las competencias del *Manual de Servicio, v3 §1.3*:
-   - *Autorreflexión*: escala de 1 a 5 sobre empatía, comunicación efectiva, resolución de conflictos, manejo del estrés, etc.
-   - *Técnico*: 6 a 8 preguntas de situación sobre protocolos por canal, atención diferencial y gestión de peticiones (capítulos 2 y 3 del Manual).
-   - *Socioemocional / juicio situacional*: 4 a 6 escenarios con varias respuestas posibles, como en las pruebas de juicio situacional. Evitamos la palabra "prueba psicológica": los tests psicométricos clínicos requieren un psicólogo y crean un riesgo bajo la Ley 1581 (datos sensibles).
-2. **Clasificación**:
-   - **Nuevo** (sin certificación previa y con menos de 1 año en atención): se recomiendan **3 sesiones base** según su canal (presencial, telefónico, virtual o territorial) y sus brechas.
-   - **Con experiencia** (certificado antes o con más de 1 año): se recomiendan **sesiones que no haya tomado** en los ejes con menor puntaje, del ciclo 2 (avanzado) o ciclo 3 (intensivo) del *Plan Anual 2026*.
-3. Si hay calificaciones ciudadanas del servidor (por su QR), el diagnóstico las usa: por ejemplo, un puntaje bajo en "claridad del lenguaje" sube la prioridad de *Lenguaje Claro*.
-4. Al terminar, recibe el **enlace a la comunidad de WhatsApp** y se le asigna un **compicuidador** de su misma entidad o punto de atención.
+Reemplaza la regla actual de "3 sesiones = certificado" (Plan Anual 2026). Detalle, reglas y pruebas en [academico/README.md](academico/README.md).
+
+1. **Fundamentos de la Confianza**: 9 cursos iguales para todas las personas. *Conoce tu Distrito* va primero; los dos talleres socioemocionales son presenciales (90 min); los digitales se aprueban con 80 %. Con la evaluación integradora se emite el diploma Fundamentos.
+2. **Diagnóstico de 50 preguntas**, sin límite de tiempo (se puede pausar): contexto de trabajo, 19 situaciones (una por familia de habilidades), 19 frases de autorreflexión, intereses y modalidades, y 5 de motivación. No es una prueba psicológica ni de desempeño; sus resultados son privados.
+3. **Puntaje por familia** con reglas fijas, sin IA: situación (50 %), autorreflexión (25 %) y calificación ciudadana del QR (25 %, solo con 5 o más calificaciones en 90 días). La prioridad suma la brecha, la pertinencia para su rol y sus intereses.
+4. **Ruta Cultivando Confianza**: objetivos en las familias prioritarias, con cursos alternativos, hasta sumar 12 Unidades de Aprendizaje (UA). Si la motivación sale baja, la ruta incluye experiencias inspiradoras (Voces Expertas, Historias que Inspiran).
+5. Al terminar, recibe el **enlace a la comunidad de WhatsApp** y se le asigna un **compicuidador** de su misma entidad o punto de atención.
 
 ### DURANTE: sesiones
 
@@ -73,7 +71,7 @@ flowchart LR
 - **Asistencia automática**: el informe de asistencia de Teams (Miércoles de Servicio), el QR de asistencia en sesiones presenciales y la finalización de módulos en Moodle (Aula del Saber).
 - **Take-home flyer** al final de cada sesión. Es una pieza bonita, coleccionable como el recetario por entregas de los periódicos. Lleva lo esencial de la sesión, una sección de **diario** ("¿qué aprendí?, ¿con qué ciudadano lo voy a usar esta semana?") y por detrás un **QR para calificar la sesión**. El formulario de ese QR pide feedback específico ("¿qué parte vas a aplicar?, ¿qué le quitarías?").
 - **Compicuidador**: hacen las sesiones juntos y comparten casos. Ganan Luces cuando ambos confirman una actividad juntos, como una sesión o un "almuerzo de casos" (ver reglas en DATOS §Gamificación).
-- **Graduación**: con 3 sesiones recibe el **certificado descargable** (PDF verificable con QR), la **escarapela digital** y un **pin físico** que puede reclamar.
+- **Graduación**: al completar los objetivos de su ruta y 12 UA recibe el **diploma Cultivando Confianza** numerado (verificable con código), la **escarapela digital** y un **pin físico**. Después hace un nuevo diagnóstico y empieza otra ruta.
 
 ### POST: el día a día (donde está la innovación)
 
