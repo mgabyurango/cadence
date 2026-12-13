@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+.next/
+.env
+.env.local
+__pycache__/
+.venv/
+*.pyc
+data/raw/
+data/processed/
+.pgdata/
