@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { diagnosticoEntidad, type EstadoMeta } from "@/lib/diagnostico";
 import type { DatosTablero } from "@/lib/tablero-datos";
+import { fechaHora } from "@/lib/formato";
 import { BarrasH, ColumnasSemana, LineaAcumulada, LineasMes, MapaCalor } from "./graficos";
 import { MultiSelect } from "./multiselect";
 import { fmt, MESES, NOMBRE_CANAL, NOMBRE_MODALIDAD, NOMBRE_TIPO, pct, T } from "./tema";
@@ -567,7 +568,7 @@ function Panel({ datos: D, anios, inicial }: { datos: DatosTablero; anios: numbe
         )}
 
         <p className="mt-10 text-xs text-[#5F5F5F]">
-          Actualizado el {new Date(D.actualizado).toLocaleString("es-CO", { dateStyle: "long", timeStyle: "short" })}.
+          Actualizado el {fechaHora(D.actualizado)}.
           {sim && " Entrenamiento, QR y uso: datos simulados para la demostración (etl/simular_piloto.py)."} Línea base ciudadana: encuestas reales de la Secretaría General.
         </p>
       </main>
