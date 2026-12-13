@@ -382,3 +382,59 @@ export async function diplomasDe(personaId: string) {
     [personaId],
   );
 }
+
+// ---------- Catálogo EHS ----------
+export type NuevoCurso = {
+  nombre: string;
+  programa: "cultivando" | "miercoles";
+  familia_id: string | null;
+  secundarias: string[];
+  formato: string;
+  modalidades: string[];
+  ua: number;
+  justificacion_ua: string;
+  inspiracion: boolean;
+  objetivos: string;
+  contenidos: string;
+  criterio_aprobacion: string;
+  fuentes: { documento: string; ubicacion: string; verificado: boolean }[];
+};
+
+/** Crea un curso en validación con ID permanente. Nunca se publica al crearlo. */
+export async function crearCurso(c: NuevoCurso, por: string) {
+  if (!c.nombre.trim()) throw new ErrorAcademico("Falta el nombre");
+  return tx(async (db) => {
+    const pref = c.familia_id ? `K-${c.familia_id}` : "K-INS";
+    const { rows: [{ n }] } = await db.query<{ n: number }>(`SELECT count(*)::int + 1 AS n FROM academico.curso WHERE id LIKE $1`, [`${pref}-%`]);
+    const id = `${pref}-${String(n).padStart(3, "0")}`;
+    const cat = c.familia_id ? (c.familia_id.startsWith("TEC") ? "tecnica" : c.familia_id.startsWith("SOC") ? "socioemocional" : "estrategica") : null;
+    await db.query(
+      `INSERT INTO academico.curso (id, nombre, programa, categoria, familia_id, secundarias, formato, modalidades, ua, justificacion_ua, inspiracion,
+                                    objetivos, contenidos, criterio_aprobacion, fuentes, estado)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'en_validacion')`,
+      [id, c.nombre.trim(), c.programa, cat, c.familia_id, c.secundarias, c.formato, c.modalidades, c.ua, c.justificacion_ua, c.inspiracion, c.objetivos, c.contenidos, c.criterio_aprobacion, JSON.stringify(c.fuentes)],
+    );
+    await db.query(`INSERT INTO academico.curso_version (curso_id, version, datos, por) VALUES ($1, 1, $2, $3)`, [id, c, por]);
+    return { id };
+  });
+}
+
+/** Publicar = validación humana. Exige objetivos, evaluación, fuentes y UA justificadas. */
+export async function publicarCurso(id: string, por: string) {
+  const { faltantesParaPublicar } = await import("./catalogo");
+  const [c] = await rows<{ id: string; nombre: string; programa: string; familia_id: string | null; estado: string; ua: string; inspiracion: boolean; objetivos: string | null; criterio_aprobacion: string | null; fuentes: unknown[]; justificacion_ua: string | null }>(
+    `SELECT id, nombre, programa, familia_id, estado, ua::text, inspiracion, objetivos, criterio_aprobacion, fuentes, justificacion_ua FROM academico.curso WHERE id = $1`,
+    [id],
+  );
+  if (!c) throw new ErrorAcademico("El curso no existe", 404);
+  const faltan = faltantesParaPublicar({ ...c, ua: Number(c.ua) });
+  if (faltan.length) throw new ErrorAcademico(`No se puede publicar: falta ${faltan.join(", ")}`);
+  await rows(`UPDATE academico.curso SET estado = 'publicado', actualizado_en = now() WHERE id = $1`, [id]);
+  await rows(
+    `INSERT INTO academico.curso_version (curso_id, version, datos, por)
+     SELECT id, version, jsonb_build_object('evento', 'publicado'), $2 FROM academico.curso WHERE id = $1
+     ON CONFLICT (curso_id, version) DO UPDATE SET datos = academico.curso_version.datos || jsonb_build_object('publicado_en', now())`,
+    [id, por],
+  );
+  return { ok: true };
+}
