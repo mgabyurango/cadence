@@ -3,19 +3,22 @@ import { connection } from "next/server";
 import { Lucero } from "@/components/lucero";
 import { Cifras, TituloSeccion } from "@/components/marca/piezas";
 import { Trayectoria } from "@/components/trayectoria";
+import { CompiCuidado, LigaSemana, RachaSemanal } from "@/components/comunidad";
 import { requerirUsuario } from "@/lib/auth";
 import { rows } from "@/lib/db";
 import { numero } from "@/lib/formato";
 import { ROLES } from "@/lib/roles";
 import { anios } from "@/lib/tablero";
+import { compi as compiDe, liga as ligaDe, racha as rachaDe } from "@/lib/comunidad";
 
 export const instant = false;
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ compi?: string }> }) {
   await connection();
   const usuario = await requerirUsuario(ROLES.funcionario);
+  const { compi: aviso } = await searchParams;
   const anio = (await anios())[0];
-  const [[luces], [ciudadania], comentarios] = await Promise.all([
+  const [[luces], [ciudadania], comentarios, racha, compi] = await Promise.all([
     rows<{ luces: number }>(`SELECT coalesce(sum(luces), 0)::int AS luces FROM core.evento_luces WHERE persona_id = $1`, [usuario.id]),
     rows<{ n: number; trato: number | null; resuelto: number | null }>(
       `SELECT count(*)::int AS n, round(avg(trato), 1)::float AS trato,
@@ -28,7 +31,10 @@ export default async function Page() {
        WHERE persona_id = $1 AND trato >= 4 AND coalesce(trim(comentario), '') <> '' ORDER BY en DESC LIMIT 2`,
       [usuario.id],
     ),
+    rachaDe(usuario.id),
+    compiDe(usuario.id),
   ]);
+  const liga = await ligaDe(usuario.id, usuario.entidadId, compi?.id ?? null);
 
   return (
     <main className="mx-auto max-w-4xl space-y-12 px-5 py-8 sm:px-8">
@@ -50,6 +56,12 @@ export default async function Page() {
         ]}
       />
 
+      <RachaSemanal racha={racha} />
+
+      {liga && <LigaSemana liga={liga} compiNombre={compi?.nombre} />}
+
+      <CompiCuidado compi={compi} aviso={aviso} />
+
       <Trayectoria personaId={usuario.id} anio={anio} propia />
 
       <section className="space-y-4">
@@ -67,8 +79,6 @@ export default async function Page() {
           ))
         )}
       </section>
-
-      <p className="text-sm text-tinta-suave">Por construir: racha, liga semanal y compi del cuidado.</p>
     </main>
   );
 }

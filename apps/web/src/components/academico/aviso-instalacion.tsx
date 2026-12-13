@@ -10,8 +10,7 @@ export function AvisoInstalacion() {
           <h1 className="text-2xl font-semibold">Todavía no estoy lista aquí</h1>
           <p>A esta base de datos le falta el sistema académico (Fundamentos, diagnóstico y rutas).</p>
           <p className="text-tinta-suave">
-            Para instalarlo, copia el contenido de <code>scripts/railway/p2_instalar_todo.sql</code> y córrelo en el panel de Railway
-            (Postgres → Database → Data → Query), o sigue el README.
+            Para instalarlo, corre <code>scripts/preparar-base.sh</code> con la URL de esta base (lo explica el README).
           </p>
         </div>
       </div>

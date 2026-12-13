@@ -73,14 +73,6 @@ Para cargar el Excel: guardarlo en `data/raw/diagnostico_2026.xlsx` (no se sube 
 - Validación del equipo EHS de las correspondencias (`validado_ehs`).
 - El agente no se probó contra Claude real (sin llave en este entorno); sí con pruebas automáticas que simulan su respuesta.
 
-## Instalar en Railway sin terminal
+## Si la base no tiene el sistema académico
 
-Si la base publicada no tiene todavía el sistema académico, la app no se cae: el tablero usa la regla anterior (sesiones) y las pantallas de diagnóstico, ruta y catálogo muestran un aviso de Lucero.
-
-Para instalarlo, quien tenga acceso al proyecto en Railway:
-
-1. Abre el servicio **Postgres** → pestaña **Database** → **Data** → **Query** (si no aparece, activa «Raw SQL Query Tab» en railway.com/account/feature-flags).
-2. Copia todo el contenido de `scripts/railway/p2_instalar_todo.sql`, pégalo y córrelo. Al final muestra cuántas personas van en curso, a un paso y cumplen.
-3. Se puede correr de nuevo sin duplicar nada. No hay que reiniciar la app.
-
-El archivo se arma con `scripts/railway/armar-p2.sh` (vuelve a correrlo si cambias alguna migración de P2). `scripts/preparar-base.sh` ya incluye todo esto para las bases nuevas.
+La app no se cae: el tablero usa la regla anterior (sesiones) y las pantallas de diagnóstico, ruta y catálogo muestran un aviso de Lucero. Para instalarlo, corre `scripts/preparar-base.sh` con la URL de esa base (ver el README principal); se puede correr de nuevo sin duplicar nada.

@@ -491,6 +491,12 @@ Los puntos se llamaban «Luces»; en la base el libro contable sigue siendo `cor
 
 - **Racha semanal**, no diaria: la persona elige su meta (1 a 5 días por semana) y puede pausarla (vacaciones, incapacidad, licencia) sin explicar el motivo ni perder lo acumulado.
 - **Sin rankings entre personas ni entre entidades.** Las ligas individuales (bronce a diamante) se quitaron; `core.liga_semana` queda sin uso.
+- **Liga de la semana = meta compartida de la entidad**: que practique 1 de cada 10 personas que atienden a la ciudadanía (mínimo 3). Muestra cuántas van, si tú y tu compi ya sumaron y cómo les fue la semana pasada; nunca puestos ni posiciones.
+- Implementación (`db/014_racha_liga_compi.sql`, `apps/web/src/lib/comunidad.ts`, sección «Tu racha», «Liga de la semana» y «Tu compi del cuidado» en `/servidor/perfil` y resumen en el inicio):
+  - Un día cuenta si la persona respondió un caso (`core.practica_intento`: práctica diaria o lección) o ganó puntos por algo que hizo (`core.evento_luces`, sin contar calificaciones ciudadanas recibidas).
+  - Racha: semanas seguidas con días ≥ meta (`core.racha_ajuste`); la semana en curso y las semanas en pausa (`core.racha_pausa`) no la rompen.
+  - Compi: «Buscar mi compi» empareja con alguien de la misma entidad sin pareja (primero del mismo canal). Una actividad (`core.compi_actividad`) da 25 puntos a cada uno cuando ambos confirman, una vez por semana (`referencia = compi:<semana>`).
+  - La práctica diaria guarda cada respuesta (`POST /api/practica`) y da 10 puntos la primera vez por caso, sin importar si acertó.
 - `lib/calificacion.ts` todavía da 5 puntos por calificación ciudadana recibida (sin importar la nota). Pendiente decidir con el equipo, porque el sistema v2 dice «no premiar calificaciones ciudadanas».
 
 ## 6. Vistas por usuario (`analytics`)

@@ -6,6 +6,10 @@
   - Fundamentos 2026 completo, con evaluación integradora y diploma.
   - Diagnóstico hecho y ruta Cultivando aceptada, con 8 de 12 UA.
   - QR con calificaciones de la ciudadanía y sus Puntos de Confianza.
+  - Racha semanal (meta de 3 días, con una semana de pausa), compi del cuidado con actividades
+    y una pendiente por confirmar.
+- Liga de la semana de su entidad: práctica simulada de las personas simuladas del piloto,
+  de octubre de 2026 a enero de 2027 (la app solo cuenta lo que ya pasó).
 
 El diagnóstico y la ruta de Camilo salieron del motor real de P2 (POST /api/academico/diagnostico con las respuestas del
 caso «Andrés» de lib/academico/diagnostico_confianza_v2.json) y se guardaron en etl/datos/perfil_avanzado_diagnostico.json.
@@ -68,6 +72,11 @@ def aprobar(cur, pid, curso, dia, puntaje=0.9):
 def daniela(cur, pid):
     borrar_academico(cur, pid)
     cur.execute("DELETE FROM core.evento_luces WHERE persona_id = %s", (pid,))   # empieza de cero (también lo de pruebas a mano)
+    cur.execute("DELETE FROM core.practica_intento WHERE persona_id = %s", (pid,))
+    for t in ["leccion_progreso", "repaso_clave"]:
+        cur.execute(f"SELECT to_regclass('academico.{t}') IS NOT NULL")
+        if cur.fetchone()[0]:
+            cur.execute(f"DELETE FROM academico.{t} WHERE persona_id = %s", (pid,))
     aprobar(cur, pid, "F-TEC-01", date(2026, 12, 4), 0.85)
 
 
@@ -160,6 +169,113 @@ def camilo(cur, pid, entidad):
     return n
 
 
+# ---------- Racha, liga y compi (db/014) ----------
+INICIO_PRACTICA = date(2026, 9, 28)      # lunes de la semana 40
+FIN_PRACTICA = date(2027, 1, 31)
+PAUSA_CAMILO = (date(2026, 11, 2), date(2026, 11, 8))   # vacaciones
+
+
+def limpiar_comunidad(cur, pid):
+    cur.execute("DELETE FROM core.compi_actividad WHERE pareja_id IN "
+                "(SELECT id FROM core.compi_pareja WHERE persona_a = %s OR persona_b = %s)", (pid, pid))
+    cur.execute("DELETE FROM core.compi_pareja WHERE persona_a = %s OR persona_b = %s", (pid, pid))
+    cur.execute("DELETE FROM core.racha_pausa WHERE persona_id = %s", (pid,))
+    cur.execute("DELETE FROM core.racha_ajuste WHERE persona_id = %s", (pid,))
+    cur.execute("DELETE FROM core.practica_intento WHERE persona_id = %s AND contexto = 'practica'", (pid,))
+
+
+def insertar_practica(cur, filas):
+    """filas: [(persona_id, caso_id, en)] en una sola consulta (sirve también contra Neon)."""
+    if not filas:
+        return
+    cur.execute("""INSERT INTO core.practica_intento (persona_id, caso_id, opcion_id, acierto, puntaje, contexto, en)
+                   SELECT f.p, f.c, o.id, o.es_mejor, CASE WHEN o.es_mejor THEN 3 ELSE 1 END, 'practica', f.en
+                   FROM unnest(%s::uuid[], %s::bigint[], %s::timestamptz[], %s::int[]) AS f(p, c, en, k)
+                   CROSS JOIN LATERAL (SELECT id, es_mejor FROM core.caso_opcion WHERE caso_id = f.c
+                                       ORDER BY es_mejor DESC, id LIMIT 1 OFFSET f.k) o""",
+                ([f[0] for f in filas], [f[1] for f in filas], [f[2] for f in filas], [f[3] for f in filas]))
+
+
+def semanas():
+    lunes = INICIO_PRACTICA
+    while lunes <= FIN_PRACTICA:
+        yield lunes
+        lunes += timedelta(days=7)
+
+
+def comunidad(cur, daniela_pid, camilo_pid, entidad):
+    cur.execute("SELECT to_regclass('core.racha_ajuste') IS NOT NULL")
+    if not cur.fetchone()[0]:
+        return "falta db/014: sin racha, liga ni compi"
+    for pid in [x for x in (daniela_pid, camilo_pid) if x]:
+        limpiar_comunidad(cur, pid)
+    cur.execute("SELECT id FROM core.caso c WHERE estado = 'publicado' AND "
+                "(SELECT count(*) FROM core.caso_opcion o WHERE o.caso_id = c.id) >= 2 ORDER BY id")
+    casos = [r[0] for r in cur.fetchall()]
+    if not casos:
+        return "no hay casos publicados: sin práctica simulada"
+    hechos = []
+    rr = random.Random(77)
+
+    # Liga: práctica simulada de las personas simuladas de la entidad
+    if entidad:
+        cur.execute("""DELETE FROM core.practica_intento WHERE contexto = 'practica' AND persona_id IN
+                       (SELECT p.id FROM core.persona p JOIN core.vinculacion v ON v.persona_id = p.id AND v.hasta IS NULL
+                        WHERE v.entidad_id = %s AND p.correo LIKE 'sim-%%@demo.confia')""", (entidad,))
+        cur.execute("""SELECT p.id FROM core.persona p JOIN core.vinculacion v ON v.persona_id = p.id AND v.hasta IS NULL
+                       WHERE v.entidad_id = %s AND v.atiende_ciudadania AND p.correo LIKE 'sim-%%@demo.confia' ORDER BY p.id""", (entidad,))
+        gente = [r[0] for r in cur.fetchall()]
+        filas = []
+        for lunes in semanas():
+            for pid in rr.sample(gente, min(len(gente), rr.randint(52, 84))):
+                for d in rr.sample(range(5), rr.randint(1, 3)):
+                    filas.append((pid, rr.choice(casos), ts(lunes + timedelta(days=d), rr.randint(7, 17), rr.randint(0, 59)), rr.randint(0, 1)))
+        insertar_practica(cur, filas)
+        hechos.append(f"liga: {len(filas)} prácticas simuladas de {len(gente)} personas")
+
+    if camilo_pid:
+        cur.execute("INSERT INTO core.racha_ajuste (persona_id, meta_dias) VALUES (%s, 3)", (camilo_pid,))
+        cur.execute("INSERT INTO core.racha_pausa (persona_id, desde, hasta) VALUES (%s, %s, %s)", (camilo_pid, *PAUSA_CAMILO))
+        filas = []
+        for lunes in semanas():
+            if PAUSA_CAMILO[0] <= lunes <= PAUSA_CAMILO[1]:
+                continue
+            for d in sorted(rr.sample(range(5), rr.choice([3, 3, 4]))):
+                filas.append((camilo_pid, rr.choice(casos), ts(lunes + timedelta(days=d), 7, rr.randint(30, 59)), rr.choice([0, 0, 1])))
+        insertar_practica(cur, filas)
+
+        # Compi: alguien simulado de su entidad, sin pareja, mejor del mismo canal (telefónico)
+        cur.execute("""SELECT p.id FROM core.persona p JOIN core.vinculacion v ON v.persona_id = p.id AND v.hasta IS NULL
+                       WHERE v.entidad_id = %s AND v.atiende_ciudadania AND p.correo LIKE 'sim-%%@demo.confia'
+                         AND NOT EXISTS (SELECT 1 FROM core.compi_pareja cp WHERE (cp.persona_a = p.id OR cp.persona_b = p.id) AND cp.hasta IS NULL)
+                       ORDER BY (v.canal = 'telefonico') DESC, md5(p.id::text) LIMIT 1""", (entidad,))
+        otra = cur.fetchone()
+        if otra:
+            a, b = sorted([str(camilo_pid), str(otra[0])])
+            cur.execute("INSERT INTO core.compi_pareja (persona_a, persona_b, desde) VALUES (%s, %s, %s) RETURNING id",
+                        (a, b, date(2026, 10, 14)))
+            pareja = cur.fetchone()[0]
+            hechas = [(date(2026, 10, 22), "sesion_juntos", "Miércoles de Servicio: lenguaje claro"),
+                      (date(2026, 11, 12), "almuerzo_de_casos", "El caso del ciudadano que llamó tres veces"),
+                      (date(2026, 11, 26), "caso_compartido", "Le pasé el caso del paz y salvo"),
+                      (date(2026, 12, 3), "reto_semanal", "Respuestas sin siglas toda la semana")]
+            for dia, tipo, nota in hechas:
+                cur.execute("INSERT INTO core.compi_actividad (pareja_id, tipo, confirmado_a, confirmado_b, fecha, propuesta_por, nota) "
+                            "VALUES (%s, %s, true, true, %s, %s, %s)", (pareja, tipo, dia, camilo_pid, nota))
+                for persona in (camilo_pid, otra[0]):
+                    en = ts(dia, 16)
+                    cur.execute("INSERT INTO core.evento_luces (persona_id, motivo, luces, referencia, semana_iso, en) "
+                                "VALUES (%s, 'learning_pal', 25, %s, to_char(%s::timestamptz, 'IYYY-\"W\"IW'), %s) "
+                                "ON CONFLICT DO NOTHING", (persona, f"compi:{dia.isocalendar()[0]}-W{dia.isocalendar()[1]:02d}", en, en))
+            # Pendiente: la registró su compi y le falta confirmar a Camilo
+            cur.execute("""INSERT INTO core.compi_actividad (pareja_id, tipo, confirmado_a, confirmado_b, fecha, propuesta_por, nota)
+                           VALUES (%s, 'almuerzo_de_casos', %s, %s, (now() AT TIME ZONE 'America/Bogota')::date - 1, %s,
+                                   'Repasamos cómo orientar cuando no es nuestra competencia')""",
+                        (pareja, a == str(otra[0]), b == str(otra[0]), otra[0]))
+        hechos.append("Camilo: racha de 3 días por semana, compi con 4 actividades y 1 por confirmar")
+    return " · ".join(hechos)
+
+
 def main():
     with psycopg.connect(DB) as con, con.cursor() as cur:
         cur.execute("SELECT to_regclass('academico.diploma') IS NOT NULL")
@@ -175,6 +291,7 @@ def main():
         if c:
             n = camilo(cur, c[0], c[1])
             hechos.append(f"Camilo avanzado (Fundamentos 2026, ruta Cultivando 8/12 UA, {n} calificaciones)")
+        hechos.append(comunidad(cur, d[0] if d else None, c[0] if c else None, (c or d or (None, None))[1]))
         cur.execute("REFRESH MATERIALIZED VIEW analytics.mv_entidad_avance")
         con.commit()
         print("Perfiles demo (simulado): " + (" · ".join(hechos) if hechos else "no hay usuarios demo"))

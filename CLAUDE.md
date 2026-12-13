@@ -109,7 +109,7 @@ Siempre hay **dos perfiles** de funcionario para mostrar y probar cualquier pant
 
 | Perfil | Usuario | Estado |
 |---|---|---|
-| Daniela | `daniela` | **Empieza**: 1 de 9 cursos de Fundamentos |
-| Camilo | `camilo` | **Avanzado**: Fundamentos 2026, diagnóstico hecho, ruta Cultivando con 8 de 12 UA, QR con calificaciones |
+| Daniela | `daniela` | **Empieza**: 1 de 9 cursos de Fundamentos, sin racha ni compi |
+| Camilo | `camilo` | **Avanzado**: Fundamentos 2026, diagnóstico hecho, ruta Cultivando con 8 de 12 UA, QR con calificaciones, racha de 10 semanas y compi con una actividad por confirmar |
 
 Toda pantalla nueva o cambio del lado del funcionario se revisa con los dos: así se ve tanto el estado vacío o inicial como el avanzado. Sus datos los arma `etl/perfiles_demo.py` (simulados; los corre `scripts/preparar-base.sh`). Las claves están en el README y solo sirven en local.

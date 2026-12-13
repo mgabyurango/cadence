@@ -18,7 +18,6 @@ GovTech Hackathon 2026 · reto *Cuidadores de la Confianza* · Secretaría Gener
 Los datos de la demo (avances, sesiones, calificaciones y comentarios) son **simulados**; las encuestas de satisfacción son las reales.
 
 - Propuesta, arquitectura, modelo de datos y métricas: [`docs/`](docs/README.md)
-- Reparto del trabajo del hackathon: [`TAREAS.md`](TAREAS.md)
 
 ## Estructura
 
