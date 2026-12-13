@@ -34,12 +34,12 @@ Para una base que ya existe: `psql -f db/009_p2_academico.sql` y `psql -f db/see
 
 | Tema | Decisión |
 |---|---|
-| Certificación | Se usan las reglas v2 (Fundamentos + Cultivando de 12 UA). La regla de 3 sesiones del Plan Anual 2026 es la vigente hoy y se propone cambiarla. El tablero de P1 todavía cuenta `core.certificacion` (3 sesiones) |
+| Certificación | Se usan las reglas v2 (Fundamentos + Cultivando de 12 UA) en toda la plataforma: cada diploma queda en `core.certificacion` (db/012), y el tablero, los indicadores, los informes y el boletín los cuentan. El avance se mide con `academico.nivel(año)` (0 sin iniciar, 1 en curso, 2 a un paso, 3 cumple) en lugar de sesiones. Los certificados de 2025 (3 sesiones) se conservan |
 | Diagnóstico | Va después de Fundamentos, con 50 preguntas y sin duración fija |
 | Puntos | Se llaman **Luces** en toda la plataforma |
 | Calificación ciudadana | claridad → TEC-04 y trato → SOC-05 (`MAPEO_CIUDADANO`) |
 | Talleres de Fundamentos | Solo presenciales; el equipo ya lo está teniendo en cuenta |
-| Familias | Pendiente: confirmar el número (el JSON trae 19) |
+| Familias | Las 19 del JSON, también en el catálogo de habilidades y en Lucero |
 
 ## Trazabilidad con los documentos institucionales
 
@@ -52,12 +52,14 @@ Revisada contra el Excel *Diagnóstico y cronograma de Entrenamiento 2026* (4 ho
 - **Filas sin familia:** 3 filas del Consolidado quedan *pendientes*: 14 (actualización del Manual en la Red CADE), 17 y 18 (curso virtual y protocolos a grupos poblacionales). No se fuerzan.
 - Detalle por pregunta: `apps/web/src/lib/academico/trazabilidad.ts`. Detalle por fila: `db/seed/004_insumo_familia.sql`. En pantalla: `/secretaria/catalogo/matriz`.
 
+Para la demo, después de `etl/simular_piloto.py` corre `etl/simular_academico.py`: traduce lo simulado a las reglas v2 (certificado 2026 → diploma Fundamentos; 1 sesión → en curso; 2 o más → a un paso).
+
 Para cargar el Excel: guardarlo en `data/raw/diagnostico_2026.xlsx` (no se sube al repo: trae nombres del equipo) y correr `python etl/cargar_insumos_ehs.py`.
 
 ## Lo que sigue distinto del resto del repositorio
 
-1. **Tablero de la Secretaría (P1):** cuenta certificados de 3 sesiones; los diplomas v2 están en `academico.diploma`.
-2. **Habilidades:** `core.habilidad` (15) y el prompt de Lucero (P3) no usan todavía las familias.
+1. **Recurrencia el mismo año:** `core.certificacion` guarda un registro por persona y año, así que quien recibe Fundamentos y Cultivando en el mismo año cuenta como recurrente solo al año siguiente.
+2. **Habilidades viejas:** las 15 de `core.habilidad` siguen ahí para no romper casos publicados.
 3. **Valores de Luces:** `docs/DATOS.md` §5 y el caso publicado de P3 (150) no coinciden con los valores v2 (caso comunitario 100).
 4. **Rol "Atención directa" (A02)** no tiene fila en `role_mapping`: todas sus familias quedan transversales (30).
 

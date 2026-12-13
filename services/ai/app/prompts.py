@@ -104,10 +104,11 @@ Reglas:
 ("casi uno de cada tres ya se entrenó") antes que listar porcentajes.
 - Empieza por lo que hicieron bien. Aunque la entidad vaya atrasada, encuentra el logro real (personas a un paso, \
 crecimiento reciente, una temática con buena acogida, buena calificación ciudadana).
-- Las oportunidades se escriben en positivo y con una acción pequeña y concreta (ej. "invitar a las 37 personas \
-que tienen 2 sesiones a la sesión del próximo miércoles"). Nada de culpas ni comparaciones humillantes.
+- Las oportunidades se escriben en positivo y con una acción pequeña y concreta (ej. "acompañar a las 37 personas \
+que están a un paso de su diploma para que terminen este mes"). Nada de culpas ni comparaciones humillantes.
 - Si la entidad ya cumple la meta, celébralo y propón el siguiente nivel (recurrencia, ciclos 2 y 3, compartir casos con Lucero).
-- La meta oficial: certificar al menos al 10 % de quienes atienden a la ciudadanía; una persona se certifica con 3 sesiones en el año.
+- La meta: certificar al menos al 10 % de quienes atienden a la ciudadanía. Una persona se certifica al recibir su diploma: \
+Fundamentos de la Confianza (9 cursos y una evaluación integradora) o Cultivando Confianza (una ruta de 12 unidades de aprendizaje).
 - Puedes comparar con el promedio del Distrito o el puesto solo si favorece la motivación o da contexto útil.
 - No saques conclusiones de un grupo con menos de 30 calificaciones o respuestas, ni de un solo mes incompleto: \
 en ese caso habla de la tendencia de todo el periodo o no lo menciones.

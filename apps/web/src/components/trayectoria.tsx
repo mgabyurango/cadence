@@ -1,7 +1,7 @@
 // Trayectoria de entrenamiento de una persona: la ve ella misma (Mi perfil) y la Secretaría (seguimiento).
 
 import { EtiquetaSimulado, fmt, Tabla } from "@/components/tablero-ui";
-import { SESIONES_PARA_CERTIFICAR, trayectoria } from "@/lib/tablero";
+import { avanceDiploma, trayectoria } from "@/lib/tablero";
 
 const MODALIDAD: Record<string, string> = {
   presencial: "Presencial",
@@ -10,21 +10,25 @@ const MODALIDAD: Record<string, string> = {
 };
 
 export async function Trayectoria({ personaId, anio, propia }: { personaId: string; anio: number; propia?: boolean }) {
-  const t = await trayectoria(personaId);
+  const [t, av] = await Promise.all([trayectoria(personaId), avanceDiploma(personaId, anio)]);
   if (!t) return <p className="text-sm text-[#5F5F5F]">No encontramos a esta persona.</p>;
   const { ficha, acciones, certificados } = t;
-  const delAnio = acciones.filter((a) => a.anio === anio);
-  const validas = delAnio.filter((a) => a.valida).length;
   const cert = certificados.find((c) => c.anio === anio);
-  const faltan = Math.max(0, SESIONES_PARA_CERTIFICAR - validas);
-  const tu = propia ? "Tienes" : "Tiene";
   const simulado = acciones.some((a) => a.simulada);
+
+  // Certificación v2: Fundamentos (10 pasos: 9 cursos + evaluación integradora) y luego Cultivando (12 UA).
+  const total = av.en_cultivando ? 12 : 10;
+  const hecho = Math.min(total, av.en_cultivando ? av.ua_cultivando : av.pasos_fundamentos);
+  const faltan = Math.max(0, total - hecho);
+  const programa = av.en_cultivando ? "Cultivando Confianza" : "Fundamentos de la Confianza";
+  const unidad = av.en_cultivando ? "UA" : "pasos";
+  const te = propia ? "te" : "le";
 
   const mensaje = cert
     ? `${propia ? "Estás certificada/o" : "Certificada/o"} en ${anio} desde el ${cert.fecha}.`
     : faltan === 0
-      ? `${tu} ${validas} acciones completas: ${propia ? "ya cumples para certificarte" : "ya cumple para certificarse"}. El certificado está por emitirse.`
-      : `${tu} ${validas} ${validas === 1 ? "acción completa" : "acciones completas"} y ${propia ? "te" : "le"} ${faltan === 1 ? "falta 1" : `faltan ${faltan}`} para ${propia ? "certificarte" : "certificarse"}.`;
+      ? `${propia ? "Cumples" : "Cumple"} los requisitos de ${programa}: el diploma se emite al registrar la última aprobación.`
+      : `En ${programa} ${propia ? "llevas" : "lleva"} ${fmt(hecho)} de ${total} ${unidad}; ${te} ${faltan === 1 ? "falta 1" : `faltan ${fmt(faltan)}`} para ${propia ? "tu" : "su"} diploma.`;
 
   return (
     <div className="space-y-4">
@@ -40,18 +44,11 @@ export async function Trayectoria({ personaId, anio, propia }: { personaId: stri
         </div>
 
         <p className="mt-4 text-lg text-[#1D1D1B]">{mensaje}</p>
-        <div className="mt-3 flex items-center gap-2" aria-label={`${validas} de ${SESIONES_PARA_CERTIFICAR} sesiones`}>
-          {Array.from({ length: SESIONES_PARA_CERTIFICAR }, (_, i) => (
-            <span
-              key={i}
-              className={`flex size-9 items-center justify-center rounded-full border-2 text-sm font-semibold ${
-                i < validas ? "border-[#C8102E] bg-[#C8102E] text-white" : "border-dashed border-[#c2c2c2] text-[#5F5F5F]"
-              }`}
-            >
-              {i < validas ? "✓" : i + 1}
-            </span>
-          ))}
-          <span className="ml-2 text-sm text-[#5F5F5F]">{validas} de {SESIONES_PARA_CERTIFICAR} sesiones válidas en {anio}</span>
+        <div className="mt-3" aria-label={`${fmt(hecho)} de ${total} ${unidad} de ${programa}`}>
+          <div className="h-3 overflow-hidden rounded-full bg-[#F5F5F2]">
+            <div className="h-full rounded-full bg-[#C8102E]" style={{ width: `${(100 * hecho) / total}%` }} />
+          </div>
+          <p className="mt-1 text-sm text-[#5F5F5F]">{programa}: {fmt(hecho)} de {total} {unidad}{av.en_cultivando ? ` aprobadas en ${anio}` : ""}</p>
         </div>
         {certificados.length > 0 && (
           <p className="mt-3 text-sm text-[#5F5F5F]">
@@ -62,7 +59,7 @@ export async function Trayectoria({ personaId, anio, propia }: { personaId: stri
       </div>
 
       <div className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
-        <h3 className="mb-2 text-base font-semibold text-[#1D1D1B]">Acciones de formación</h3>
+        <h3 className="mb-2 text-base font-semibold text-[#1D1D1B]">Sesiones de formación</h3>
         {acciones.length === 0 ? (
           <p className="text-sm text-[#5F5F5F]">Aún no hay sesiones registradas.</p>
         ) : (

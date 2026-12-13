@@ -132,7 +132,7 @@ export function Medidor({ valor, meta, etiqueta }: { valor: number; meta: number
 
 const ESTADOS = {
   cumple: { color: "#0aac23", texto: "Cumple", icono: "M3 6.5l2 2L9 4" },
-  cerca: { color: "#fbb315", texto: "Se cierra con 1 sesión", icono: "M6 3v3.5M6 8.6v.1" },
+  cerca: { color: "#fbb315", texto: "Se cierra con quienes están a un paso", icono: "M6 3v3.5M6 8.6v.1" },
   riesgo: { color: "#f18a59", texto: "En riesgo", icono: "M6 3v3.5M6 8.6v.1" },
   critico: { color: "#dc3c3d", texto: "Crítico", icono: "M3.8 3.8l4.4 4.4M8.2 3.8L3.8 8.2" },
 } as const satisfies Record<EstadoMeta, unknown>;

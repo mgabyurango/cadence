@@ -14,7 +14,7 @@ export function diagnosticoEntidad(e: Pick<FilaEntidad, "meta" | "certificados" 
   const resto = faltan - porEmitir - conUnaMas;
   const partes = [];
   if (porEmitir) partes.push(`emitir ${porEmitir} certificado${porEmitir > 1 ? "s" : ""}`);
-  if (conUnaMas) partes.push(`${conUnaMas} con 2 sesiones a 1 sesión más`);
+  if (conUnaMas) partes.push(`${conUnaMas} a un paso de su diploma`);
   if (resto) partes.push(`${resto} personas nuevas en ruta`);
   const accion = partes.join(" · ").replace(/^./, (c) => c.toUpperCase());
   if (resto === 0) return { estado: "cerca", faltan, accion };

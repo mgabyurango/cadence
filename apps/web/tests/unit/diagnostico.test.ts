@@ -9,11 +9,11 @@ describe("diagnosticoEntidad", () => {
     expect(d.estado).toBe("cumple");
     expect(d.faltan).toBe(0);
   });
-  it("se cierra con una sesión si los listos y los de 2 sesiones alcanzan", () => {
+  it("se cierra si los listos y los que están a un paso alcanzan", () => {
     const d = diagnosticoEntidad(ent(10, 6, 1, 5));
     expect(d.estado).toBe("cerca");
     expect(d.faltan).toBe(4);
-    expect(d.accion).toBe("Emitir 1 certificado · 3 con 2 sesiones a 1 sesión más");
+    expect(d.accion).toBe("Emitir 1 certificado · 3 a un paso de su diploma");
   });
   it("en riesgo si falta poca gente nueva", () => {
     const d = diagnosticoEntidad(ent(10, 5, 0, 2));

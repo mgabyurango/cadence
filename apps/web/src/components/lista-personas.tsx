@@ -2,21 +2,21 @@
 
 import Link from "next/link";
 import { fmt } from "@/components/tablero-ui";
-import { type Estado, type PersonaLista, SESIONES_PARA_CERTIFICAR } from "@/lib/tablero";
+import { type Estado, NIVEL_CERTIFICABLE, type PersonaLista } from "@/lib/tablero";
 
 export const NOMBRE_ESTADO: Record<Estado, string> = {
-  a_un_paso: "A un paso (2 sesiones)",
-  listos: "Listos, sin certificado emitido",
+  a_un_paso: "A un paso de su diploma",
+  listos: "Cumplen los requisitos, sin diploma",
   certificados: "Certificados",
-  una: "Con 1 sesión",
+  una: "En curso",
   sin_iniciar: "Sin iniciar",
 };
 
 function etiqueta(p: PersonaLista) {
   if (p.certificado) return "Certificado";
-  if (p.n >= SESIONES_PARA_CERTIFICAR) return "Listo para certificar";
-  if (p.n === 2) return "Le falta 1 sesión";
-  if (p.n === 1) return "Le faltan 2 sesiones";
+  if (p.n >= NIVEL_CERTIFICABLE) return "Cumple los requisitos";
+  if (p.n === 2) return "A un paso de su diploma";
+  if (p.n === 1) return "En curso";
   return "Sin iniciar";
 }
 
@@ -29,7 +29,7 @@ export function ListaPersonas({ personas, anio, verEntidad = true }: { personas:
           <tr>
             <th className="py-2 pr-3 font-medium">Nombre</th>
             {verEntidad && <th className="py-2 pr-3 font-medium">Entidad</th>}
-            <th className="py-2 pr-3 text-right font-medium">Sesiones {anio}</th>
+            <th className="py-2 pr-3 text-right font-medium">Nivel {anio}</th>
             {verEntidad && <th className="py-2 pr-3 font-medium">Avance</th>}
             <th className="py-2 pr-3 font-medium">Estado</th>
             <th className="py-2 font-medium">Última sesión</th>
@@ -44,8 +44,8 @@ export function ListaPersonas({ personas, anio, verEntidad = true }: { personas:
               {verEntidad && <td className="py-2 pr-3 text-[#5F5F5F]">{p.entidad}</td>}
               <td className="py-2 pr-3 text-right tabular-nums">{fmt(p.n)}</td>
               {verEntidad && <td className="py-2 pr-3">
-                <span className="flex gap-1" aria-label={`${Math.min(p.n, SESIONES_PARA_CERTIFICAR)} de ${SESIONES_PARA_CERTIFICAR}`}>
-                  {Array.from({ length: SESIONES_PARA_CERTIFICAR }, (_, i) => (
+                <span className="flex gap-1" aria-label={`Nivel ${Math.min(p.n, NIVEL_CERTIFICABLE)} de ${NIVEL_CERTIFICABLE}`}>
+                  {Array.from({ length: NIVEL_CERTIFICABLE }, (_, i) => (
                     <span key={i} className={`h-2 w-6 rounded-full ${i < p.n ? "bg-[#C8102E]" : "bg-[#E6E6E6]"}`} />
                   ))}
                 </span>

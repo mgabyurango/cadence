@@ -402,8 +402,8 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
               {fmt(pct(A.cubiertos, A.meta))} % cubierto · faltan {fmt(faltan)} · lo que una entidad certifica de más no cubre a otra
             </p>
           </div>
-          <Kpi etiqueta="A un paso" valor={k.dos} detalle="tienen 2 sesiones: con una más, cuentan" href={enlacePersonas("a_un_paso")} accion="Ver a quién invitar" acento />
-          <Kpi etiqueta="Listos sin certificado" valor={k.listos} detalle="ya cumplen 3 sesiones válidas" href={enlacePersonas("listos")} accion="Ver y emitir" />
+          <Kpi etiqueta="A un paso" valor={k.dos} detalle="les falta 1 curso de Fundamentos, la evaluación integradora o 2 UA" href={enlacePersonas("a_un_paso")} accion="Ver a quién invitar" acento />
+          <Kpi etiqueta="Listos sin diploma" valor={k.listos} detalle="cumplen los requisitos; el diploma se emite solo, así que debería ser 0" href={enlacePersonas("listos")} accion="Ver quiénes son" />
           <div className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
             <p className="text-sm text-[#5F5F5F]">Entidades que cumplen el 10 %</p>
             <p className="mt-1 text-4xl font-black">{conteoEstado("cumple")}<span className="text-xl font-semibold text-[#5F5F5F]"> de {A.filas.length}</span></p>
@@ -435,14 +435,14 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
         {tab === "resumen" && (
           <div className="mt-6 space-y-4">
             <div className="grid gap-4 lg:grid-cols-[1fr_1.5fr]">
-              <Tarjeta titulo="¿Dónde se queda la gente?" lectura={`De cada 100 entrenados, ${fmt(pct(k.tres, k.entrenados))} llegan a 3 sesiones. ${fmt(k.una)} fueron una sola vez.`} sim={sim}
+              <Tarjeta titulo="¿Dónde se queda la gente?" lectura={`De cada 100 que empezaron, ${fmt(pct(k.tres, k.entrenados))} completan los requisitos de su diploma. ${fmt(k.una)} van en curso.`} sim={sim}
                 tabla={[["Etapa", "Personas", "% planta"], ...embudo(k).map((e) => [e.etapa, fmt(e.n), `${fmt(pct(e.n, k.planta), 1)} %`])]}>
                 <BarrasH alto={18} anchoEtiqueta="42%"
                   items={embudo(k).map((e, i, arr) => ({
                     clave: e.etapa, etiqueta: e.etapa, valor: e.n, texto: fmt(e.n), color: T.embudo[i],
                     tip: <><b>{e.etapa}</b>: {fmt(e.n)}<br />{fmt(pct(e.n, k.planta), 1)} % de la planta{i ? ` · ${fmt(pct(e.n, arr[i - 1].n))} % de la etapa anterior` : ""}</>,
                   }))} max={k.planta} />
-                <p className="mt-3 text-xs text-[#5F5F5F]">Uno de cada {fmt(k.entrenados / Math.max(1, k.una), 1)} entrenados no volvió después de la primera sesión: recordarles su ruta por WhatsApp es la acción más barata.</p>
+                <p className="mt-3 text-xs text-[#5F5F5F]">{fmt(k.una)} de {fmt(k.entrenados)} van en curso, lejos de su diploma: recordarles su ruta por WhatsApp es la acción más barata.</p>
               </Tarjeta>
               <Tarjeta titulo="Certificados acumulados" lectura={`${fmt(A.filas.length - conteoEstado("cumple"))} entidades siguen por debajo del 10 %. Faltan ${fmt(faltan)} certificados donde sí cuentan.`} sim={sim}
                 tabla={[["Semana", "Certificados acumulados"], ...D.semanas.slice(0, hoySemana + 1).map((s, i) => [s, fmt(acumulado[i])])]}>
@@ -461,7 +461,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                     tip: <><b>{s}</b><br />{fmt(v.cubiertos)} de {fmt(v.meta)} cupos de meta · {fmt(v.cert)} certificados<br />{fmt(v.planta)} personas atienden</>,
                   }))} />
               </Tarjeta>
-              <Tarjeta titulo="Prioridades de esta semana" lectura="Entidades donde menos esfuerzo cierra más brecha: primero emitir, luego invitar a quienes tienen 2 sesiones." sim={sim}>
+              <Tarjeta titulo="Prioridades de esta semana" lectura="Entidades donde menos esfuerzo cierra más brecha: primero acompañar a quienes están a un paso de su diploma." sim={sim}>
                 <ol className="divide-y divide-[#E6E6E6]">
                   {A.filas.filter((x) => x.estado !== "cumple").sort((a, b) => Math.min(b.faltan, b.a_un_paso + b.listos_sin_emitir) - Math.min(a.faltan, a.a_un_paso + a.listos_sin_emitir)).slice(0, 9).map((x, n) => (
                     <li key={x.id} className="flex items-start gap-3 py-2.5">
@@ -656,10 +656,10 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
 function embudo(k: { planta: number; entrenados: number; una: number; tres: number; cert: number }) {
   return [
     { etapa: "Atienden a la ciudadanía", n: k.planta },
-    { etapa: "Con al menos 1 sesión", n: k.entrenados },
-    { etapa: "Con 2 o más sesiones", n: k.entrenados - k.una },
-    { etapa: "Con 3 o más (cumplen)", n: k.tres },
-    { etapa: "Certificado emitido", n: k.cert },
+    { etapa: "Empezaron Fundamentos o su ruta", n: k.entrenados },
+    { etapa: "A un paso o más", n: k.entrenados - k.una },
+    { etapa: "Cumplen los requisitos", n: k.tres },
+    { etapa: "Diploma emitido", n: k.cert },
   ];
 }
 
@@ -676,7 +676,7 @@ function Kpi({ etiqueta, valor, detalle, href, accion, acento }: { etiqueta: str
 
 const ESTADOS: Record<EstadoMeta, { color: string; texto: string; icono: string }> = {
   cumple: { color: T.estado.cumple, texto: "Cumple", icono: "M3 6.5l2 2L9 4" },
-  cerca: { color: T.estado.cerca, texto: "Se cierra con 1 sesión", icono: "M6 3v3.5M6 8.6v.1" },
+  cerca: { color: T.estado.cerca, texto: "Se cierra con quienes están a un paso", icono: "M6 3v3.5M6 8.6v.1" },
   riesgo: { color: T.estado.riesgo, texto: "En riesgo", icono: "M6 3v3.5M6 8.6v.1" },
   critico: { color: T.estado.critico, texto: "Crítico", icono: "M3.8 3.8l4.4 4.4M8.2 3.8L3.8 8.2" },
 };

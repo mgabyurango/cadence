@@ -36,6 +36,7 @@ afterAll(async () => {
     await rows(`DELETE FROM academico.resultado_familia WHERE intento_id IN (SELECT id FROM academico.diagnostico_intento WHERE persona_id = $1)`, [personaId]);
     await rows(`DELETE FROM academico.diagnostico_intento WHERE persona_id = $1`, [personaId]);
     await rows(`DELETE FROM core.evento_luces WHERE persona_id = $1`, [personaId]);
+    await rows(`DELETE FROM core.certificacion WHERE persona_id = $1`, [personaId]);
     await rows(`DELETE FROM core.persona WHERE id = $1`, [personaId]);
   }
   await pool.end();
@@ -81,6 +82,9 @@ describe.skipIf(!conBase)("sistema académico v2 (base de datos)", () => {
     expect(otra.diplomaFundamentos).toBeNull();
     const [p] = await rows<{ n: number }>(`SELECT count(*)::int AS n FROM core.evento_luces WHERE persona_id = $1 AND motivo = 'diploma_fundamental'`, [personaId]);
     expect(p.n).toBe(1);
+    // Certificación v2: el diploma queda registrado como certificación del año (db/012)
+    const [c] = await rows<{ codigo: string }>(`SELECT codigo_verificacion AS codigo FROM core.certificacion WHERE persona_id = $1`, [personaId]);
+    expect(c.codigo).toBe(r.diplomaFundamentos);
   });
 
   it("guarda avance del diagnóstico", async () => {
@@ -118,5 +122,15 @@ describe.skipIf(!conBase)("sistema académico v2 (base de datos)", () => {
   it("un nuevo diagnóstico no reutiliza cursos ya consumidos", async () => {
     const d = await enviarDiagnostico(personaId, envio);
     for (const id of laura.expected.route_example) expect(d.ruta.seleccion).not.toContain(id);
+  });
+});
+
+describe.skipIf(!conBase)("certificación v2 en el tablero", () => {
+  it("academico.nivel da 0–3 y es coherente con los pasos", async () => {
+    const r = await rows<{ n: number; pasos_fundamentos: number }>(`SELECT n, pasos_fundamentos FROM academico.nivel(2026)`);
+    for (const x of r) {
+      expect([0, 1, 2, 3]).toContain(x.n);
+      if (x.pasos_fundamentos === 9) expect(x.n).toBeGreaterThanOrEqual(2);
+    }
   });
 });
