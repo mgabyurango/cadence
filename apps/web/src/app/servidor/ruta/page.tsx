@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { RutaPanel } from "@/components/academico/ruta-panel";
+import { Lucero } from "@/components/lucero";
 import { FAMILIAS } from "@/lib/academico/datos";
 import { constelaciones } from "@/lib/academico/motor";
 import { cursos, diplomasDe, progresoRuta, resultadosDe } from "@/lib/academico/servidor";
@@ -36,10 +37,13 @@ export default async function Page() {
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6">
-      <div>
-        <Link href="/servidor/diagnostico" className="text-sm text-[#C8102E]">← Diagnóstico</Link>
-        <h1 className="mt-3 text-2xl font-semibold">Mi ruta de aprendizaje</h1>
-        <p className="text-sm text-[#5F5F5F]">Calculada con reglas fijas a partir de tus respuestas{s.ciudadanoUsado?.length ? " y de las calificaciones ciudadanas" : ""}. Nadie más ve tus resultados individuales.</p>
+      <Link href="/servidor/diagnostico" className="text-sm text-[#C8102E]">← Diagnóstico</Link>
+      <div className="flex items-center gap-4">
+        <Lucero expresion={p.ruta.estado === "certificada" ? "logro" : "motivada"} tamano={80} prioridad />
+        <div>
+          <h1 className="text-2xl font-semibold">Mi ruta de aprendizaje</h1>
+          <p className="text-sm text-[#5F5F5F]">Calculada con reglas fijas a partir de tus respuestas{s.ciudadanoUsado?.length ? " y de las calificaciones ciudadanas" : ""}. Nadie más ve tus resultados individuales.</p>
+        </div>
       </div>
 
       <RutaPanel

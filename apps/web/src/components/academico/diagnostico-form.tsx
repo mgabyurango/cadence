@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Lucero } from "@/components/lucero";
 
 type Opcion = { id: string; text: string };
 type Pregunta = { id: string; family: string; text: string; options: Opcion[]; reflection: { id: string; text: string } };
@@ -149,7 +150,7 @@ export function DiagnosticoForm({ datos, inicial }: { datos: DatosFormulario; in
             <div className="mt-3 space-y-2">
               {opciones[p.id].map((o) => (
                 <button key={o.id} onClick={() => setE({ ...e, q: { ...e.q, [p.id]: o.id } })}
-                  className={`block w-full rounded-lg border p-3 text-left text-sm ${e.q[p.id] === o.id ? "border-[#C8102E] bg-[#FFF8D6]" : "border-[#E6E6E6] hover:border-[#1D1D1B]"} ${o.id === "U" ? "italic text-[#5F5F5F]" : ""}`}>
+                  className={`block w-full rounded-lg border p-3 text-left text-sm ${e.q[p.id] === o.id ? "border-[#C8102E] bg-[#FFF6CC]" : "border-[#E6E6E6] hover:border-[#1D1D1B]"} ${o.id === "U" ? "italic text-[#5F5F5F]" : ""}`}>
                   {o.text}
                 </button>
               ))}
@@ -218,7 +219,12 @@ export function DiagnosticoForm({ datos, inicial }: { datos: DatosFormulario; in
           <span className="text-sm text-[#5F5F5F]">Faltan respuestas en: {PASOS.filter((_, i) => faltan[i] > 0).join(", ")}</span>
         )}
       </div>
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-[#C8102E]">{error}</p>}
+      {enviando && (
+        <p className="flex items-center gap-3 text-sm"><Lucero expresion="concentrada" tamano={48} className="motion-safe:animate-pulse" /> Lucero está armando tu ruta…</p>
+      )}
+      {error && (
+        <p className="flex items-center gap-3 rounded-lg bg-white p-3 text-sm"><Lucero expresion="confundida" tamano={48} /> {error}</p>
+      )}
     </div>
   );
 }
@@ -241,7 +247,7 @@ function Chips({ opciones, sel, onClick, small }: { opciones: [string, string][]
     <div className="flex flex-wrap gap-2">
       {opciones.map(([id, texto]) => (
         <button key={id} onClick={() => onClick(id)}
-          className={`rounded-full border ${small ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"} ${sel.includes(id) ? "border-[#C8102E] bg-[#FFF8D6] font-medium" : "border-[#E6E6E6] bg-white hover:border-[#1D1D1B]"}`}>
+          className={`rounded-full border ${small ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"} ${sel.includes(id) ? "border-[#C8102E] bg-[#FFF6CC] font-medium" : "border-[#E6E6E6] bg-white hover:border-[#1D1D1B]"}`}>
           {texto}
         </button>
       ))}

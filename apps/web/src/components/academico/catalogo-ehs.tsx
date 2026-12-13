@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Lucero } from "@/components/lucero";
 
 type Familia = { id: string; nombre: string };
 type Propuesta = {
@@ -93,13 +94,16 @@ export function NuevoCursoEhs({ familias }: { familias: Familia[] }) {
   const input = "w-full rounded-lg border border-[#E6E6E6] p-2 text-sm";
   return (
     <section className="space-y-3 rounded-2xl border border-[#E6E6E6] bg-white p-5">
-      <h2 className="font-semibold">Nuevo curso</h2>
+      <div className="flex items-center gap-3">
+        <Lucero expresion={ocupado && !p ? "concentrada" : "estudiando"} tamano={48} />
+        <h2 className="font-semibold">Nuevo curso</h2>
+      </div>
       <input className={input} placeholder="Nombre del curso" value={nombre} onChange={(e) => setNombre(e.target.value)} />
       <textarea className={input} rows={3} placeholder="De qué trata: contenidos, a quién va dirigido, de qué necesidad sale" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
       <button disabled={ocupado || !nombre || !descripcion} onClick={proponer} className="rounded-full bg-[#1D1D1B] px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
-        {ocupado && !p ? "El agente está clasificando…" : "Proponer clasificación con el agente"}
+        {ocupado && !p ? "Lucero está clasificando…" : "Proponer clasificación con el agente"}
       </button>
-      {dupRegla.length > 0 && <p className="rounded-lg bg-[#FFF8D6] p-2 text-xs">Posible duplicado por nombre: {dupRegla.map((d) => d.nombre).join(" · ")}</p>}
+      {dupRegla.length > 0 && <p className="rounded-lg bg-[#FFF6CC] p-2 text-xs">Posible duplicado por nombre: {dupRegla.map((d) => d.nombre).join(" · ")}</p>}
 
       {p && (
         <div className="space-y-3 border-t border-[#E6E6E6] pt-3 text-sm">
