@@ -121,6 +121,8 @@ echo 'CROMA_API_KEY=...' >> .env                 # llave del equipo
 
 Llena `core.entidad.planta_sigep_servidores`, `planta_sigep_contratistas` y `planta_sigep_as_of`. Solo guarda **conteos**: pide 1 resultado por página y no escribe datos de personas. Respeta el límite de 100 llamadas al día por endpoint (cuenta en `data/cache/`, ignorado por git); cada entidad gasta 2, así que unas 47 por día y el resto al día siguiente. Croma cuenta hasta 1.000 personas por consulta: si una entidad tiene más, queda marcado `planta_sigep_minimo`. Si una entidad no se empareja sola, se agrega a `MANUAL` en el script.
 
+**Hallazgo (12 dic 2026):** las 54 entidades se emparejan con su código SIGEP y NIT, pero el directorio de personas de SIGEP en Croma está muy incompleto (2 personas en la Secretaría General, 0 en Hacienda, máximo 14 en las 47 revisadas). Por eso el script **no guarda conteos por debajo de 20 personas** (`MINIMO_CREIBLE`) y solo anota la fecha de revisión para no gastar llamadas otra vez en 7 días. La planta de referencia para la meta del 10 % sigue siendo la nómina de atención que carga el enlace (como prevé `docs/ARQUITECTURA.md`).
+
 ### Lo que dicen los servidores
 
 En `/secretaria` → Formación, la tarjeta **Lo que dicen los servidores** toma los comentarios del final de las sesiones de una temática («qué mejorarías», «qué vas a aplicar»), se los pasa sin nombres al ai-service (`/feedback-sesion/analisis`) y muestra temas y acciones por prioridad. El análisis queda guardado en `core.analisis_feedback`. En la demo los comentarios son **simulados** (`etl/simular_piloto.py`).
