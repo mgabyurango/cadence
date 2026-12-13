@@ -1,6 +1,6 @@
 # Pausas de Lucero · extensión de navegador
 
-Extensión Manifest V3 para **Chrome y Edge**, pensada para quienes atienden a la ciudadanía desde un escritorio (call center, back office). Es la tarea 3.7 de `TAREAS.md`.
+Extensión Manifest V3 para **Chrome y Edge**, pensada para quienes atienden a la ciudadanía desde un escritorio (call center, back office).
 
 ## Qué hace
 

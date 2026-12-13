@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Lucero } from "@/components/lucero";
+import { Luz } from "@/components/marca/piezas";
 
 export type Opcion = { id: number; texto: string; es_mejor: boolean; explicacion: string };
 export type Caso = { id: number; titulo: string; situacion: string; canal: string | null; referencia_manual: string | null; opciones: Opcion[] };
 
 /** Caso de la comunidad (opciones de sí o no). El color nunca es la única señal: cada resultado lleva texto (D-23). */
-export function CasoPractica({ caso, onResponder }: { caso: Caso; onResponder?: (acerto: boolean) => void }) {
+export function CasoPractica({ caso, onResponder }: { caso: Caso; onResponder?: (acerto: boolean, opcionId: number) => void }) {
   const [elegida, setElegida] = useState<number | null>(null);
   const opcion = caso.opciones.find((o) => o.id === elegida);
 
@@ -23,7 +25,7 @@ export function CasoPractica({ caso, onResponder }: { caso: Caso; onResponder?: 
             <button
               key={o.id}
               disabled={elegida !== null}
-              onClick={() => { setElegida(o.id); onResponder?.(o.es_mejor); }}
+              onClick={() => { setElegida(o.id); onResponder?.(o.es_mejor, o.id); }}
               aria-pressed={o.id === elegida}
               className={`block w-full rounded-2xl border-2 px-4 py-3.5 text-left text-[15px] leading-snug ${
                 elegida === null ? "border-transparent bg-white hover:border-linea" : o.es_mejor ? "border-cerro bg-cerro-claro" : o.id === elegida ? "border-ladrillo bg-lucero-claro" : "border-transparent bg-white opacity-60"
@@ -54,6 +56,7 @@ export function PracticaDelDia({ casos }: { casos: Caso[] }) {
   const [actual, setActual] = useState(0);
   const [respondido, setRespondido] = useState(false);
   const [aciertos, setAciertos] = useState(0);
+  const [puntos, setPuntos] = useState(0);
   const terminado = actual >= casos.length;
 
   if (terminado) {
@@ -65,12 +68,22 @@ export function PracticaDelDia({ casos }: { casos: Caso[] }) {
           <p className="text-[15px]">
             Elegiste la mejor opción en {aciertos} de {casos.length} {casos.length === 1 ? "caso" : "casos"}. Mañana te espero con casos nuevos.
           </p>
+          {puntos > 0 && (
+            <p className="flex items-center gap-1.5 text-[15px] font-semibold">
+              <Luz /> +{puntos} Puntos de Confianza por practicar
+            </p>
+          )}
+          <p className="text-sm text-tinta-suave">
+            Hoy ya cuenta para tu racha y para la liga de tu entidad.{" "}
+            <Link href="/servidor/perfil#racha" className="font-semibold text-ladrillo hover:underline">Ver mi racha</Link>
+          </p>
         </div>
       </div>
     );
   }
 
   const ultimo = actual === casos.length - 1;
+  const casoActual = casos[actual];
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3" aria-label={`Caso ${actual + 1} de ${casos.length}`}>
@@ -84,9 +97,18 @@ export function PracticaDelDia({ casos }: { casos: Caso[] }) {
       <CasoPractica
         key={casos[actual].id}
         caso={casos[actual]}
-        onResponder={(acerto) => {
+        onResponder={(acerto, opcionId) => {
           setRespondido(true);
           if (acerto) setAciertos((n) => n + 1);
+          // Guarda la respuesta: cuenta para la racha y la liga, y da puntos por completar (nunca por acertar)
+          fetch("/api/practica", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ casoId: casoActual.id, opcionId }),
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d: { puntos?: number } | null) => { if (d?.puntos) setPuntos((n) => n + d.puntos!); })
+            .catch(() => {});
         }}
       />
       {respondido && (

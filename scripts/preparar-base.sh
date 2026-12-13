@@ -25,7 +25,7 @@ for f in db/003_analytics.sql db/004_casos_lucero.sql db/005_auth.sql db/006_inf
          db/008_sigep_feedback.sql db/seed/001_catalogos.sql db/010_boletin.sql \
          db/009_p2_academico.sql db/seed/003_academico.sql db/011_p2_insumos.sql db/seed/004_insumo_familia.sql \
          db/seed/005_habilidades_familias.sql db/012_p2_certificacion_v2.sql \
-         db/013_gamificacion.sql db/seed/006_ftec01_sin_agua.sql; do
+         db/013_gamificacion.sql db/seed/006_ftec01_sin_agua.sql db/014_racha_liga_compi.sql; do
   sql "$f"
 done
 

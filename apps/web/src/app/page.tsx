@@ -11,7 +11,8 @@ import { Lucero } from "@/components/lucero";
 import { Inscribete } from "@/components/inscribete";
 import { ComunidadWhatsapp } from "@/components/whatsapp";
 import { ofertaCursos } from "@/lib/cursos";
-import { Accion, Cifras, LadrillosFundamentos, Luz } from "@/components/marca/piezas";
+import { Accion, Cifras, ElementoLista, LadrillosFundamentos, Luz } from "@/components/marca/piezas";
+import { compi as compiDe, liga as ligaDe, racha as rachaDe } from "@/lib/comunidad";
 import type { Tema } from "@/components/marca/temas";
 
 export const instant = false;
@@ -34,6 +35,11 @@ async function proximoPaso(personaId: string) {
   return { tipo: "ruta" as const, ua: p.ua, meta: p.ruta.snapshot.meta, certificable: p.certificable };
 }
 
+async function resumenComunidad(personaId: string, entidadId: number | null) {
+  const [racha, compi] = await Promise.all([rachaDe(personaId), compiDe(personaId)]);
+  return { racha, compi, liga: await ligaDe(personaId, entidadId, compi?.id ?? null) };
+}
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ sin_acceso?: string }> }) {
   const u = await requerirUsuario(TODOS);
   const { sin_acceso } = await searchParams;
@@ -46,6 +52,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       : Promise.resolve(0),
     esFuncionario ? ofertaCursos(u.id, 3) : Promise.resolve([]),
   ]);
+  const comunidad = esFuncionario ? await resumenComunidad(u.id, u.entidadId) : null;
   const secciones = SECCIONES.filter((s) => s.roles.includes(u.rol));
   const hoy = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Bogota" }).format(new Date());
 
@@ -105,6 +112,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           </div>
         )}
       </section>
+
+      {comunidad && (
+        <section className="grid gap-6 sm:grid-cols-3" aria-label="Tu racha, la liga y tu compi">
+          <ElementoLista
+            etiqueta="Tu racha"
+            titulo={comunidad.racha.pausada ? "En pausa" : `${comunidad.racha.semanas} ${comunidad.racha.semanas === 1 ? "semana" : "semanas"} seguidas`}
+            detalle={`${comunidad.racha.diasSemana} de ${comunidad.racha.meta} días esta semana`}
+            accion={{ texto: "Ver mi racha", href: "/servidor/perfil#racha" }}
+          />
+          {comunidad.liga && (
+            <ElementoLista
+              etiqueta="Liga de la semana"
+              titulo={`${comunidad.liga.activas} de ${comunidad.liga.meta} personas`}
+              detalle={comunidad.liga.yo ? "Tú ya sumaste esta semana" : "Un caso de práctica y sumas"}
+              accion={{ texto: "Ver la liga", href: "/servidor/perfil#liga" }}
+            />
+          )}
+          <ElementoLista
+            etiqueta="Tu compi del cuidado"
+            titulo={comunidad.compi ? comunidad.compi.nombre : "Todavía no tienes"}
+            detalle={
+              comunidad.compi
+                ? comunidad.compi.actividades.some((a) => !a.yoConfirme)
+                  ? "Tienes una actividad por confirmar"
+                  : "Hagan algo juntos esta semana"
+                : "Te busco a alguien de tu entidad"
+            }
+            accion={{ texto: comunidad.compi ? "Ver mi compi" : "Buscar mi compi", href: "/servidor/perfil#compi" }}
+          />
+        </section>
+      )}
 
       {esFuncionario && <Inscribete sesiones={oferta} />}
       {esFuncionario && <ComunidadWhatsapp url={process.env.WHATSAPP_COMUNIDAD_URL} />}

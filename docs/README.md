@@ -17,7 +17,6 @@
 | [ARQUITECTURA.md](ARQUITECTURA.md) | Arquitectura técnica, servicios, integraciones (M365, WhatsApp, Moodle, Power BI, Croma), IA, seguridad y despliegue |
 | [DATOS.md](DATOS.md) | Fuentes de datos reales (con lo que encontramos en ellas), modelo de base de datos en PostgreSQL, cargas y vistas por usuario |
 | [METRICAS.md](METRICAS.md) | Los cuatro indicadores del reto, cómo se calculan (SQL) y el diseño de evaluación antes/después y con/sin certificado |
-| [DEMO.md](DEMO.md) | Qué construimos en las 36 horas del hackathon y guion del video de 90 segundos |
 
 ## Marca
 
@@ -95,7 +94,7 @@ Reemplaza la regla actual de "3 sesiones = certificado" (Plan Anual 2026). Detal
 | Solución técnica | 25 % | Usa las encuestas reales de satisfacción (presencial, telefónico y virtual), el Plan Anual 2026, los diagnósticos 2025 y 2026, el Manual v3 y SIGEP vía Croma. Stack: React + TypeScript, Node.js / Python, PostgreSQL, Docker / AKS, Entra ID y Power BI. |
 | Innovación | 20 % | Casos creados por los propios servidores con ayuda de Lucero, práctica diaria tipo liga, QR ciudadano por servidor con voz, compicuidador y pausas en el navegador. Todo funciona **sin el equipo central presente**. |
 | Viabilidad | 15 % | Microsesiones de 3 a 5 minutos (no afecta la atención). La historia queda en la persona, así que si rota de entidad no la pierde. Cada entidad gestiona sus sesiones, sus casos y sus metas. Funciona sobre Azure y M365 y cumple la Ley 1581 por diseño. |
-| Pitch | 10 % | Guion: "un día de Daniela en el SuperCADE Américas" + "lo que ve la Secretaría el lunes" (DEMO.md). |
+| Pitch | 10 % | Guion: "un día de Daniela en el SuperCADE Américas" + "lo que ve la Secretaría el lunes". |
 
 ## Decisiones abiertas (para confirmar con el equipo de la Secretaría)
 
