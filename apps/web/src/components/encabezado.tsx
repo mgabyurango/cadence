@@ -2,7 +2,6 @@ import Link from "next/link";
 import { usuarioActual } from "@/lib/auth";
 import { contarCasosPendientes } from "@/lib/casos";
 import { NOMBRE_ROL, ROLES, SECCIONES } from "@/lib/roles";
-import { Lucero } from "@/components/lucero";
 
 /** Barra superior: menú según el perfil y aviso de casos nuevos para la Secretaría. */
 export async function Encabezado() {
@@ -12,29 +11,28 @@ export async function Encabezado() {
   const secciones = SECCIONES.filter((s) => s.roles.includes(u.rol));
 
   return (
-    <header className="border-b border-[#E6E6E6] bg-white">
-      <div className="flex h-1">
-        <span className="flex-1 bg-[#FFC233]" />
-        <span className="flex-1 bg-[#C4472D]" />
-      </div>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3 text-sm">
-        <Link href="/" className="flex items-center gap-1.5 text-base font-black tracking-tight">
-          <Lucero expresion="feliz" tamano={28} prioridad />
-          Confía
+    <header className="border-b border-linea bg-papel">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-sm sm:px-8">
+        <Link href="/" className="flex items-center gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/simbolo.svg" alt="" width={32} height={32} />
+          <span className="font-display text-[15px] leading-none font-semibold">Cuidadores<br />de la Confianza</span>
         </Link>
-        {secciones.map((s) => (
-          <Link key={s.href} href={s.href} className="font-medium text-[#55586B] hover:text-[#C4472D]">
-            {s.titulo}
-            {s.href === "/secretaria/casos" && pendientes > 0 && (
-              <span className="ml-1 rounded-full bg-[#C4472D] px-1.5 text-xs text-white">{pendientes}</span>
-            )}
-          </Link>
-        ))}
-        <span className="ml-auto text-[#55586B]">
+        <nav className="flex flex-wrap gap-x-5 gap-y-1">
+          {secciones.map((s) => (
+            <Link key={s.href} href={s.href} className="font-medium text-tinta hover:text-ladrillo">
+              {s.titulo}
+              {s.href === "/secretaria/casos" && pendientes > 0 && (
+                <span className="ml-1 rounded-full bg-ladrillo px-1.5 text-xs font-bold text-white">{pendientes}</span>
+              )}
+            </Link>
+          ))}
+        </nav>
+        <span className="ml-auto text-tinta-suave">
           {u.nombre} · {NOMBRE_ROL[u.rol]}
         </span>
         <form action="/api/auth/salir" method="post">
-          <button className="rounded-full border border-[#E6E6E6] px-3 py-1 font-medium hover:border-[#1E2235]">Salir</button>
+          <button className="rounded-full bg-arena px-3.5 py-1.5 font-bold hover:bg-linea">Salir</button>
         </form>
       </div>
     </header>
