@@ -127,8 +127,8 @@ export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { a
             className="ml-auto w-64 rounded-lg border border-linea bg-white px-3 py-2 text-sm outline-none focus:border-tinta" />
         </div>
 
-        <section className="mt-6 border-t-[3px] border-tinta">
-          <table className="w-full text-sm">
+        <section className="mt-6 overflow-x-auto border-t-[3px] border-tinta">
+          <table className="w-full min-w-[560px] text-sm">
             <thead className="text-left text-xs font-bold tracking-wider text-tinta-suave uppercase">
               <tr>
                 <th className="w-10 py-3 pl-2">
