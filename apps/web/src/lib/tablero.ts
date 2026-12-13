@@ -364,3 +364,113 @@ export async function metasReto(anio: number): Promise<MetaReto[] | null> {
     [anio],
   );
 }
+
+export type FilaPilotoControl = { mes: number; grupo: "piloto" | "control"; n: number; bajo: number; nores: number };
+export type PilotoControl = { arranque: string | null; filas: FilaPilotoControl[] };
+
+/**
+ * Encuestas ciudadanas reales por mes, separando entidades con Confía desplegado (piloto: tienen QR) del resto
+ * (control). `arranque` = primera calificación del QR. Base del gráfico piloto vs. control (METRICAS §3.1).
+ */
+export async function pilotoVsControl(anio: number): Promise<PilotoControl> {
+  const [{ arranque }] = await rows<{ arranque: string | null }>(
+    "SELECT to_char(min(en) AT TIME ZONE 'America/Bogota', 'YYYY-MM-DD') AS arranque FROM core.calificacion_ciudadana",
+  );
+  const filas = await rows<FilaPilotoControl>(
+    `WITH piloto AS (SELECT DISTINCT entidad_id FROM core.calificacion_ciudadana)
+     SELECT extract(month FROM r.fecha)::int - 1 AS mes,
+            CASE WHEN a.entidad_id IN (SELECT entidad_id FROM piloto) THEN 'piloto' ELSE 'control' END AS grupo,
+            count(*)::int AS n,
+            count(*) FILTER (WHERE r.trato <= 3)::int AS bajo,
+            count(*) FILTER (WHERE NOT r.resuelto)::int AS nores
+     FROM staging.encuesta_canal_respuesta r
+     JOIN core.entidad_alias a ON a.alias = r.entidad_nombre
+     JOIN core.entidad e ON e.id = a.entidad_id AND e.activa
+     WHERE extract(year FROM r.fecha) = $1
+     GROUP BY 1, 2 ORDER BY 1, 2`,
+    [anio],
+  );
+  return { arranque, filas };
+}
+
+export type CanalCiudadania = { canal: string; n: number; trato: number | null; bajo: number; nores: number; d_trato: number | null; d_bajo: number; d_nores: number };
+export type CiudadaniaEntidad = { canales: CanalCiudadania[]; razones: { razon: string; n: number }[]; desde: string | null; hasta: string | null };
+
+/** Encuestas ciudadanas REALES de una entidad por canal, frente al promedio del Distrito, y razones de "no resuelto". */
+export async function ciudadaniaEntidad(entidadId: number): Promise<CiudadaniaEntidad> {
+  const [canales, razones, [rango]] = await Promise.all([
+    rows<CanalCiudadania>(
+      `WITH r AS (
+         SELECT r.*, a.entidad_id FROM staging.encuesta_canal_respuesta r
+         JOIN core.entidad_alias a ON a.alias = r.entidad_nombre)
+       SELECT e.canal, e.n, e.trato, e.bajo, e.nores, d.trato AS d_trato, d.bajo AS d_bajo, d.nores AS d_nores
+       FROM (SELECT canal, count(*)::int AS n, round(avg(trato), 2)::float AS trato,
+                    round(100.0 * avg((trato <= 3)::int), 1)::float AS bajo,
+                    round(100.0 * avg((NOT resuelto)::int), 1)::float AS nores
+             FROM r WHERE entidad_id = $1 GROUP BY canal) e
+       JOIN (SELECT canal, round(avg(trato), 2)::float AS trato,
+                    round(100.0 * avg((trato <= 3)::int), 1)::float AS bajo,
+                    round(100.0 * avg((NOT resuelto)::int), 1)::float AS nores
+             FROM r GROUP BY canal) d USING (canal)
+       ORDER BY e.n DESC`,
+      [entidadId],
+    ),
+    rows<{ razon: string; n: number }>(
+      `SELECT trim(r.razon_no_resuelto) AS razon, count(*)::int AS n
+       FROM staging.encuesta_canal_respuesta r JOIN core.entidad_alias a ON a.alias = r.entidad_nombre
+       WHERE a.entidad_id = $1 AND nullif(trim(r.razon_no_resuelto), '') IS NOT NULL
+       GROUP BY 1 ORDER BY 2 DESC`,
+      [entidadId],
+    ),
+    rows<{ desde: string | null; hasta: string | null }>(
+      `SELECT to_char(min(fecha), 'YYYY-MM-DD') AS desde, to_char(max(fecha), 'YYYY-MM-DD') AS hasta
+       FROM staging.encuesta_canal_respuesta r JOIN core.entidad_alias a ON a.alias = r.entidad_nombre WHERE a.entidad_id = $1`,
+      [entidadId],
+    ),
+  ]);
+  return { canales, razones, desde: rango?.desde ?? null, hasta: rango?.hasta ?? null };
+}
+
+export type Tendencias = Record<string, { mes: number; valor: number; n: number }[]>;
+
+/** Evolución mensual de cada indicador del reto en el año (mismas definiciones que db/007_indicadores.sql). */
+export async function tendenciaMetas(anio: number): Promise<Tendencias> {
+  const filas = await rows<{ indicador: string; mes: number; valor: number; n: number }>(
+    `WITH piloto AS (SELECT DISTINCT entidad_id FROM core.calificacion_ciudadana),
+     planta AS (
+       SELECT DISTINCT ON (v.persona_id) v.persona_id, v.entidad_id FROM core.vinculacion v
+       WHERE v.hasta IS NULL AND v.atiende_ciudadania ORDER BY v.persona_id, v.desde DESC),
+     acceso AS (SELECT persona_id FROM planta WHERE entidad_id IN (SELECT entidad_id FROM piloto)),
+     qr AS (
+       SELECT extract(month FROM en AT TIME ZONE 'America/Bogota')::int - 1 AS mes, trato, resuelto
+       FROM core.calificacion_ciudadana
+       WHERE servidor_certificado AND trato IS NOT NULL AND extract(year FROM en AT TIME ZONE 'America/Bogota') = $1)
+     SELECT 'uso_activo' AS indicador, extract(month FROM a.en AT TIME ZONE 'America/Bogota')::int - 1 AS mes,
+            round(100.0 * count(DISTINCT a.persona_id) / nullif((SELECT count(*) FROM acceso), 0), 1)::float AS valor,
+            (SELECT count(*) FROM acceso)::int AS n
+     FROM core.actividad a JOIN acceso USING (persona_id)
+     WHERE a.tipo <> 'login' AND extract(year FROM a.en AT TIME ZONE 'America/Bogota') = $1 GROUP BY 2
+     UNION ALL
+     SELECT 'recordacion', extract(month FROM en AT TIME ZONE 'America/Bogota')::int - 1,
+            round(100.0 * avg(identifica_aprendizaje::int), 1)::float, count(*)::int
+     FROM core.recordacion_respuesta
+     WHERE identifica_aprendizaje IS NOT NULL AND extract(year FROM en AT TIME ZONE 'America/Bogota') = $1 GROUP BY 2
+     UNION ALL SELECT 'satisfaccion', mes, round(avg(trato), 2)::float, count(*)::int FROM qr GROUP BY 2
+     UNION ALL SELECT 'trato_bajo', mes, round(100.0 * avg((trato <= 3)::int), 1)::float, count(*)::int FROM qr GROUP BY 2
+     UNION ALL SELECT 'no_resuelto', mes, round(100.0 * avg((NOT resuelto)::int), 1)::float, count(*)::int FROM qr GROUP BY 2
+     UNION ALL
+     SELECT 'casos_publicados', m.mes, count(c.id)::float, count(c.id)::int
+     FROM generate_series(0, 11) AS m(mes)
+     LEFT JOIN core.caso c ON c.estado = 'publicado' AND (c.autor_id IS NOT NULL OR c.origen = 'lucero_chat')
+       AND extract(year FROM c.creado_en AT TIME ZONE 'America/Bogota') = $1
+       AND extract(month FROM c.creado_en AT TIME ZONE 'America/Bogota')::int - 1 <= m.mes
+     WHERE m.mes <= (SELECT extract(month FROM now() AT TIME ZONE 'America/Bogota')::int - 1)
+        OR $1 < extract(year FROM now())
+     GROUP BY m.mes
+     ORDER BY 1, 2`,
+    [anio],
+  );
+  const t: Tendencias = {};
+  for (const f of filas) (t[f.indicador] ??= []).push({ mes: f.mes, valor: f.valor, n: f.n });
+  return t;
+}

@@ -30,6 +30,9 @@ export type DatosTablero = {
   /** Línea base REAL de encuestas: [entidadIdx|-1, canal, n, sumaTrato, nTrato, trato13, noResuelto, recomendaria] */
   lineaBase: [number, string, number, number, number, number, number, number][];
   lineaBaseNombres: string[]; // nombre crudo cuando la entidad no está en el catálogo
+  /** Razones REALES de "no resuelto" en las encuestas: [entidadIdx|-1, canal, razonIdx, n] */
+  razones: [number, string, number, number][];
+  razonesNombres: string[];
 };
 
 const MODALIDADES = ["presencial", "virtual_sincronica", "virtual_asincronica"];
@@ -85,7 +88,7 @@ export async function datosTablero(anio: number): Promise<DatosTablero> {
   const lunes0 = Date.parse(semanas[0]);
   const semanaIdx = (iso: string) => Math.max(0, Math.min(semanas.length - 1, Math.floor((Date.parse(iso) - lunes0) / (7 * 864e5))));
 
-  const [asis, certs, fb, rec, qr, lb] = await Promise.all([
+  const [asis, certs, fb, rec, qr, lb, rz] = await Promise.all([
     rows<{ p: string; dia: string; m: string; c: number }>(
       `SELECT a.persona_id AS p, to_char(s.inicio AT TIME ZONE 'America/Bogota', 'YYYY-MM-DD') AS dia, s.modalidad AS m, s.curso_id AS c
        FROM core.asistencia a JOIN core.sesion s ON s.id = a.sesion_id
@@ -123,6 +126,19 @@ export async function datosTablero(anio: number): Promise<DatosTablero> {
        LEFT JOIN core.entidad e ON e.id = a.entidad_id
        GROUP BY 1, 2, 3`,
     ),
+    rows<{ entidad_id: number | null; canal: string; razon: string; n: number }>(
+      `SELECT a.entidad_id, r.canal, trim(r.razon_no_resuelto) AS razon, count(*)::int AS n
+       FROM staging.encuesta_canal_respuesta r
+       LEFT JOIN core.entidad_alias a ON a.alias = r.entidad_nombre
+       WHERE nullif(trim(r.razon_no_resuelto), '') IS NOT NULL
+       GROUP BY 1, 2, 3`,
+    ),
+  ]);
+
+  const razonesNombres = [...new Set(rz.map((r) => r.razon))].sort();
+  const idxRazon = new Map(razonesNombres.map((r, i) => [r, i]));
+  const razones: DatosTablero["razones"] = rz.map((r) => [
+    r.entidad_id === null ? -1 : (idxEnt.get(r.entidad_id) ?? -1), r.canal, idxRazon.get(r.razon)!, r.n,
   ]);
 
   const nombresLB: string[] = [];
@@ -168,5 +184,7 @@ export async function datosTablero(anio: number): Promise<DatosTablero> {
     qr: conPersona(qr, (q, i) => [i, q.mes, q.bajo ? 1 : 0, q.nores ? 1 : 0, q.cert ? 1 : 0]),
     lineaBase,
     lineaBaseNombres: nombresLB,
+    razones,
+    razonesNombres,
   };
 }

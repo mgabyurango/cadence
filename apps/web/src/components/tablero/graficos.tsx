@@ -186,7 +186,9 @@ export function LineaAcumulada({
 }
 
 /** Líneas por mes (pocas series), con etiqueta directa al final de cada una. */
-export function LineasMes({ series, meses, sufijo = "" }: { series: Serie[]; meses: number[]; sufijo?: string }) {
+export function LineasMes({ series, meses, sufijo = "", marca }: {
+  series: Serie[]; meses: number[]; sufijo?: string; marca?: { mes: number; etiqueta: string };
+}) {
   const { mostrar, ocultar } = useTip();
   const W = 640, H = 240, M = { t: 14, r: 170, b: 26, l: 44 };
   const vals = series.flatMap((s) => s.valores.filter((v) => Number.isFinite(v)));
@@ -204,6 +206,16 @@ export function LineasMes({ series, meses, sufijo = "" }: { series: Serie[]; mes
         </g>
       ))}
       {meses.map((m, k) => <text key={m} x={x(k)} y={H - 8} textAnchor="middle" fontSize={11} fill={T.secundario}>{MESES[m]}</text>)}
+      {marca && meses.includes(marca.mes) && (() => {
+        const k = meses.indexOf(marca.mes);
+        const mx = k === 0 ? x(0) : (x(k - 1) + x(k)) / 2; // entre el mes anterior y el de arranque
+        return (
+          <g>
+            <line x1={mx} x2={mx} y1={M.t} y2={M.t + ih} stroke={T.tinta} strokeDasharray="4 3" strokeWidth={1.5} />
+            <text x={mx + 5} y={M.t + 10} fontSize={11} fill={T.tinta}>{marca.etiqueta}</text>
+          </g>
+        );
+      })()}
       {series.map((s) => {
         const p = s.valores.map((v, k) => (Number.isFinite(v) ? `${x(k)},${y(v)}` : null)).filter(Boolean);
         const ultimoK = s.valores.length - 1;
