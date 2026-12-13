@@ -1,12 +1,13 @@
 "use client";
 
-// Gráficos SVG/HTML sin dependencias, con la paleta Bogotá.
+// Gráficos SVG/HTML sin dependencias, con la paleta de la marca (variables CSS de globals.css).
 // Reglas: un solo eje, marcas delgadas con punta redondeada de 4px, separación de 2px,
 // grilla tenue, tooltip al pasar el mouse, clic para filtrar cuando aplica.
 
 import { useRef, useState } from "react";
 import { fmt, MESES, T } from "./tema";
 import { useTip } from "./tip";
+import { Lucero } from "@/components/lucero";
 
 function escala(max: number) {
   const paso0 = Math.pow(10, Math.floor(Math.log10(Math.max(max, 1))));
@@ -165,8 +166,8 @@ export function LineaAcumulada({
         if ((i > 0 && mesDe(semanas[i - 1]) === mes) || s.slice(0, 4) !== semanas[n - 1].slice(0, 4)) return null;
         return <text key={s} x={x(i)} y={H - 8} fontSize={11} fill={T.secundario}>{MESES[mes]}</text>;
       })}
-      <line x1={M.l} x2={W - M.r} y1={y(meta)} y2={y(meta)} stroke={T.secundario} strokeWidth={1.5} strokeDasharray="6 4" />
-      <text x={M.l + 6} y={y(meta) - 6} fontSize={11} fill={T.secundario}>{etiquetaMeta} · {fmt(meta)}</text>
+      <line x1={M.l} x2={W - M.r} y1={y(meta)} y2={y(meta)} stroke={T.meta} strokeWidth={2} strokeDasharray="6 4" />
+      <text x={M.l + 6} y={y(meta) - 6} fontSize={11} fontWeight={700} fill="var(--color-cerro-oscuro)">{etiquetaMeta} · {fmt(meta)}</text>
       {pts.length > 1 && (
         <>
           <path d={`M${pts.join(" L")} L${x(ult)},${y(0)} L${x(0)},${y(0)} Z`} fill={color} opacity={0.1} />
@@ -279,20 +280,20 @@ export function BarrasH({
               disabled={!onClick}
               onClick={() => onClick?.(it.clave)}
               onMouseMove={(e) => it.tip && mostrar(e, it.tip)}
-              className={`grid w-full items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm transition ${onClick ? "cursor-pointer hover:bg-[#FFF0C7]" : "cursor-default"} ${it.activo ? "bg-[#FFF0C7] ring-1 ring-[#FFC233]" : ""}`}
+              className={`grid w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition ${onClick ? "cursor-pointer hover:bg-lucero-claro" : "cursor-default"} ${it.activo ? "bg-lucero-claro ring-1 ring-tinta" : ""}`}
               style={{ gridTemplateColumns: `${anchoEtiqueta} 1fr 4.5rem` }}
             >
               <span className="min-w-0">
-                <span className="block truncate text-[#1E2235]">{it.etiqueta}</span>
-                {it.sub && <span className="block truncate text-xs text-[#55586B]">{it.sub}</span>}
+                <span className="block truncate text-tinta">{it.etiqueta}</span>
+                {it.sub && <span className="block truncate text-xs text-tinta-suave">{it.sub}</span>}
               </span>
               <span className="relative block" style={{ height: alto }}>
                 <span className="absolute inset-y-0 left-0 rounded-r-[4px]" style={{ width: `${w}%`, minWidth: it.valor > 0 ? 3 : 0, background: it.color ?? T.grisDato }} />
                 {referencia && (
-                  <span className="absolute -inset-y-1.5 border-l-[1.5px] border-dashed border-[#55586B]" style={{ left: `${Math.min(100, (100 * referencia.valor) / tope)}%` }} />
+                  <span className="absolute -inset-y-1.5 border-l-2 border-dashed border-cerro" style={{ left: `${Math.min(100, (100 * referencia.valor) / tope)}%` }} />
                 )}
               </span>
-              <span className="text-right font-semibold tabular-nums text-[#1E2235]">{it.texto}</span>
+              <span className="text-right font-display font-semibold tabular-nums text-tinta">{it.texto}</span>
             </button>
           </li>
         );
@@ -317,7 +318,7 @@ export function MapaCalor({
 }) {
   const { mostrar, ocultar } = useTip();
   const max = Math.max(1, ...valores.flat());
-  const color = (v: number) => (v <= 0 ? "#F7F7F5" : T.calor[Math.min(T.calor.length - 1, Math.floor((v / max) * (T.calor.length - 0.001)))]);
+  const color = (v: number) => (v <= 0 ? T.vacio : T.calor[Math.min(T.calor.length - 1, Math.floor((v / max) * (T.calor.length - 0.001)))]);
   if (!filas.length) return <Vacio />;
   return (
     <div className="overflow-x-auto" onMouseLeave={ocultar}>
@@ -325,7 +326,7 @@ export function MapaCalor({
         <thead>
           <tr>
             <th />
-            {meses.map((m) => <th key={m} className="text-center text-[11px] font-normal text-[#55586B]">{MESES[m]}</th>)}
+            {meses.map((m) => <th key={m} className="text-center text-[11px] font-normal text-tinta-suave">{MESES[m]}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -333,7 +334,7 @@ export function MapaCalor({
             <tr key={f.clave}>
               <th className="pr-2 text-left text-xs font-normal">
                 <button type="button" onClick={() => onFila?.(f.clave)}
-                  className={`max-w-56 truncate text-left hover:text-[#C4472D] ${activa?.(f.clave) ? "font-semibold text-[#C4472D]" : "text-[#1E2235]"}`}>
+                  className={`max-w-56 truncate text-left hover:text-ladrillo ${activa?.(f.clave) ? "font-semibold text-ladrillo" : "text-tinta"}`}>
                   {f.etiqueta}
                 </button>
               </th>
@@ -345,7 +346,7 @@ export function MapaCalor({
           ))}
         </tbody>
       </table>
-      <div className="mt-2 flex items-center gap-2 text-[11px] text-[#55586B]">
+      <div className="mt-2 flex items-center gap-2 text-[11px] text-tinta-suave">
         <span>0</span>
         <span className="flex h-2 w-40 overflow-hidden rounded-full">{T.calor.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span>
         <span>{fmt(max)} asistencias</span>
@@ -355,5 +356,10 @@ export function MapaCalor({
 }
 
 export function Vacio() {
-  return <p className="py-10 text-center text-sm text-[#55586B]">No hay datos con estos filtros.</p>;
+  return (
+    <div className="flex items-center justify-center gap-4 py-10">
+      <Lucero expresion="pensativa" tamano={56} />
+      <p className="text-sm text-tinta-suave">No hay datos con estos filtros.</p>
+    </div>
+  );
 }

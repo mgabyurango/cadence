@@ -32,9 +32,9 @@ export default async function Persona({
   const volver = usuario.rol === "enlace_entidad" ? `/entidad/${usuario.entidadId}` : `/secretaria/personas?anio=${anio}`;
 
   return (
-    <main className="min-h-screen bg-[#f9f9f9] text-[#191919]">
-      <div className="mx-auto max-w-4xl px-6 py-8">
-        <Link href={volver} className="text-sm text-[#666666] hover:text-[#191919]">← Volver</Link>
+    <main className="min-h-screen bg-papel text-tinta">
+      <div className="mx-auto max-w-4xl px-5 py-8 sm:px-8">
+        <Link href={volver} className="text-sm font-bold text-ladrillo hover:underline">← Volver</Link>
         <div className="mt-4">
           <Trayectoria personaId={id} anio={anio} />
         </div>

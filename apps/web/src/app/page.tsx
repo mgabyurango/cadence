@@ -8,6 +8,8 @@ import { academicoInstalado } from "@/lib/academico/instalado";
 import { fundamentosDe, progresoRuta } from "@/lib/academico/servidor";
 import { NOMBRE_ROL, ROLES, SECCIONES, type Rol } from "@/lib/roles";
 import { Lucero } from "@/components/lucero";
+import { Inscribete } from "@/components/inscribete";
+import { ofertaCursos } from "@/lib/cursos";
 import { Accion, Cifras, LadrillosFundamentos, Luz } from "@/components/marca/piezas";
 import type { Tema } from "@/components/marca/temas";
 
@@ -35,12 +37,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   const u = await requerirUsuario(TODOS);
   const { sin_acceso } = await searchParams;
   const esFuncionario = ROLES.funcionario.includes(u.rol);
-  const [pendientes, paso, luces] = await Promise.all([
+  const [pendientes, paso, luces, oferta] = await Promise.all([
     ROLES.secretaria.includes(u.rol) ? contarCasosPendientes() : Promise.resolve(0),
     esFuncionario ? proximoPaso(u.id) : Promise.resolve(null),
     esFuncionario
       ? rows<{ luces: number }>(`SELECT coalesce(sum(luces), 0)::int AS luces FROM core.evento_luces WHERE persona_id = $1`, [u.id]).then((r) => r[0]?.luces ?? 0)
       : Promise.resolve(0),
+    esFuncionario ? ofertaCursos(u.id, 3) : Promise.resolve([]),
   ]);
   const secciones = SECCIONES.filter((s) => s.roles.includes(u.rol));
   const hoy = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Bogota" }).format(new Date());
@@ -101,6 +104,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           </div>
         )}
       </section>
+
+      {esFuncionario && <Inscribete sesiones={oferta} />}
 
       {sin_acceso && (
         <p className="flex items-center gap-3 text-[15px]">

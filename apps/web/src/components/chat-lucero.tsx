@@ -5,6 +5,7 @@ import { useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { MensajeLucero, TurnoLucero } from "@/lib/lucero";
 import { Lucero, type ExpresionLucero } from "@/components/lucero";
+import { Luz } from "@/components/marca/piezas";
 
 const SALUDO = "¡Hola! Soy Lucero. Cuéntame un caso que hayas vivido atendiendo a alguien: difícil, bonito o en el que no supiste qué hacer.";
 
@@ -67,32 +68,38 @@ export function ChatLucero() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <DiceLucero expresion="feliz">{SALUDO}</DiceLucero>
       {mensajes.map((m, i) =>
         m.rol === "lucero" ? (
           <DiceLucero key={i} expresion={final && i === mensajes.length - 1 ? "celebrando" : "motivada"}>{m.texto}</DiceLucero>
         ) : (
-          <p key={i} className="ml-12 rounded bg-amber-100 p-3">{m.texto}</p>
+          <p key={i} className="ml-12 rounded-2xl rounded-br-md bg-lucero-claro px-4 py-3 leading-relaxed">{m.texto}</p>
         ),
       )}
       {cargando && <DiceLucero expresion="pensativa" tenue>Lucero está pensando…</DiceLucero>}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <div className="flex items-center gap-2">
+          <Lucero expresion="confundida" tamano={36} className="shrink-0" />
+          <p className="text-sm font-bold text-ladrillo">{error}</p>
+        </div>
+      )}
 
       {final?.caso ? (
-        <div className="rounded border p-3">
-          <p className="text-sm text-zinc-500">Caso #{final.caso_id} enviado a revisión</p>
-          <p className="font-semibold">{final.caso.titulo}</p>
-          <p className="mt-1">{final.caso.situacion}</p>
-          <ol className="mt-2 list-[upper-alpha] space-y-1 pl-6">
+        <div className="space-y-2 border-t-[3px] border-tinta pt-3.5">
+          <p className="text-xs font-bold tracking-wider text-tinta-suave uppercase">Caso #{final.caso_id} enviado a revisión</p>
+          <p className="font-display text-xl font-semibold">{final.caso.titulo}</p>
+          <p className="leading-relaxed">{final.caso.situacion}</p>
+          <ol className="list-[upper-alpha] space-y-1 pl-6">
             {final.caso.opciones.map((o, i) => (
               <li key={i}>
-                {o.texto} {o.es_mejor && "✅"}
+                {o.texto}{" "}
+                {o.es_mejor && <span className="ml-1 rounded-full bg-cerro-claro px-2 py-0.5 text-xs font-bold text-cerro-oscuro">Mejor respuesta</span>}
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-sm text-zinc-500">Si lo publican, ganas 100 Puntos de Confianza</p>
-          <button onClick={nuevoChat} className="mt-3 rounded border px-3 py-1">
+          <p className="flex items-center gap-1.5 text-sm text-tinta-suave"><Luz tamano={16} /> Si lo publican, ganas 100 Puntos de Confianza</p>
+          <button onClick={nuevoChat} className="mt-1 rounded-full bg-arena px-5 py-2 font-display text-sm font-semibold text-tinta hover:bg-linea">
             Contar otro caso
           </button>
         </div>
@@ -102,7 +109,7 @@ export function ChatLucero() {
             e.preventDefault();
             enviar();
           }}
-          className="flex gap-2"
+          className="flex items-end gap-2"
         >
           <textarea
             value={texto}
@@ -110,9 +117,9 @@ export function ChatLucero() {
             rows={3}
             maxLength={4000}
             placeholder="Escribe aquí…"
-            className="flex-1 rounded border p-2"
+            className="flex-1 rounded-lg border border-linea bg-white p-3 outline-none focus:border-tinta"
           />
-          <button disabled={cargando || !texto.trim()} className="rounded border px-4 disabled:opacity-50">
+          <button disabled={cargando || !texto.trim()} className="rounded-full bg-ladrillo px-5 py-2.5 font-display text-sm font-semibold text-white hover:bg-ladrillo-oscuro disabled:opacity-50">
             Enviar
           </button>
         </form>
@@ -125,7 +132,7 @@ function DiceLucero({ expresion, tenue = false, children }: { expresion: Expresi
   return (
     <div className="flex items-end gap-2">
       <Lucero expresion={expresion} tamano={44} className="shrink-0" />
-      <p className={`rounded bg-white p-3 ${tenue ? "text-sm text-zinc-500" : ""}`}>{children}</p>
+      <p className={`rounded-2xl rounded-bl-md bg-white px-4 py-3 leading-relaxed ${tenue ? "text-sm text-tinta-suave" : ""}`}>{children}</p>
     </div>
   );
 }

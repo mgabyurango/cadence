@@ -1,8 +1,9 @@
 "use client";
 
-// Bandeja de revisión funcional. Sin diseño final.
+// Bandeja de revisión de casos.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Lucero } from "@/components/lucero";
 import type { CasoEnRevision } from "@/lib/casos";
 
 export function RevisionCasos({ casos: iniciales }: { casos: CasoEnRevision[] }) {
@@ -28,29 +29,37 @@ export function RevisionCasos({ casos: iniciales }: { casos: CasoEnRevision[] })
   }
 
   return (
-    <div className="space-y-4">
-      {mensaje && <p className="rounded bg-white p-2 text-sm">{mensaje}</p>}
-      {casos.length === 0 && <p className="text-zinc-500">No hay casos pendientes.</p>}
+    <div className="space-y-8">
+      {mensaje && <p className="rounded-2xl bg-lucero-claro px-4 py-3 text-sm" role="status">{mensaje}</p>}
+      {casos.length === 0 && (
+        <div className="flex items-center gap-4">
+          <Lucero expresion="celebrando" tamano={72} />
+          <p className="text-tinta-suave">No hay casos pendientes.</p>
+        </div>
+      )}
       {casos.map((c) => (
-        <article key={c.id} className="rounded border bg-white p-4">
-          <p className="text-xs text-zinc-500">
+        <article key={c.id} className="space-y-2 border-t-[3px] border-tinta pt-3.5">
+          <p className="text-xs font-bold tracking-wider text-tinta-suave uppercase">
             #{c.id} · {c.origen === "encuesta_ciudadana" ? `Encuesta ciudadana${c.entidad ? ` · ${c.entidad}` : ""}` : c.autor ?? "equipo"} · {c.canal} · {c.eje} {c.poblacion && `· ${c.poblacion}`}
           </p>
-          {c.datos_personales_detectados && <p className="text-sm text-red-600">⚠ El relato original tenía datos personales: revisa antes de publicar</p>}
-          <h2 className="mt-1 font-semibold">{c.titulo}</h2>
-          <p className="mt-1">{c.situacion}</p>
-          <ol className="mt-2 list-[upper-alpha] space-y-2 pl-6 text-sm">
+          {c.datos_personales_detectados && (
+            <p className="inline-flex rounded-full bg-ladrillo-claro px-3 py-1 text-sm font-bold text-ladrillo-oscuro">El relato original tenía datos personales: revisa antes de publicar</p>
+          )}
+          <h2 className="font-display text-xl font-semibold">{c.titulo}</h2>
+          <p className="leading-relaxed">{c.situacion}</p>
+          <ol className="list-[upper-alpha] space-y-2 pl-6 text-sm">
             {c.opciones.map((o) => (
               <li key={o.id}>
-                {o.texto} {o.es_mejor && "✅"}
-                <p className="text-zinc-500">{o.explicacion}</p>
+                {o.texto}{" "}
+                {o.es_mejor && <span className="ml-1 rounded-full bg-cerro-claro px-2 py-0.5 text-xs font-bold text-cerro-oscuro">Mejor respuesta</span>}
+                <p className="text-tinta-suave">{o.explicacion}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-xs text-zinc-500">{c.referencia_manual} · {c.habilidades.join(", ")}</p>
-          <div className="mt-3 flex gap-2">
-            <button onClick={() => revisar(c, "publicar")} className="rounded border px-3 py-1">Publicar</button>
-            <button onClick={() => revisar(c, "rechazar")} className="rounded border px-3 py-1">Rechazar</button>
+          <p className="text-xs text-tinta-suave">{c.referencia_manual} · {c.habilidades.join(", ")}</p>
+          <div className="flex gap-2 pt-1">
+            <button onClick={() => revisar(c, "publicar")} className="rounded-full bg-ladrillo px-5 py-2 font-display text-[15px] font-semibold text-white hover:bg-ladrillo-oscuro">Publicar</button>
+            <button onClick={() => revisar(c, "rechazar")} className="rounded-full bg-arena px-5 py-2 font-display text-[15px] font-semibold text-tinta hover:bg-linea">Rechazar</button>
           </div>
         </article>
       ))}

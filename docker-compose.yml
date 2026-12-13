@@ -1,5 +1,5 @@
 # Todo Confía en local con un solo comando:   docker compose up --build
-#   → http://localhost:3000  (daniela / secretaria / enlace, claves de demo del README)
+#   → http://localhost:3000  (daniela / camilo / secretaria / enlace, claves de demo del README)
 # La primera vez el servicio `preparar` llena la base (migraciones, encuestas, usuarios, simulación y casos);
 # las siguientes veces ve que ya está lista y no hace nada. Para empezar de cero: docker compose down -v
 # Requiere los xlsx en data/raw (scripts/descargar_insumos.sh) y, para la IA, ANTHROPIC_API_KEY en .env.
@@ -36,6 +36,7 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # Claves de demo, públicas a propósito y solo para local (nunca en un despliegue público)
       CLAVE_DANIELA: vjH8DbA3Y0Bz
+      CLAVE_CAMILO: Tz6Wc9Ln3Rb8
       CLAVE_SECRETARIA: CDdLllI63DZh
       CLAVE_ENLACE: Ql7Rk2Vw9Hn4
     volumes:

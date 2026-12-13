@@ -43,32 +43,32 @@ export function MultiSelect({
         type="button"
         onClick={() => setAbierto((a) => !a)}
         aria-expanded={abierto}
-        className={`flex max-w-56 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${sel.length ? "border-[#1E2235] bg-[#1E2235] text-white" : "border-[#D9D9D6] bg-white text-[#1E2235] hover:border-[#1E2235]"}`}
+        className={`flex max-w-56 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${sel.length ? "border-tinta bg-tinta text-white" : "border-linea bg-white text-tinta hover:border-tinta"}`}
       >
-        <span className={sel.length ? "text-white/70" : "text-[#55586B]"}>{etiqueta}:</span>
+        <span className={sel.length ? "text-white/70" : "text-tinta-suave"}>{etiqueta}:</span>
         <span className="truncate font-medium">{resumen}</span>
         <svg viewBox="0 0 10 10" className="size-2.5 shrink-0" aria-hidden><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
       </button>
       {abierto && (
-        <div className={`absolute left-0 top-full z-40 mt-2 ${ancho} rounded-xl border border-[#E6E6E6] bg-white p-2 shadow-xl`}>
+        <div className={`absolute left-0 top-full z-40 mt-2 ${ancho} rounded-2xl border border-linea bg-white p-2`}>
           {buscar && (
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar…"
-              className="mb-2 w-full rounded-lg border border-[#E6E6E6] px-3 py-1.5 text-sm outline-none focus:border-[#1E2235]" />
+              className="mb-2 w-full rounded-lg border border-linea px-3 py-1.5 text-sm outline-none focus:border-tinta" />
           )}
           <ul className="max-h-72 overflow-auto">
             {visibles.map((o) => (
               <li key={o.valor}>
-                <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-[#FFF0C7]">
-                  <input type="checkbox" className="accent-[#C4472D]" checked={sel.includes(o.valor)} onChange={() => alternar(o.valor)} />
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-lucero-claro">
+                  <input type="checkbox" className="accent-ladrillo" checked={sel.includes(o.valor)} onChange={() => alternar(o.valor)} />
                   <span className="flex-1">{o.texto}</span>
-                  {o.n !== undefined && <span className="tabular-nums text-xs text-[#55586B]">{fmt(o.n)}</span>}
+                  {o.n !== undefined && <span className="tabular-nums text-xs text-tinta-suave">{fmt(o.n)}</span>}
                 </label>
               </li>
             ))}
-            {visibles.length === 0 && <li className="px-2 py-2 text-sm text-[#55586B]">Sin resultados</li>}
+            {visibles.length === 0 && <li className="px-2 py-2 text-sm text-tinta-suave">Sin resultados</li>}
           </ul>
           {sel.length > 0 && (
-            <button type="button" onClick={() => onChange([])} className="mt-1 w-full rounded-md px-2 py-1.5 text-left text-sm text-[#C4472D] hover:bg-[#FFF0C7]">
+            <button type="button" onClick={() => onChange([])} className="mt-1 w-full rounded-lg px-2 py-1.5 text-left text-sm font-bold text-ladrillo hover:bg-lucero-claro">
               Quitar selección
             </button>
           )}

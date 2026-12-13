@@ -1,0 +1,701 @@
+{
+ "intento": {
+  "version_id": "2.0-propuesta",
+  "contexto": {
+   "A01": null,
+   "A02": "telefonico",
+   "A03": [
+    "Telefónico"
+   ],
+   "A04": null,
+   "A05": []
+  },
+  "respuestas": {
+   "m": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "q": {
+    "Q01": "A",
+    "Q02": "B",
+    "Q03": "B",
+    "Q04": "D",
+    "Q05": "B",
+    "Q06": "A",
+    "Q07": "A",
+    "Q08": "B",
+    "Q09": "D",
+    "Q10": "A",
+    "Q11": "B",
+    "Q12": "C",
+    "Q13": "B",
+    "Q14": "C",
+    "Q15": "A",
+    "Q16": "B",
+    "Q17": "C",
+    "Q18": "A",
+    "Q19": "D"
+   },
+   "r": {
+    "R01": 1,
+    "R02": 1,
+    "R03": 1,
+    "R04": 1,
+    "R05": 1,
+    "R06": 1,
+    "R07": 4,
+    "R08": 4,
+    "R09": 4,
+    "R10": 4,
+    "R11": 4,
+    "R12": 4,
+    "R13": 4,
+    "R14": 4,
+    "R15": 4,
+    "R16": 4,
+    "R17": 4,
+    "R18": 4,
+    "R19": 4
+   },
+   "intereses": [
+    "TEC-03",
+    "TEC-04",
+    "TEC-05"
+   ],
+   "modalidades": [
+    "virtual_sincronica",
+    "presencial"
+   ]
+  }
+ },
+ "resultado_familia": [
+  {
+   "familia_id": "EST-01",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "EST-02",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "EST-03",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "EST-04",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "EST-05",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "EST-06",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "EST-07",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "SOC-01",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "SOC-02",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "SOC-03",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "SOC-04",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "SOC-05",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "SOC-06",
+   "k": 100,
+   "r": 100,
+   "c": null,
+   "s": 100,
+   "p": 6,
+   "nivel": "mantenimiento",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "TEC-01",
+   "k": 0,
+   "r": 25,
+   "c": null,
+   "s": 8.333333333333334,
+   "p": 70.16666666666667,
+   "nivel": "alta",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "TEC-02",
+   "k": 0,
+   "r": 25,
+   "c": null,
+   "s": 8.333333333333334,
+   "p": 70.16666666666667,
+   "nivel": "alta",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "TEC-03",
+   "k": 0,
+   "r": 25,
+   "c": null,
+   "s": 8.333333333333334,
+   "p": 80.16666666666667,
+   "nivel": "alta",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "TEC-04",
+   "k": 0,
+   "r": 25,
+   "c": null,
+   "s": 8.333333333333334,
+   "p": 80.16666666666667,
+   "nivel": "alta",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "TEC-05",
+   "k": 0,
+   "r": 25,
+   "c": null,
+   "s": 8.333333333333334,
+   "p": 80.16666666666667,
+   "nivel": "alta",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  },
+  {
+   "familia_id": "TEC-06",
+   "k": 0,
+   "r": 25,
+   "c": null,
+   "s": 8.333333333333334,
+   "p": 70.16666666666667,
+   "nivel": "alta",
+   "incierta": false,
+   "discrepancia": false,
+   "fuentes": [
+    "situacional",
+    "autorreflexion"
+   ]
+  }
+ ],
+ "ruta": {
+  "version_reglas": "reglas-v2.0",
+  "estado_oferta": "completa",
+  "motivacion": 100,
+  "inspiracion_requerida": 0,
+  "snapshot": {
+   "rol": null,
+   "meta": 12,
+   "estado": "completa",
+   "vacios": [],
+   "alertas": [],
+   "uaTotal": 12,
+   "version": "reglas-v2.0",
+   "objetivos": [
+    {
+     "L": 30,
+     "P": 80.16666666666667,
+     "tipo": "fortalecimiento",
+     "familia": "TEC-03",
+     "sugerida": "C-TEC-03-1",
+     "alternativas": [
+      {
+       "id": "C-TEC-03-1",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 80.16666666666667
+      },
+      {
+       "id": "C-TEC-03-2",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 80.16666666666667
+      }
+     ]
+    },
+    {
+     "L": 30,
+     "P": 80.16666666666667,
+     "tipo": "fortalecimiento",
+     "familia": "TEC-04",
+     "sugerida": "C-TEC-04-1",
+     "alternativas": [
+      {
+       "id": "C-TEC-04-1",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 80.16666666666667
+      },
+      {
+       "id": "C-TEC-04-2",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 80.16666666666667
+      }
+     ]
+    },
+    {
+     "L": 30,
+     "P": 80.16666666666667,
+     "tipo": "fortalecimiento",
+     "familia": "TEC-05",
+     "sugerida": "C-TEC-05-1",
+     "alternativas": [
+      {
+       "id": "C-TEC-05-1",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 80.16666666666667
+      },
+      {
+       "id": "C-TEC-05-2",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 80.16666666666667
+      }
+     ]
+    },
+    {
+     "L": 30,
+     "P": 70.16666666666667,
+     "tipo": "fortalecimiento",
+     "familia": "TEC-01",
+     "sugerida": "C-TEC-01-1",
+     "alternativas": [
+      {
+       "id": "C-TEC-01-1",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 70.16666666666667
+      },
+      {
+       "id": "C-TEC-01-2",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 70.16666666666667
+      }
+     ]
+    },
+    {
+     "L": 30,
+     "P": 70.16666666666667,
+     "tipo": "fortalecimiento",
+     "familia": "TEC-02",
+     "sugerida": "C-TEC-02-1",
+     "alternativas": [
+      {
+       "id": "C-TEC-02-1",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 70.16666666666667
+      },
+      {
+       "id": "C-TEC-02-2",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 70.16666666666667
+      }
+     ]
+    },
+    {
+     "L": 30,
+     "P": 70.16666666666667,
+     "tipo": "fortalecimiento",
+     "familia": "TEC-06",
+     "sugerida": "C-TEC-06-1",
+     "alternativas": [
+      {
+       "id": "C-TEC-06-1",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 70.16666666666667
+      },
+      {
+       "id": "C-TEC-06-2",
+       "ua": 2,
+       "fecha": null,
+       "Pcurso": 70.16666666666667
+      }
+     ]
+    }
+   ],
+   "seleccion": [
+    "C-TEC-03-1",
+    "C-TEC-04-1",
+    "C-TEC-05-1",
+    "C-TEC-01-1",
+    "C-TEC-02-1",
+    "C-TEC-06-1"
+   ],
+   "motivacion": 100,
+   "modalidades": [
+    "virtual_sincronica",
+    "presencial"
+   ],
+   "prioridades": [
+    {
+     "B": 91.66666666666667,
+     "I": 0,
+     "L": 30,
+     "P": 70.16666666666667,
+     "S": 8.333333333333334,
+     "familia": "TEC-01",
+     "sinEvidencia": false
+    },
+    {
+     "B": 91.66666666666667,
+     "I": 0,
+     "L": 30,
+     "P": 70.16666666666667,
+     "S": 8.333333333333334,
+     "familia": "TEC-02",
+     "sinEvidencia": false
+    },
+    {
+     "B": 91.66666666666667,
+     "I": 100,
+     "L": 30,
+     "P": 80.16666666666667,
+     "S": 8.333333333333334,
+     "familia": "TEC-03",
+     "sinEvidencia": false
+    },
+    {
+     "B": 91.66666666666667,
+     "I": 100,
+     "L": 30,
+     "P": 80.16666666666667,
+     "S": 8.333333333333334,
+     "familia": "TEC-04",
+     "sinEvidencia": false
+    },
+    {
+     "B": 91.66666666666667,
+     "I": 100,
+     "L": 30,
+     "P": 80.16666666666667,
+     "S": 8.333333333333334,
+     "familia": "TEC-05",
+     "sinEvidencia": false
+    },
+    {
+     "B": 91.66666666666667,
+     "I": 0,
+     "L": 30,
+     "P": 70.16666666666667,
+     "S": 8.333333333333334,
+     "familia": "TEC-06",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "SOC-01",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "SOC-02",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "SOC-03",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "SOC-04",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "SOC-05",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "SOC-06",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "EST-01",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "EST-02",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "EST-03",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "EST-04",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "EST-05",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "EST-06",
+     "sinEvidencia": false
+    },
+    {
+     "B": 0,
+     "I": 0,
+     "L": 30,
+     "P": 6,
+     "S": 100,
+     "familia": "EST-07",
+     "sinEvidencia": false
+    }
+   ],
+   "experiencias": [],
+   "ciudadanoUsado": [],
+   "inspiracionRequerida": 0
+  },
+  "eleccion": {
+   "TEC-01": "C-TEC-01-1",
+   "TEC-02": "C-TEC-02-1",
+   "TEC-03": "C-TEC-03-1",
+   "TEC-04": "C-TEC-04-1",
+   "TEC-05": "C-TEC-05-1",
+   "TEC-06": "C-TEC-06-1"
+  }
+ }
+}

@@ -32,7 +32,7 @@ done
 echo "2/5 Encuestas ciudadanas reales"
 DATABASE_URL="$URL" "$PY" etl/cargar_encuestas.py
 
-# CLAVE_DANIELA / CLAVE_SECRETARIA / CLAVE_ENLACE fijan la clave (solo en local, docker-compose);
+# CLAVE_DANIELA / CLAVE_CAMILO / CLAVE_SECRETARIA / CLAVE_ENLACE fijan la clave (solo en local, docker-compose);
 # sin ellas se genera una nueva.
 echo "3/5 Usuarios (claves nuevas: se muestran UNA sola vez, guárdalas)"
 (
@@ -40,6 +40,8 @@ echo "3/5 Usuarios (claves nuevas: se muestran UNA sola vez, guárdalas)"
   export DATABASE_URL="$URL"
   node scripts/crear-usuario.mjs --usuario daniela --nombre "Daniela (demo)" --rol servidor --correo daniela@demo.confia \
     --entidad "Secretaría Distrital de Hacienda - SDH" --canal presencial ${CLAVE_DANIELA:+--clave "$CLAVE_DANIELA"}
+  node scripts/crear-usuario.mjs --usuario camilo --nombre "Camilo (demo)" --rol servidor --correo camilo@demo.confia \
+    --entidad "Secretaría Distrital de Hacienda - SDH" --canal telefonico ${CLAVE_CAMILO:+--clave "$CLAVE_CAMILO"}
   node scripts/crear-usuario.mjs --usuario secretaria --nombre "Equipo Secretaría (demo)" --rol equipo_central --correo equipo@demo.confia \
     --entidad "Secretaría General Alcaldía Mayor de Bogotá" ${CLAVE_SECRETARIA:+--clave "$CLAVE_SECRETARIA"}
   node scripts/crear-usuario.mjs --usuario enlace --nombre "Enlace Hacienda (demo)" --rol enlace_entidad --correo enlace@demo.confia \
@@ -49,6 +51,7 @@ echo "3/5 Usuarios (claves nuevas: se muestran UNA sola vez, guárdalas)"
 echo "4/5 Simulación del piloto"
 DATABASE_URL="$URL" "$PY" etl/simular_piloto.py
 DATABASE_URL="$URL" "$PY" etl/simular_academico.py   # certificación v2: Fundamentos/Cultivando (P2)
+DATABASE_URL="$URL" "$PY" etl/perfiles_demo.py        # Daniela empieza, Camilo va avanzado en la ruta
 if [ -f data/raw/diagnostico_2026.xlsx ]; then
   DATABASE_URL="$URL" "$PY" etl/cargar_insumos_ehs.py   # matriz de necesidades EHS (P2)
 fi
