@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Lucero">
+  <!-- Lucero provisional: estrella de la marca Bogotá con carita. Reemplazar por el dibujo oficial (tarea 3.6). -->
+  <polygon points="60,12 74.7,43.8 109.5,47.9 83.8,71.7 90.6,106.1 60,89 29.4,106.1 36.2,71.7 10.5,47.9 45.3,43.8"
+    fill="#FFCD00" stroke="#1D1D1B" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="49" cy="60" rx="4.2" ry="5.6" fill="#1D1D1B"/>
+  <ellipse cx="71" cy="60" rx="4.2" ry="5.6" fill="#1D1D1B"/>
+  <circle cx="50.4" cy="58" r="1.4" fill="#fff"/>
+  <circle cx="72.4" cy="58" r="1.4" fill="#fff"/>
+  <ellipse cx="41" cy="70" rx="5" ry="3" fill="#F28B82" opacity=".8"/>
+  <ellipse cx="79" cy="70" rx="5" ry="3" fill="#F28B82" opacity=".8"/>
+  <path d="M52 71 Q60 79 68 71" fill="none" stroke="#1D1D1B" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

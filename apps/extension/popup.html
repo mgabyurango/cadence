@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pausas de Lucero</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="cabecera">
+    <img src="lucero.svg" alt="" class="lucero" width="64" height="64">
+    <div class="globo">
+      <p id="saludo" class="saludo">¡Hola!</p>
+      <p>Soy Lucero. ¿Te tomas una pausa corta?</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Inicio -->
+    <section id="inicio" class="vista">
+      <ul class="pausas">
+        <li><button class="pausa" data-ir="respirar"><span class="icono" aria-hidden="true">🌬️</span><span><b>Respirar</b><small>1 minuto</small></span></button></li>
+        <li><button class="pausa" data-ir="grounding"><span class="icono" aria-hidden="true">🖐️</span><span><b>Aterrizar: 5-4-3-2-1</b><small>Para volver al presente</small></span></button></li>
+        <li><button class="pausa" data-ir="activa"><span class="icono" aria-hidden="true">🙆</span><span><b>Pausa activa</b><small>2 minutos, sin pararte del puesto</small></span></button></li>
+        <li><button class="pausa" data-ir="minuto"><span class="icono" aria-hidden="true">💬</span><span><b>«Deme un minuto»</b><small>Un recordatorio amable</small></span></button></li>
+      </ul>
+      <p class="conteo" id="conteo"></p>
+      <label class="ajuste">Avisarme
+        <select id="intervalo">
+          <option value="0">nunca</option>
+          <option value="45">cada 45 minutos</option>
+          <option value="60">cada hora</option>
+          <option value="90">cada hora y media</option>
+        </select>
+      </label>
+    </section>
+
+    <!-- Respirar -->
+    <section id="respirar" class="vista" hidden>
+      <h1>Respirar</h1>
+      <div class="circulo-caja"><div class="circulo" id="circulo"></div></div>
+      <p class="fase" id="fase" aria-live="polite">Cuando quieras, empezamos.</p>
+      <p class="detalle" id="fase-detalle"></p>
+      <div class="acciones">
+        <button class="primario" id="respirar-empezar">Empezar</button>
+        <button class="secundario" data-ir="inicio">Volver</button>
+      </div>
+    </section>
+
+    <!-- Grounding -->
+    <section id="grounding" class="vista" hidden>
+      <h1>Aterrizar: 5-4-3-2-1</h1>
+      <p class="detalle">Sin afán. Nómbralas en tu cabeza.</p>
+      <p class="numero" id="g-numero" aria-hidden="true">5</p>
+      <p class="fase" id="g-texto" aria-live="polite"></p>
+      <div class="acciones">
+        <button class="primario" id="g-siguiente">Listo, siguiente</button>
+        <button class="secundario" data-ir="inicio">Volver</button>
+      </div>
+    </section>
+
+    <!-- Pausa activa -->
+    <section id="activa" class="vista" hidden>
+      <h1>Pausa activa</h1>
+      <p class="paso" id="a-paso"></p>
+      <p class="fase" id="a-texto" aria-live="polite">Seis movimientos de 20 segundos.</p>
+      <div class="barra" aria-hidden="true"><div id="a-barra"></div></div>
+      <div class="acciones">
+        <button class="primario" id="a-empezar">Empezar</button>
+        <button class="secundario" data-ir="inicio">Volver</button>
+      </div>
+    </section>
+
+    <!-- Deme un minuto -->
+    <section id="minuto" class="vista" hidden>
+      <h1>Está bien no saberlo todo</h1>
+      <blockquote id="m-frase"></blockquote>
+      <p class="detalle" id="m-texto"></p>
+      <div class="acciones">
+        <button class="secundario" data-ir="inicio">Volver</button>
+      </div>
+    </section>
+
+    <!-- Final -->
+    <section id="fin" class="vista" hidden>
+      <h1>¡Bien hecho!</h1>
+      <p class="fase">Gracias por cuidarte. Así cuidas también a quien atiendes.</p>
+      <div class="acciones">
+        <button class="primario" data-ir="inicio">Volver al inicio</button>
+        <button class="secundario" id="cerrar" hidden>Cerrar</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">Confía · Cuidadores de la Confianza</footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ GovTech Hackathon 2026 · reto *Cuidadores de la Confianza* · Secretaría Gener
 
 ```
 apps/web/          Next.js + TypeScript: app del servidor, QR ciudadano, vistas de entidad y Secretaría
+apps/extension/    Extensión de Chrome y Edge: pausas de Lucero (sin conexión a la plataforma)
 services/ai/       FastAPI + Claude: Lucero (relato → caso), resumen de calificaciones, feedback de sesiones, newsletter
 db/                Esquema PostgreSQL (core, staging, analytics) y semillas
 etl/               Cargas: encuestas ciudadanas reales (xlsx) → staging
@@ -56,6 +57,7 @@ Sin Docker: cualquier PostgreSQL 15+ sirve. Aplica `db/001_schema.sql`, `db/003_
 ```bash
 cd apps/web && npm test          # Vitest: unitarios + integración contra la base local
 cd services/ai && pip install -r requirements-dev.txt && python -m pytest -q   # ai-service, sin llamar al modelo
+cd apps/extension && npm test   # lógica de las pausas de Lucero (node --test, sin dependencias)
 ```
 
 - `apps/web/tests/unit/`: formato de números y fechas, diagnóstico de entidades, informes (validación y errores del ai-service) y una regla anti-hidratación: ningún componente de cliente puede usar `toLocaleString` (Node y el navegador formatean distinto y React se rompe). Usa `src/lib/formato.ts`.
@@ -122,6 +124,10 @@ echo 'CROMA_API_KEY=...' >> .env                 # llave del equipo
 Llena `core.entidad.planta_sigep_servidores`, `planta_sigep_contratistas` y `planta_sigep_as_of`. Solo guarda **conteos**: pide 1 resultado por página y no escribe datos de personas. Respeta el límite de 100 llamadas al día por endpoint (cuenta en `data/cache/`, ignorado por git); cada entidad gasta 2, así que unas 47 por día y el resto al día siguiente. Croma cuenta hasta 1.000 personas por consulta: si una entidad tiene más, queda marcado `planta_sigep_minimo`. Si una entidad no se empareja sola, se agrega a `MANUAL` en el script.
 
 **Hallazgo (12 dic 2026):** las 54 entidades se emparejan con su código SIGEP y NIT, pero el directorio de personas de SIGEP en Croma está muy incompleto (2 personas en la Secretaría General, 0 en Hacienda, máximo 14 en las 47 revisadas). Por eso el script **no guarda conteos por debajo de 20 personas** (`MINIMO_CREIBLE`) y solo anota la fecha de revisión para no gastar llamadas otra vez en 7 días. La planta de referencia para la meta del 10 % sigue siendo la nómina de atención que carga el enlace (como prevé `docs/ARQUITECTURA.md`).
+
+### Pausas de Lucero (extensión de navegador)
+
+`apps/extension/` es una extensión Manifest V3 para Chrome y Edge, sin build ni dependencias. Para probarla: `chrome://extensions` (o `edge://extensions`) → activar **Modo de desarrollador** → **Cargar descomprimida** → escoger `apps/extension`. Ver [`apps/extension/README.md`](apps/extension/README.md).
 
 ### Lo que dicen los servidores
 
