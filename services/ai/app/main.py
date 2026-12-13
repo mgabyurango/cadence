@@ -3,6 +3,8 @@ from fastapi import FastAPI, HTTPException
 from . import prompts
 from .cliente import MODELO, PROVEEDOR, RespuestaRechazada, estructurado
 from .esquemas import (
+    ClasificacionCurso,
+    SolicitudClasificacion,
     AnalisisFeedback,
     InformeEntidad,
     Newsletter,
@@ -108,3 +110,18 @@ def informe_entidad(sol: SolicitudInforme):
 
     texto = f"Entidad: {sol.entidad}\nAño: {sol.anio}\nHechos:\n{json.dumps(sol.metricas, ensure_ascii=False, indent=2)}"
     return estructurado(prompts.INFORME_ENTIDAD, [{"role": "user", "content": texto}], InformeEntidad)
+
+
+@app.post("/agente/clasificar-curso", response_model=ClasificacionCurso)
+def agente_clasificar(sol: SolicitudClasificacion):
+    """Propuesta de clasificación para el equipo EHS. La valida una persona; el código descarta códigos inventados."""
+    familias = "\n".join(f"- {f.id}: {f.nombre}" for f in sol.familias)
+    existentes = "\n".join(f"- {n}" for n in sol.cursos_existentes) or "(ninguno)"
+    texto = f"Curso nuevo: {sol.nombre}\n\nDescripción:\n{sol.descripcion}\n\nFamilias:\n{familias}\n\nCursos existentes:\n{existentes}"
+    r = estructurado(prompts.AGENTE_CLASIFICAR, [{"role": "user", "content": texto}], ClasificacionCurso)
+    validos = {f.id for f in sol.familias}
+    if r.familia_principal not in validos:
+        raise HTTPException(422, f"El agente propuso una familia que no existe ({r.familia_principal}). Intenta de nuevo o clasifícalo a mano.")
+    r.secundarias = [f for f in r.secundarias if f in validos and f != r.familia_principal][:3]
+    r.posibles_duplicados = [n for n in r.posibles_duplicados if n in sol.cursos_existentes]
+    return r

@@ -261,3 +261,28 @@ describe("reconocimientos y planeación", () => {
     });
   });
 });
+
+describe("catálogo EHS", async () => {
+  const { cobertura, faltantesParaPublicar, posiblesDuplicados, similitud } = await import("@/lib/academico/catalogo");
+  it("detecta nombres parecidos sin importar tildes", () => {
+    expect(similitud("El poder del lenguaje claro", "Poder del LENGUAJE claro")).toBe(1);
+    expect(posiblesDuplicados("Lenguaje claro para orientar", [{ id: "a", nombre: "El poder del lenguaje claro" }, { id: "b", nombre: "Mediación" }])[0].id).toBe("a");
+  });
+  it("cobertura: vacío, sin alternativa y cubierta", () => {
+    const c = cobertura(
+      [{ id: "TEC-01", nombre: "" }, { id: "TEC-02", nombre: "" }, { id: "TEC-03", nombre: "" }],
+      [
+        { id: "1", nombre: "", programa: "cultivando", familia_id: "TEC-02", estado: "publicado", ua: 2, inspiracion: false },
+        { id: "2", nombre: "", programa: "cultivando", familia_id: "TEC-03", estado: "publicado", ua: 2, inspiracion: false },
+        { id: "3", nombre: "", programa: "cultivando", familia_id: "TEC-03", estado: "publicado", ua: 1, inspiracion: false },
+        { id: "4", nombre: "", programa: "cultivando", familia_id: "TEC-01", estado: "en_validacion", ua: 2, inspiracion: false },
+      ],
+    );
+    expect(c.map((x) => x.estado)).toEqual(["vacio", "sin_alternativa", "cubierta"]);
+  });
+  it("no publica sin objetivos, evaluación, fuentes y UA justificadas", () => {
+    const base = { id: "x", nombre: "x", programa: "cultivando", familia_id: "TEC-01", estado: "en_validacion", ua: 2, inspiracion: false };
+    expect(faltantesParaPublicar(base)).toHaveLength(4);
+    expect(faltantesParaPublicar({ ...base, objetivos: "o", criterio_aprobacion: "c", fuentes: [{}], justificacion_ua: "j" })).toEqual([]);
+  });
+});

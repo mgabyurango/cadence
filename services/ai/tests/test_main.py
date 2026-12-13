@@ -131,3 +131,38 @@ def test_lucero_fuerza_el_cierre_tras_5_respuestas(llamadas):
     mensajes = mensajes[:-1]
     cliente.post("/lucero/caso", json={"mensajes": mensajes})
     assert "suficiente información" in llamadas["llamadas"][0]["mensajes"][-1]["content"]
+
+
+# ---------- Agente EHS (P2) ----------
+from app.esquemas import ClasificacionCurso  # noqa: E402
+
+FAMILIAS = [{"id": "TEC-04", "nombre": "Lenguaje claro y accesibilidad"}, {"id": "SOC-05", "nombre": "Comunicación interpersonal"}]
+
+
+def test_agente_clasificar_filtra_codigos_y_duplicados_inventados(llamadas):
+    llamadas["respuestas"].append(
+        ClasificacionCurso(
+            familia_principal="TEC-04",
+            secundarias=["SOC-05", "TEC-99", "TEC-04"],
+            justificacion="Trabaja explicar trámites en palabras sencillas.",
+            ejes_modelo=["Hacer"],
+            objetivos_observables=["Reformula una explicación técnica"],
+            criterio_aprobacion="Resolver los escenarios del curso",
+            posibles_duplicados=["El poder del lenguaje claro", "Curso que no existe"],
+            dudas=["Falta la fuente institucional"],
+        )
+    )
+    r = cliente.post("/agente/clasificar-curso", json={"nombre": "Explicar sin tecnicismos", "descripcion": "Lenguaje claro", "familias": FAMILIAS, "cursos_existentes": ["El poder del lenguaje claro"]})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["secundarias"] == ["SOC-05"]
+    assert j["posibles_duplicados"] == ["El poder del lenguaje claro"]
+    assert "Explicar sin tecnicismos" in llamadas["llamadas"][0]["mensajes"][0]["content"]
+
+
+def test_agente_clasificar_rechaza_familia_inexistente(llamadas):
+    llamadas["respuestas"].append(
+        ClasificacionCurso(familia_principal="XYZ-01", secundarias=[], justificacion="", ejes_modelo=[], objetivos_observables=[], criterio_aprobacion="", posibles_duplicados=[], dudas=[])
+    )
+    r = cliente.post("/agente/clasificar-curso", json={"nombre": "x", "descripcion": "y", "familias": FAMILIAS})
+    assert r.status_code == 422

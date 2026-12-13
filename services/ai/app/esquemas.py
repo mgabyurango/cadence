@@ -127,3 +127,27 @@ class InformeEntidad(BaseModel):
     proximo_paso: str = Field(description="La acción más importante de todas, en una frase con verbo en imperativo amable")
     cierre: str = Field(description="1-2 frases de cierre que reconozcan el trabajo de quienes atienden a la ciudadanía")
     texto_whatsapp: str = Field(description="Versión corta para WhatsApp, máximo 600 caracteres, emojis moderados")
+
+
+# ---------- Agente EHS: clasificación de cursos (P2) ----------
+class FamiliaCatalogo(BaseModel):
+    id: str
+    nombre: str
+
+
+class SolicitudClasificacion(BaseModel):
+    nombre: str
+    descripcion: str
+    familias: list[FamiliaCatalogo] = Field(description="Taxonomía vigente: las 19 familias con su código")
+    cursos_existentes: list[str] = Field(default_factory=list, description="Nombres de cursos ya en el catálogo, para señalar posibles duplicados")
+
+
+class ClasificacionCurso(BaseModel):
+    familia_principal: str = Field(description="Código de la familia principal, exactamente uno de los códigos dados")
+    secundarias: list[str] = Field(description="Códigos de familias secundarias (0 a 3), distintos de la principal")
+    justificacion: str = Field(description="Por qué esa clasificación, en 2-3 frases, citando el texto del curso")
+    ejes_modelo: list[Literal["Hacer", "Contener", "Solucionar", "Reaccionar"]] = Field(description="Ejes del Modelo de Servicio que aplican; vacío si ninguno es claro")
+    objetivos_observables: list[str] = Field(description="2 a 4 objetivos en verbos observables")
+    criterio_aprobacion: str = Field(description="Cómo se aprobaría, sin inventar porcentajes oficiales")
+    posibles_duplicados: list[str] = Field(description="Nombres de cursos existentes que cubren lo mismo, copiados tal cual; vacío si no hay")
+    dudas: list[str] = Field(description="Lo que falta para validar: fuentes, población, duración, etc.")

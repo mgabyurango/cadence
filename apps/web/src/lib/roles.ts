@@ -29,6 +29,7 @@ export const SECCIONES: Seccion[] = [
   { href: "/servidor/perfil", titulo: "Mi perfil", desc: "Trayectoria, Luces y calificaciones", roles: ROLES.funcionario },
   { href: "/secretaria", titulo: "Secretaría General", desc: "Tablero de control: meta, entidades, personas e indicadores", roles: ROLES.secretaria },
   { href: "/secretaria/informes", titulo: "Informes", desc: "Informes motivadores para cada entidad, listos para enviar", roles: ROLES.secretaria },
+  { href: "/secretaria/catalogo", titulo: "Catálogo", desc: "Cursos, cobertura por habilidad y agente de clasificación (equipo EHS)", roles: ROLES.secretaria },
   { href: "/secretaria/casos", titulo: "Casos por revisar", desc: "Casos que enviaron los funcionarios con Lucero", roles: ROLES.secretaria },
   { href: "/entidad", titulo: "Vista entidad", desc: "Avance de cada entidad, a quién invitar y qué falta", roles: ROLES.entidad },
 ];
