@@ -108,7 +108,22 @@ Migraciones para bases existentes (las nuevas solo se aplican solas con un volum
 docker compose exec -T db psql -U confia -d confia < db/005_auth.sql
 docker compose exec -T db psql -U confia -d confia < db/006_informes.sql   # informes para entidades
 docker compose exec -T db psql -U confia -d confia < db/007_indicadores.sql   # indicadores del reto
+docker compose exec -T db psql -U confia -d confia < db/008_sigep_feedback.sql   # SIGEP y lo que dicen los servidores
 ```
+
+### SIGEP (Croma): tamaño de la planta de cada entidad
+
+```bash
+echo 'CROMA_API_KEY=...' >> .env                 # llave del equipo
+.venv/bin/python etl/cargar_sigep.py --plan      # ver emparejamiento y qué contaría hoy
+.venv/bin/python etl/cargar_sigep.py             # cuenta servidores y contratistas (piloto primero)
+```
+
+Llena `core.entidad.planta_sigep_servidores`, `planta_sigep_contratistas` y `planta_sigep_as_of`. Solo guarda **conteos**: pide 1 resultado por página y no escribe datos de personas. Respeta el límite de 100 llamadas al día por endpoint (cuenta en `data/cache/`, ignorado por git); cada entidad gasta 2, así que unas 47 por día y el resto al día siguiente. Croma cuenta hasta 1.000 personas por consulta: si una entidad tiene más, queda marcado `planta_sigep_minimo`. Si una entidad no se empareja sola, se agrega a `MANUAL` en el script.
+
+### Lo que dicen los servidores
+
+En `/secretaria` → Formación, la tarjeta **Lo que dicen los servidores** toma los comentarios del final de las sesiones de una temática («qué mejorarías», «qué vas a aplicar»), se los pasa sin nombres al ai-service (`/feedback-sesion/analisis`) y muestra temas y acciones por prioridad. El análisis queda guardado en `core.analisis_feedback`. En la demo los comentarios son **simulados** (`etl/simular_piloto.py`).
 
 ### Indicadores del reto
 

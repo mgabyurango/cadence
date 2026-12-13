@@ -1,6 +1,6 @@
 import "server-only";
 
-import { AI_URL } from "@/lib/ai";
+import { AI_URL, postIA } from "@/lib/ai";
 import { pool, rows } from "@/lib/db";
 import { diagnosticoEntidad } from "@/lib/diagnostico";
 import { porEntidad } from "@/lib/tablero";
@@ -158,21 +158,7 @@ export async function hechosEntidad(entidadId: number, anio: number) {
 
 /** Pide la redacción al ai-service. Los errores salen con un mensaje que explica qué hacer. */
 export async function redactar(entidad: string, anio: number, hechos: Record<string, unknown>, url = AI_URL): Promise<InformeContenido> {
-  let res: Response;
-  try {
-    res = await fetch(`${url}/entidad/informe`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entidad, anio, metricas: hechos }),
-      signal: AbortSignal.timeout(180_000),
-    });
-  } catch (e) {
-    const tiempo = e instanceof Error && e.name === "TimeoutError";
-    throw new Error(tiempo ? "La IA tardó demasiado. Intenta de nuevo." : `No hay conexión con el servicio de IA en ${url}. ¿Está corriendo?`);
-  }
-  if (res.status === 404) throw new Error("El servicio de IA no tiene /entidad/informe: reinícialo para que cargue el código nuevo.");
-  if (!res.ok) throw new Error(`El servicio de IA respondió ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const c = (await res.json()) as InformeContenido;
+  const c = await postIA<InformeContenido>("/entidad/informe", { entidad, anio, metricas: hechos }, { url });
   const falta = validarContenido(c);
   if (falta) throw new Error(`La IA devolvió un informe incompleto (${falta}). Intenta de nuevo.`);
   return c;
