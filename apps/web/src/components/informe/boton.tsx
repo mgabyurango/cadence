@@ -1,6 +1,6 @@
 "use client";
 
-// "✨ Informe para la entidad": genera con IA, muestra, copia y envía a los enlaces.
+// "Informe para la entidad": genera con IA, muestra, copia y envía a los enlaces.
 
 import { useEffect, useState } from "react";
 import type { Informe } from "@/lib/informes";
@@ -8,6 +8,7 @@ import { informeTexto } from "@/lib/informe-texto";
 import { fechaLarga } from "@/lib/formato";
 import { leerJson } from "./leer-json";
 import { VistaInforme } from "./vista";
+import { Lucero } from "@/components/lucero";
 
 const PASOS = [
   "Revisando cuántas personas se han entrenado…",
@@ -98,7 +99,7 @@ export function BotonInforme({
         {puedeEnviar && (
           <button type="button" onClick={generar} disabled={cargando}
             className="inline-flex items-center gap-2 rounded-full bg-[#C8102E] px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#8A0C20] disabled:opacity-60">
-            <span aria-hidden>✨</span> {informe ? "Nuevo informe" : "Informe para la entidad"}
+            <Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />{informe ? "Nuevo informe" : "Informe para la entidad"}
           </button>
         )}
       </div>
@@ -119,7 +120,7 @@ export function BotonInforme({
             <div className="flex-1 overflow-auto p-6">
               {cargando ? (
                 <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-                  <svg viewBox="0 0 24 24" className="size-14 animate-pulse" aria-hidden><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="#FFCD00" stroke="#C8102E" strokeWidth="1.2" strokeLinejoin="round" /></svg>
+                  <Lucero expresion="concentrada" tamano={112} className="motion-safe:animate-pulse" />
                   <p className="text-lg font-semibold">{PASOS[paso]}</p>
                   <p className="text-sm text-[#5F5F5F]">Lucero está leyendo los datos de la entidad. Tarda menos de un minuto.</p>
                 </div>

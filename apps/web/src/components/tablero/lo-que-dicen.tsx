@@ -9,6 +9,7 @@ import { fechaCorta, numero } from "@/lib/formato";
 import { leerJson } from "../informe/leer-json";
 import { BarrasH } from "./graficos";
 import { T } from "./tema";
+import { Lucero } from "@/components/lucero";
 
 const MIN_COMENTARIOS = 10;
 
@@ -110,7 +111,7 @@ export function LoQueDicen({ anio }: { anio: number }) {
           </div>
           <button type="button" onClick={analizar} disabled={cargando || pocos}
             className="rounded-full bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#8A0C20] disabled:cursor-not-allowed disabled:opacity-50">
-            {cargando ? PASOS[paso] : a ? "↻ Volver a analizar" : "✨ Analizar con Lucero"}
+            {cargando ? PASOS[paso] : a ? "↻ Volver a analizar" : <><Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Analizar con Lucero</>}
           </button>
         </div>
 
@@ -118,12 +119,17 @@ export function LoQueDicen({ anio }: { anio: number }) {
         {pocos && <p className="mt-3 text-sm text-[#5F5F5F]">Con menos de {MIN_COMENTARIOS} comentarios no hay temas confiables.</p>}
 
         {!a && !pocos && !cargando && (
-          <div className="mt-4 rounded-2xl border border-dashed border-[#BDBDBD] p-6 text-center text-sm text-[#5F5F5F]">
-            Lucero lee lo que escribieron en <b>«¿qué mejorarías?»</b> y <b>«¿qué vas a aplicar?»</b>, lo agrupa en temas y
-            propone acciones para las próximas sesiones. No ve nombres.
+          <div className="mt-4 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#BDBDBD] p-6 text-center text-sm text-[#5F5F5F]">
+            <Lucero expresion="estudiando" tamano={72} />
+            <p>Lucero lee lo que escribieron en <b>«¿qué mejorarías?»</b> y <b>«¿qué vas a aplicar?»</b>, lo agrupa en temas y
+            propone acciones para las próximas sesiones. No ve nombres.</p>
           </div>
         )}
-        {cargando && !a && <div className="mt-4 h-40 animate-pulse rounded-2xl bg-[#F5F5F2]" />}
+        {cargando && !a && (
+          <div className="mt-4 flex h-40 items-center justify-center rounded-2xl bg-[#F5F5F2]">
+            <Lucero expresion="concentrada" tamano={88} className="motion-safe:animate-pulse" />
+          </div>
+        )}
 
         {a && (
           <div className={`mt-4 grid gap-5 xl:grid-cols-2 ${cargando ? "opacity-50" : ""}`}>

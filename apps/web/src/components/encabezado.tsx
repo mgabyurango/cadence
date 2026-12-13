@@ -2,6 +2,7 @@ import Link from "next/link";
 import { usuarioActual } from "@/lib/auth";
 import { contarCasosPendientes } from "@/lib/casos";
 import { NOMBRE_ROL, ROLES, SECCIONES } from "@/lib/roles";
+import { Lucero } from "@/components/lucero";
 
 /** Barra superior: menú según el perfil y aviso de casos nuevos para la Secretaría. */
 export async function Encabezado() {
@@ -18,7 +19,7 @@ export async function Encabezado() {
       </div>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3 text-sm">
         <Link href="/" className="flex items-center gap-1.5 text-base font-black tracking-tight">
-          <svg viewBox="0 0 24 24" className="size-5" aria-hidden><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="#FFCD00" stroke="#C8102E" strokeWidth="1.2" strokeLinejoin="round" /></svg>
+          <Lucero expresion="feliz" tamano={28} prioridad />
           Confía
         </Link>
         {secciones.map((s) => (
