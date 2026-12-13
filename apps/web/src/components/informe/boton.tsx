@@ -92,13 +92,13 @@ export function BotonInforme({
     <>
       <div className="flex flex-wrap items-center gap-2">
         {informe && (
-          <button type="button" onClick={() => setAbierto(true)} className="rounded-full border border-[#1D1D1B] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#FFF6CC]">
+          <button type="button" onClick={() => setAbierto(true)} className="rounded-full border border-[#1E2235] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#FFF0C7]">
             Ver último informe
           </button>
         )}
         {puedeEnviar && (
           <button type="button" onClick={generar} disabled={cargando}
-            className="inline-flex items-center gap-2 rounded-full bg-[#C8102E] px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#8A0C20] disabled:opacity-60">
+            className="inline-flex items-center gap-2 rounded-full bg-[#C4472D] px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#9C3520] disabled:opacity-60">
             <Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />{informe ? "Nuevo informe" : "Informe para la entidad"}
           </button>
         )}
@@ -106,15 +106,15 @@ export function BotonInforme({
 
       {abierto && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={() => !cargando && setAbierto(false)}>
-          <div className="flex h-full w-full max-w-2xl flex-col bg-[#F5F5F2] shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Informe para la entidad">
+          <div className="flex h-full w-full max-w-2xl flex-col bg-[#FAF6EE] shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Informe para la entidad">
             <div className="flex items-center justify-between border-b border-[#E6E6E6] bg-white px-6 py-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#5F5F5F]">Informe para la entidad</p>
-                <p className="text-sm text-[#5F5F5F]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#55586B]">Informe para la entidad</p>
+                <p className="text-sm text-[#55586B]">
                   {informe?.enviado_en ? `Enviado el ${fechaLarga(informe.enviado_en)}` : informe ? `Borrador del ${fechaLarga(informe.creado_en)}` : ""}
                 </p>
               </div>
-              <button type="button" onClick={() => setAbierto(false)} disabled={cargando} className="rounded-full px-3 py-1 text-2xl leading-none hover:bg-[#F5F5F2]" aria-label="Cerrar">×</button>
+              <button type="button" onClick={() => setAbierto(false)} disabled={cargando} className="rounded-full px-3 py-1 text-2xl leading-none hover:bg-[#FAF6EE]" aria-label="Cerrar">×</button>
             </div>
 
             <div className="flex-1 overflow-auto p-6">
@@ -122,10 +122,10 @@ export function BotonInforme({
                 <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
                   <Lucero expresion="concentrada" tamano={112} className="motion-safe:animate-pulse" />
                   <p className="text-lg font-semibold">{PASOS[paso]}</p>
-                  <p className="text-sm text-[#5F5F5F]">Lucero está leyendo los datos de la entidad. Tarda menos de un minuto.</p>
+                  <p className="text-sm text-[#55586B]">Lucero está leyendo los datos de la entidad. Tarda menos de un minuto.</p>
                 </div>
               ) : error && !informe ? (
-                <p className="rounded-xl bg-white p-4 text-sm text-[#C8102E]">{error}</p>
+                <p className="rounded-xl bg-white p-4 text-sm text-[#C4472D]">{error}</p>
               ) : informe ? (
                 <VistaInforme entidad={informe.entidad} anio={informe.anio} c={informe.contenido} simulado={informe.simulado} />
               ) : null}
@@ -133,23 +133,23 @@ export function BotonInforme({
 
             {informe && !cargando && (
               <div className="space-y-3 border-t border-[#E6E6E6] bg-white px-6 py-4">
-                {(aviso || error) && <p className={`text-sm ${error ? "text-[#C8102E]" : "text-[#006C10]"}`}>{error ?? aviso}</p>}
-                <p className="text-xs text-[#5F5F5F]">
+                {(aviso || error) && <p className={`text-sm ${error ? "text-[#C4472D]" : "text-[#006C10]"}`}>{error ?? aviso}</p>}
+                <p className="text-xs text-[#55586B]">
                   Para: {destinatarios.length ? destinatarios.map((d) => `${d.nombre} <${d.correo}>`).join(", ") : "la entidad aún no tiene enlaces con correo"}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {puedeEnviar && (
                     <button type="button" onClick={enviar} disabled={!destinatarios.length}
-                      className="rounded-full bg-[#1D1D1B] px-4 py-2 text-sm font-bold text-white hover:bg-black disabled:opacity-40">
+                      className="rounded-full bg-[#1E2235] px-4 py-2 text-sm font-bold text-white hover:bg-black disabled:opacity-40">
                       {informe.enviado_en ? "Reenviar a enlaces" : `Enviar a enlaces (${destinatarios.length})`}
                     </button>
                   )}
-                  <a href={mailto} className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm font-semibold hover:border-[#1D1D1B]">Abrir en mi correo</a>
-                  <button type="button" onClick={() => copiar(texto, "Texto")} className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm font-semibold hover:border-[#1D1D1B]">Copiar texto</button>
-                  <button type="button" onClick={() => copiar(informe.contenido.texto_whatsapp, "Mensaje de WhatsApp")} className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm font-semibold hover:border-[#1D1D1B]">Copiar para WhatsApp</button>
-                  <a href={`/api/informes/${informe.id}/html?descargar`} className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm font-semibold hover:border-[#1D1D1B]">Descargar</a>
+                  <a href={mailto} className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm font-semibold hover:border-[#1E2235]">Abrir en mi correo</a>
+                  <button type="button" onClick={() => copiar(texto, "Texto")} className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm font-semibold hover:border-[#1E2235]">Copiar texto</button>
+                  <button type="button" onClick={() => copiar(informe.contenido.texto_whatsapp, "Mensaje de WhatsApp")} className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm font-semibold hover:border-[#1E2235]">Copiar para WhatsApp</button>
+                  <a href={`/api/informes/${informe.id}/html?descargar`} className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm font-semibold hover:border-[#1E2235]">Descargar</a>
                   {puedeEnviar && (
-                    <button type="button" onClick={generar} className="ml-auto rounded-full px-3 py-2 text-sm font-semibold text-[#C8102E] hover:underline">Volver a redactar</button>
+                    <button type="button" onClick={generar} className="ml-auto rounded-full px-3 py-2 text-sm font-semibold text-[#C4472D] hover:underline">Volver a redactar</button>
                   )}
                 </div>
               </div>

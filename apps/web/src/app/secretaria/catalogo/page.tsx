@@ -35,11 +35,11 @@ export default async function Page() {
     <main className="mx-auto max-w-5xl space-y-6 p-6">
       <div>
         <div className="flex gap-4 text-sm">
-          <Link href="/secretaria" className="text-[#C8102E]">← Secretaría</Link>
-          <Link href="/secretaria/catalogo/matriz" className="ml-auto font-medium text-[#C8102E]">Matriz de necesidades y trazabilidad →</Link>
+          <Link href="/secretaria" className="text-[#C4472D]">← Secretaría</Link>
+          <Link href="/secretaria/catalogo/matriz" className="ml-auto font-medium text-[#C4472D]">Matriz de necesidades y trazabilidad →</Link>
         </div>
         <h1 className="mt-3 text-2xl font-semibold">Catálogo académico · equipo EHS</h1>
-        <p className="text-sm text-[#5F5F5F]">
+        <p className="text-sm text-[#55586B]">
           Fundamentos de la Confianza y Cultivando Confianza. El agente propone; publicar requiere validación humana, objetivos, evaluación y fuentes.
           Los cursos marcados «sintético» son de prueba.
         </p>
@@ -50,17 +50,17 @@ export default async function Page() {
 
         <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
           <h2 className="font-semibold">Por validar ({enValidacion.length})</h2>
-          {enValidacion.length === 0 && <p className="mt-2 text-sm text-[#5F5F5F]">No hay cursos esperando validación.</p>}
+          {enValidacion.length === 0 && <p className="mt-2 text-sm text-[#55586B]">No hay cursos esperando validación.</p>}
           <ul className="mt-2 space-y-2 text-sm">
             {enValidacion.map((c) => (
               <li key={c.id} className="rounded-lg border border-[#E6E6E6] p-2">
-                <p className="font-medium">{c.nombre} <span className="text-xs text-[#5F5F5F]">{c.id} · {c.familia_id ?? "experiencia"} · {c.ua} UA</span></p>
+                <p className="font-medium">{c.nombre} <span className="text-xs text-[#55586B]">{c.id} · {c.familia_id ?? "experiencia"} · {c.ua} UA</span></p>
                 <BotonPublicar id={c.id} faltan={faltantesParaPublicar({ ...c, ...porId.get(c.id) })} />
               </li>
             ))}
           </ul>
           <h3 className="mt-5 text-sm font-semibold">Últimas ejecuciones del agente</h3>
-          <ul className="mt-1 space-y-1 text-xs text-[#5F5F5F]">
+          <ul className="mt-1 space-y-1 text-xs text-[#55586B]">
             {ejecuciones.map((e) => (
               <li key={e.id}>
                 {e.en.slice(0, 16)} · {e.tarea} · {e.entrada?.nombre ?? ""} · {e.estado === "ok" ? "ok" : `error: ${e.error}`}
@@ -72,9 +72,9 @@ export default async function Page() {
 
       <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
         <h2 className="font-semibold">Cobertura de Cultivando Confianza por familia</h2>
-        <p className="text-xs text-[#5F5F5F]">Una familia sin oferta deja rutas incompletas; con una sola opción, la persona no puede elegir.</p>
+        <p className="text-xs text-[#55586B]">Una familia sin oferta deja rutas incompletas; con una sola opción, la persona no puede elegir.</p>
         <table className="mt-3 w-full text-sm">
-          <thead className="text-left text-xs text-[#5F5F5F]">
+          <thead className="text-left text-xs text-[#55586B]">
             <tr><th className="py-1">Familia</th><th className="text-right">Publicados</th><th className="text-right">No sintéticos</th><th className="pl-4">Estado</th></tr>
           </thead>
           <tbody>
@@ -83,7 +83,7 @@ export default async function Page() {
                 <td className="py-1.5">{f.id} · {f.nombre}</td>
                 <td className="text-right tabular-nums">{f.publicados}</td>
                 <td className="text-right tabular-nums">{f.reales}</td>
-                <td className={`pl-4 text-xs ${f.estado === "cubierta" ? "" : "font-medium text-[#C8102E]"}`}>{ESTADO[f.estado]}</td>
+                <td className={`pl-4 text-xs ${f.estado === "cubierta" ? "" : "font-medium text-[#C4472D]"}`}>{ESTADO[f.estado]}</td>
               </tr>
             ))}
           </tbody>
@@ -96,7 +96,7 @@ export default async function Page() {
           Con {cap.talleres / 2} semanas, un taller de cada tipo por semana y 50 cupos: capacidad teórica de <b>{cap.capacidadTeorica.toLocaleString("es-CO")}</b> personas,{" "}
           <b>{cap.estimados.toLocaleString("es-CO")}</b> estimadas con 90 % de finalización. Son {cap.talleres} talleres + {cap.miercoles} miércoles = {cap.sesiones} sesiones ({cap.diferenciaMeta} menos que la referencia de 120).
         </p>
-        <p className="mt-1 text-xs text-[#5F5F5F]">Supuestos no validados con el histórico de asistencia. No es una garantía.</p>
+        <p className="mt-1 text-xs text-[#55586B]">Supuestos no validados con el histórico de asistencia. No es una garantía.</p>
       </section>
     </main>
   );

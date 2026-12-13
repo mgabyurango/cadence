@@ -40,12 +40,12 @@ export default async function Page() {
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6">
-      <Link href="/servidor/diagnostico" className="text-sm text-[#C8102E]">← Diagnóstico</Link>
+      <Link href="/servidor/diagnostico" className="text-sm text-[#C4472D]">← Diagnóstico</Link>
       <div className="flex items-center gap-4">
         <Lucero expresion={p.ruta.estado === "certificada" ? "logro" : "motivada"} tamano={80} prioridad />
         <div>
           <h1 className="text-2xl font-semibold">Mi ruta de aprendizaje</h1>
-          <p className="text-sm text-[#5F5F5F]">Calculada con reglas fijas a partir de tus respuestas{s.ciudadanoUsado?.length ? " y de las calificaciones ciudadanas" : ""}. Nadie más ve tus resultados individuales.</p>
+          <p className="text-sm text-[#55586B]">Calculada con reglas fijas a partir de tus respuestas{s.ciudadanoUsado?.length ? " y de las calificaciones ciudadanas" : ""}. Nadie más ve tus resultados individuales.</p>
         </div>
       </div>
 
@@ -77,9 +77,9 @@ export default async function Page() {
 
       <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
         <h2 className="font-semibold">Tus resultados por habilidad</h2>
-        <p className="text-xs text-[#5F5F5F]">Evidencia preliminar: una situación por habilidad no demuestra dominio. Orden: lo que más te conviene trabajar primero.</p>
+        <p className="text-xs text-[#55586B]">Evidencia preliminar: una situación por habilidad no demuestra dominio. Orden: lo que más te conviene trabajar primero.</p>
         <table className="mt-3 w-full text-sm">
-          <thead className="text-left text-xs text-[#5F5F5F]">
+          <thead className="text-left text-xs text-[#55586B]">
             <tr><th className="py-1">Habilidad</th><th>Nivel</th><th className="text-right">Puntaje</th></tr>
           </thead>
           <tbody>
@@ -87,8 +87,8 @@ export default async function Page() {
               <tr key={r.familia_id} className="border-t border-[#E6E6E6]">
                 <td className="py-1.5">
                   {r.nombre}
-                  {r.incierta && <span className="ml-1 text-xs text-[#5F5F5F]">· respondiste «No estoy seguro»</span>}
-                  {r.discrepancia && <span className="ml-1 text-xs text-[#5F5F5F]">· tu autoevaluación y la situación no coinciden</span>}
+                  {r.incierta && <span className="ml-1 text-xs text-[#55586B]">· respondiste «No estoy seguro»</span>}
+                  {r.discrepancia && <span className="ml-1 text-xs text-[#55586B]">· tu autoevaluación y la situación no coinciden</span>}
                 </td>
                 <td className="text-xs">{NIVEL[r.nivel]}</td>
                 <td className="text-right tabular-nums">{r.s === null ? "—" : Math.round(r.s)}</td>
@@ -101,9 +101,9 @@ export default async function Page() {
       <section className="grid gap-3 sm:grid-cols-3">
         {Object.values(constel).map((c) => (
           <div key={c.nombre} className="rounded-2xl border border-[#E6E6E6] bg-white p-4 text-center">
-            <p className="text-xl text-[#FFCD00]">{"★".repeat(c.estrellas)}<span className="text-[#E6E6E6]">{"★".repeat(5 - c.estrellas)}</span></p>
+            <p className="text-xl text-[#FFC233]">{"★".repeat(c.estrellas)}<span className="text-[#E6E6E6]">{"★".repeat(5 - c.estrellas)}</span></p>
             <p className="font-medium">Constelación {c.nombre}</p>
-            <p className="text-xs text-[#5F5F5F]">{c.cursos} cursos complementarios</p>
+            <p className="text-xs text-[#55586B]">{c.cursos} cursos complementarios</p>
           </div>
         ))}
       </section>

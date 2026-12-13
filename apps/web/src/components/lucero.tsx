@@ -1,8 +1,8 @@
 import Image from "next/image";
 
 /**
- * Lucero, la mascota de Confía. Usa siempre este componente (no el emoji ⭐ ni otra estrella)
- * y escoge la expresión según el momento. Reglas en CLAUDE.md → «Marca: Lucero».
+ * Lucero, la mascota de Cuidadores de la Confianza. Usa siempre este componente (no el emoji ⭐ ni otra estrella)
+ * y escoge la expresión según el momento. Reglas en CLAUDE.md → «Lucero (la mascota)».
  */
 export const EXPRESIONES_LUCERO = {
   feliz: "Lucero feliz",

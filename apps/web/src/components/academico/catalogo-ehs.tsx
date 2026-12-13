@@ -100,17 +100,17 @@ export function NuevoCursoEhs({ familias }: { familias: Familia[] }) {
       </div>
       <input className={input} placeholder="Nombre del curso" value={nombre} onChange={(e) => setNombre(e.target.value)} />
       <textarea className={input} rows={3} placeholder="De qué trata: contenidos, a quién va dirigido, de qué necesidad sale" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
-      <button disabled={ocupado || !nombre || !descripcion} onClick={proponer} className="rounded-full bg-[#1D1D1B] px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
+      <button disabled={ocupado || !nombre || !descripcion} onClick={proponer} className="rounded-full bg-[#1E2235] px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
         {ocupado && !p ? "Lucero está clasificando…" : "Proponer clasificación con el agente"}
       </button>
-      {dupRegla.length > 0 && <p className="rounded-lg bg-[#FFF6CC] p-2 text-xs">Posible duplicado por nombre: {dupRegla.map((d) => d.nombre).join(" · ")}</p>}
+      {dupRegla.length > 0 && <p className="rounded-lg bg-[#FFF0C7] p-2 text-xs">Posible duplicado por nombre: {dupRegla.map((d) => d.nombre).join(" · ")}</p>}
 
       {p && (
         <div className="space-y-3 border-t border-[#E6E6E6] pt-3 text-sm">
-          <p className="text-xs text-[#5F5F5F]">Propuesta del agente. Revísala y corrige lo que haga falta: nada se publica sin tu validación.</p>
+          <p className="text-xs text-[#55586B]">Propuesta del agente. Revísala y corrige lo que haga falta: nada se publica sin tu validación.</p>
           <p><b>Por qué:</b> {p.justificacion}</p>
-          {p.posibles_duplicados.length > 0 && <p className="text-[#C8102E]">El agente ve parecido con: {p.posibles_duplicados.join(" · ")}</p>}
-          {p.dudas.length > 0 && <p className="text-[#5F5F5F]">Pendiente de validar: {p.dudas.join(" · ")}</p>}
+          {p.posibles_duplicados.length > 0 && <p className="text-[#C4472D]">El agente ve parecido con: {p.posibles_duplicados.join(" · ")}</p>}
+          {p.dudas.length > 0 && <p className="text-[#55586B]">Pendiente de validar: {p.dudas.join(" · ")}</p>}
           <label className="block">Familia principal
             <select className={input} value={familia} onChange={(e) => setFamilia(e.target.value)}>
               <option value="">Sin familia (solo experiencias)</option>
@@ -136,7 +136,7 @@ export function NuevoCursoEhs({ familias }: { familias: Familia[] }) {
             <input className={input} placeholder="Fuente: documento" value={fuenteDoc} onChange={(e) => setFuenteDoc(e.target.value)} />
             <input className={input} placeholder="Ubicación exacta (hoja, fila, capítulo)" value={fuenteUbic} onChange={(e) => setFuenteUbic(e.target.value)} />
           </div>
-          <button disabled={ocupado} onClick={guardar} className="rounded-full bg-[#C8102E] px-4 py-2 font-semibold text-white disabled:opacity-40">Guardar en validación</button>
+          <button disabled={ocupado} onClick={guardar} className="rounded-full bg-[#C4472D] px-4 py-2 font-semibold text-white disabled:opacity-40">Guardar en validación</button>
         </div>
       )}
       {msg && <p className="text-sm">{msg}</p>}
@@ -147,7 +147,7 @@ export function NuevoCursoEhs({ familias }: { familias: Familia[] }) {
 export function BotonPublicar({ id, faltan }: { id: string; faltan: string[] }) {
   const router = useRouter();
   const [msg, setMsg] = useState<string | null>(null);
-  if (faltan.length) return <span className="text-xs text-[#5F5F5F]">Falta: {faltan.join(", ")}</span>;
+  if (faltan.length) return <span className="text-xs text-[#55586B]">Falta: {faltan.join(", ")}</span>;
   return (
     <span>
       <button
@@ -157,7 +157,7 @@ export function BotonPublicar({ id, faltan }: { id: string; faltan: string[] }) 
           setMsg(res.ok ? "Publicado" : j.error);
           router.refresh();
         }}
-        className="rounded-full border border-[#1D1D1B] px-3 py-1 text-xs font-medium"
+        className="rounded-full border border-[#1E2235] px-3 py-1 text-xs font-medium"
       >
         Validar y publicar
       </button>

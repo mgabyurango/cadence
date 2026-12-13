@@ -106,13 +106,13 @@ export function DiagnosticoForm({ datos, inicial }: { datos: DatosFormulario; in
       <ol className="flex flex-wrap gap-2 text-sm">
         {PASOS.map((t, i) => (
           <li key={t}>
-            <button onClick={() => setPaso(i)} className={`rounded-full border px-3 py-1 ${i === paso ? "border-[#1D1D1B] bg-[#1D1D1B] text-white" : "border-[#E6E6E6] bg-white"}`}>
+            <button onClick={() => setPaso(i)} className={`rounded-full border px-3 py-1 ${i === paso ? "border-[#1E2235] bg-[#1E2235] text-white" : "border-[#E6E6E6] bg-white"}`}>
               {i + 1}. {t} {faltan[i] === 0 && "✓"}
             </button>
           </li>
         ))}
       </ol>
-      <p className="text-xs text-[#5F5F5F]">
+      <p className="text-xs text-[#55586B]">
         {respondidas} de {total} · {guardado ?? "Tu avance se guarda solo; puedes volver después."}
       </p>
 
@@ -138,19 +138,19 @@ export function DiagnosticoForm({ datos, inicial }: { datos: DatosFormulario; in
           <Campo titulo="A05 · ¿Cuáles son tus funciones? (varias)">
             <Chips opciones={datos.funciones.map((c) => [c, c])} sel={e.contexto.A05} onClick={(c) => setE({ ...e, contexto: { ...e.contexto, A05: toggle(e.contexto.A05, c) } })} />
           </Campo>
-          <p className="text-xs text-[#5F5F5F]">Este bloque no da puntos. Sirve para saber qué temas son más pertinentes para tu trabajo.</p>
+          <p className="text-xs text-[#55586B]">Este bloque no da puntos. Sirve para saber qué temas son más pertinentes para tu trabajo.</p>
         </section>
       )}
 
       {paso === 1 &&
         datos.preguntas.map((p, i) => (
           <section key={p.id} className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
-            <p className="text-xs text-[#5F5F5F]">Situación {i + 1} de {datos.preguntas.length}</p>
+            <p className="text-xs text-[#55586B]">Situación {i + 1} de {datos.preguntas.length}</p>
             <p className="mt-1 font-medium">{p.text}</p>
             <div className="mt-3 space-y-2">
               {opciones[p.id].map((o) => (
                 <button key={o.id} onClick={() => setE({ ...e, q: { ...e.q, [p.id]: o.id } })}
-                  className={`block w-full rounded-lg border p-3 text-left text-sm ${e.q[p.id] === o.id ? "border-[#C8102E] bg-[#FFF6CC]" : "border-[#E6E6E6] hover:border-[#1D1D1B]"} ${o.id === "U" ? "italic text-[#5F5F5F]" : ""}`}>
+                  className={`block w-full rounded-lg border p-3 text-left text-sm ${e.q[p.id] === o.id ? "border-[#C4472D] bg-[#FFF0C7]" : "border-[#E6E6E6] hover:border-[#1E2235]"} ${o.id === "U" ? "italic text-[#55586B]" : ""}`}>
                   {o.text}
                 </button>
               ))}
@@ -160,7 +160,7 @@ export function DiagnosticoForm({ datos, inicial }: { datos: DatosFormulario; in
 
       {paso === 2 && (
         <section className="space-y-4 rounded-2xl border border-[#E6E6E6] bg-white p-5">
-          <p className="text-sm text-[#5F5F5F]">Qué tan de acuerdo estás con cada frase sobre ti. No hay respuestas correctas.</p>
+          <p className="text-sm text-[#55586B]">Qué tan de acuerdo estás con cada frase sobre ti. No hay respuestas correctas.</p>
           {datos.preguntas.map((p) => (
             <div key={p.reflection.id} className="border-t border-[#E6E6E6] pt-3 first:border-0 first:pt-0">
               <p className="font-medium">{p.reflection.text}</p>
@@ -185,13 +185,13 @@ export function DiagnosticoForm({ datos, inicial }: { datos: DatosFormulario; in
           <Campo titulo="D02 · ¿Qué modalidades se ajustan a tu disponibilidad? (varias)">
             <Chips opciones={datos.modalidades.map((m) => [m.id, m.texto])} sel={e.modalidades} onClick={(id) => setE({ ...e, modalidades: toggle(e.modalidades, id) })} />
           </Campo>
-          <p className="text-xs text-[#5F5F5F]">Estas preguntas no puntúan: ordenan tus opciones.</p>
+          <p className="text-xs text-[#55586B]">Estas preguntas no puntúan: ordenan tus opciones.</p>
         </section>
       )}
 
       {paso === 4 && (
         <section className="space-y-4 rounded-2xl border border-[#E6E6E6] bg-white p-5">
-          <p className="text-sm text-[#5F5F5F]">
+          <p className="text-sm text-[#55586B]">
             Estas respuestas son privadas: nadie de tu entidad ni tus jefes las ven. Puedes elegir «Prefiero no responder».
           </p>
           {datos.preguntasMotivacion.map((texto, i) => (
@@ -208,15 +208,15 @@ export function DiagnosticoForm({ datos, inicial }: { datos: DatosFormulario; in
       <div className="flex items-center gap-3">
         {paso > 0 && <button onClick={() => setPaso(paso - 1)} className="rounded-full border border-[#E6E6E6] bg-white px-4 py-2 text-sm">Atrás</button>}
         {paso < PASOS.length - 1 ? (
-          <button onClick={() => setPaso(paso + 1)} className="rounded-full bg-[#1D1D1B] px-4 py-2 text-sm font-medium text-white">Siguiente</button>
+          <button onClick={() => setPaso(paso + 1)} className="rounded-full bg-[#1E2235] px-4 py-2 text-sm font-medium text-white">Siguiente</button>
         ) : (
           <button disabled={enviando || Object.values(faltan).some((n) => n > 0)} onClick={enviar}
-            className="rounded-full bg-[#C8102E] px-5 py-2 text-sm font-semibold text-white disabled:opacity-40">
+            className="rounded-full bg-[#C4472D] px-5 py-2 text-sm font-semibold text-white disabled:opacity-40">
             {enviando ? "Calculando tu ruta…" : "Enviar y ver mi ruta"}
           </button>
         )}
         {Object.values(faltan).some((n) => n > 0) && paso === PASOS.length - 1 && (
-          <span className="text-sm text-[#5F5F5F]">Faltan respuestas en: {PASOS.filter((_, i) => faltan[i] > 0).join(", ")}</span>
+          <span className="text-sm text-[#55586B]">Faltan respuestas en: {PASOS.filter((_, i) => faltan[i] > 0).join(", ")}</span>
         )}
       </div>
       {enviando && (
@@ -247,7 +247,7 @@ function Chips({ opciones, sel, onClick, small }: { opciones: [string, string][]
     <div className="flex flex-wrap gap-2">
       {opciones.map(([id, texto]) => (
         <button key={id} onClick={() => onClick(id)}
-          className={`rounded-full border ${small ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"} ${sel.includes(id) ? "border-[#C8102E] bg-[#FFF6CC] font-medium" : "border-[#E6E6E6] bg-white hover:border-[#1D1D1B]"}`}>
+          className={`rounded-full border ${small ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"} ${sel.includes(id) ? "border-[#C4472D] bg-[#FFF0C7] font-medium" : "border-[#E6E6E6] bg-white hover:border-[#1E2235]"}`}>
           {texto}
         </button>
       ))}

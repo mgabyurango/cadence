@@ -22,12 +22,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6">
-      <Link href="/" className="text-sm text-[#C8102E]">← Inicio</Link>
+      <Link href="/" className="text-sm text-[#C4472D]">← Inicio</Link>
       <div className="flex items-center gap-4">
         <Lucero expresion="estudiando" tamano={80} prioridad />
         <div>
           <h1 className="text-2xl font-semibold">Diagnóstico y ruta</h1>
-          <p className="text-sm text-[#5F5F5F]">
+          <p className="text-sm text-[#55586B]">
             50 preguntas: tómate tu tiempo, puedes pausar y seguir después. No es una evaluación de desempeño ni psicológica: me sirve para recomendarte cursos. Tus resultados son privados.
           </p>
         </div>
@@ -44,10 +44,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
         <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
           <p>Ya tienes una ruta Cultivando Confianza.</p>
           <div className="mt-3 flex gap-3">
-            <Link href="/servidor/ruta" className="rounded-full bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white">Ver mi ruta</Link>
+            <Link href="/servidor/ruta" className="rounded-full bg-[#C4472D] px-4 py-2 text-sm font-semibold text-white">Ver mi ruta</Link>
             <Link href="/servidor/diagnostico?nuevo=1" className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm">Hacer un nuevo diagnóstico</Link>
           </div>
-          <p className="mt-3 text-xs text-[#5F5F5F]">Un nuevo diagnóstico crea una ruta nueva; lo que ya aprobaste se conserva.</p>
+          <p className="mt-3 text-xs text-[#55586B]">Un nuevo diagnóstico crea una ruta nueva; lo que ya aprobaste se conserva.</p>
         </section>
       ) : (
         <Formulario personaId={u.id} />

@@ -51,7 +51,7 @@ export default async function Entidad({
     return (
       <main className="mx-auto max-w-3xl p-8">
         <h1 className="text-2xl font-semibold">{existe.nombre}</h1>
-        <p className="mt-2 text-[#5F5F5F]">Esta entidad aún no ha cargado su nómina de atención a la ciudadanía.</p>
+        <p className="mt-2 text-[#55586B]">Esta entidad aún no ha cargado su nómina de atención a la ciudadanía.</p>
       </main>
     );
   }
@@ -81,15 +81,15 @@ export default async function Entidad({
   const respuestas = ciud.canales.reduce((a, c) => a + c.n, 0);
 
   return (
-    <main className="min-h-screen bg-[#F5F5F2] text-[#1D1D1B]">
-      <header className="border-b-[6px] border-[#C8102E] bg-[#FFCD00]">
+    <main className="min-h-screen bg-[#FAF6EE] text-[#1E2235]">
+      <header className="border-b-[6px] border-[#C4472D] bg-[#FFC233]">
         <div className="mx-auto max-w-6xl px-6 pb-7 pt-5">
-          <Link href={usuario.rol === "enlace_entidad" ? "/" : `/secretaria?anio=${anio}&vista=entidades`} className="text-sm font-medium text-[#1D1D1B]/70 hover:text-[#1D1D1B]">← Volver</Link>
+          <Link href={usuario.rol === "enlace_entidad" ? "/" : `/secretaria?anio=${anio}&vista=entidades`} className="text-sm font-medium text-[#1E2235]/70 hover:text-[#1E2235]">← Volver</Link>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1D1D1B]/70">Vista de entidad · {e.sector}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1E2235]/70">Vista de entidad · {e.sector}</p>
               <h1 className="mt-1 text-3xl font-black tracking-tight">{e.entidad}</h1>
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-[#1D1D1B]/80">
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-[#1E2235]/80">
                 {fmt(e.planta)} personas atienden a la ciudadanía · puesto {puesto} de {todas.length} en avance
                 <span className="rounded-full bg-white px-2.5 py-0.5"><Estado estado={d.estado} /></span>
               </p>
@@ -102,7 +102,7 @@ export default async function Entidad({
         <FiltrosTablero anios={listaAnios} anio={anio} />
 
         <section className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <Cifra hero etiqueta={`Certificados en ${anio}`} valor={fmt(e.certificados)} detalle={<>meta del 10 %: <b className="text-[#1D1D1B]">{fmt(e.meta)}</b>{d.faltan ? ` · faltan ${fmt(d.faltan)}` : " · cumplida"}</>}>
+          <Cifra hero etiqueta={`Certificados en ${anio}`} valor={fmt(e.certificados)} detalle={<>meta del 10 %: <b className="text-[#1E2235]">{fmt(e.meta)}</b>{d.faltan ? ` · faltan ${fmt(d.faltan)}` : " · cumplida"}</>}>
             <Medidor valor={e.certificados} meta={e.meta} etiqueta={`${fmt(e.pct, 1)} % de quienes atienden (meta 10 %)`} />
           </Cifra>
           <Cifra etiqueta="Entrenados" valor={fmt(e.entrenados)} detalle={`${fmt(pct(e.entrenados, e.planta), 1)} % de la planta`} />
@@ -132,7 +132,7 @@ export default async function Entidad({
             <div className="mb-2 flex flex-wrap gap-4 text-xs">
               {MODALIDADES.map((m, i) => (
                 <span key={m.clave} className="inline-flex items-center gap-1.5">
-                  <span className="inline-block size-2.5 rounded-sm" style={{ background: ["#C8102E", "#E8A300", "#2E6DA4"][i] }} />
+                  <span className="inline-block size-2.5 rounded-sm" style={{ background: ["#C4472D", "#E8A300", "#2E6DA4"][i] }} />
                   {m.nombre}
                 </span>
               ))}
@@ -155,7 +155,7 @@ export default async function Entidad({
                   <li key={c.canal} className="py-3">
                     <div className="flex items-baseline justify-between gap-2">
                       <p className="font-semibold">{NOMBRE_CANAL[c.canal] ?? c.canal}</p>
-                      <p className="text-xs text-[#5F5F5F]">{fmt(c.n)} respuestas{c.n < 30 ? " · pocas para concluir" : ""}</p>
+                      <p className="text-xs text-[#55586B]">{fmt(c.n)} respuestas{c.n < 30 ? " · pocas para concluir" : ""}</p>
                     </div>
                     <div className="mt-1 grid grid-cols-3 gap-3 text-sm">
                       <Comparado pocas={c.n < 30} etiqueta="Trato (1–5)" valor={c.trato} distrito={c.d_trato} decimales={2} mejorSiSube />
@@ -176,8 +176,8 @@ export default async function Entidad({
                 <ul className="space-y-2.5">
                   {ciud.razones.map((r, i) => (
                     <li key={r.razon} className="text-sm">
-                      <div className="mb-1 flex justify-between gap-3"><span>{r.razon}</span><span className="tabular-nums text-[#5F5F5F]">{fmt(pct(r.n, totalRazones), 0)} %</span></div>
-                      <BarraH valor={pct(r.n, totalRazones)} max={100} color={i === 0 ? "#C8102E" : "#4A4A4A"}
+                      <div className="mb-1 flex justify-between gap-3"><span>{r.razon}</span><span className="tabular-nums text-[#55586B]">{fmt(pct(r.n, totalRazones), 0)} %</span></div>
+                      <BarraH valor={pct(r.n, totalRazones)} max={100} color={i === 0 ? "#C4472D" : "#4A4A4A"}
                         tooltip={<>{r.razon}: {fmt(r.n)} de {fmt(totalRazones)}</>} />
                     </li>
                   ))}
@@ -198,7 +198,7 @@ export default async function Entidad({
               <ul className="space-y-2">
                 {calif.map((c) => (
                   <li key={c.mes} className="grid grid-cols-[5rem_1fr_auto] items-center gap-3 text-sm">
-                    <span className="text-[#5F5F5F]">{c.mes}</span>
+                    <span className="text-[#55586B]">{c.mes}</span>
                     <BarraH valor={c.pct_trato_bajo} max={Math.max(10, ...calif.map((x) => x.pct_trato_bajo))}
                       tooltip={<>{c.mes}: {fmt(c.pct_trato_bajo, 1)} % con trato 1–3 · {fmt(c.pct_no_resuelto, 1)} % no resuelto · {fmt(c.n)} calificaciones</>} />
                     <span className="w-28 text-right tabular-nums">{fmt(c.pct_trato_bajo, 1)} % trato 1–3</span>
@@ -222,17 +222,17 @@ function Comparado({ etiqueta, valor, distrito, sufijo = "", decimales = 1, mejo
   if (valor === null) {
     return (
       <div>
-        <p className="text-xs text-[#5F5F5F]">{etiqueta}</p>
-        <p className="text-xs text-[#5F5F5F]">No se pregunta en este canal</p>
+        <p className="text-xs text-[#55586B]">{etiqueta}</p>
+        <p className="text-xs text-[#55586B]">No se pregunta en este canal</p>
       </div>
     );
   }
   if (pocas) {
     return (
       <div>
-        <p className="text-xs text-[#5F5F5F]">{etiqueta}</p>
+        <p className="text-xs text-[#55586B]">{etiqueta}</p>
         <p className="font-bold tabular-nums">{fmt(valor, decimales)}{sufijo}</p>
-        <p className="text-xs text-[#5F5F5F]">Distrito {fmt(distrito, decimales)}{sufijo}</p>
+        <p className="text-xs text-[#55586B]">Distrito {fmt(distrito, decimales)}{sufijo}</p>
       </div>
     );
   }
@@ -241,9 +241,9 @@ function Comparado({ etiqueta, valor, distrito, sufijo = "", decimales = 1, mejo
   const estado = dif === null || Math.abs(dif) < umbral ? "igual" : (dif > 0) === mejorSiSube ? "mejor" : "peor";
   return (
     <div>
-      <p className="text-xs text-[#5F5F5F]">{etiqueta}</p>
+      <p className="text-xs text-[#55586B]">{etiqueta}</p>
       <p className="font-bold tabular-nums">{fmt(valor, decimales)}{sufijo}</p>
-      <p className={`text-xs ${estado === "mejor" ? "text-[#006C10]" : estado === "peor" ? "text-[#C8102E]" : "text-[#5F5F5F]"}`}>
+      <p className={`text-xs ${estado === "mejor" ? "text-[#006C10]" : estado === "peor" ? "text-[#C4472D]" : "text-[#55586B]"}`}>
         {estado === "igual" ? "igual que el " : estado === "mejor" ? "mejor que el " : "peor que el "}Distrito {fmt(distrito, decimales)}{sufijo}
       </p>
     </div>

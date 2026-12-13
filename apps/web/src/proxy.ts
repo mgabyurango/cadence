@@ -14,6 +14,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Públicas: login, ingreso con Microsoft, QR ciudadano (/c/...), archivos estáticos,
-  // las imágenes de Lucero (/lucero/...) y los íconos de la app.
-  matcher: ["/((?!login|api/auth|c/|lucero/|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png).*)"],
+  // las imágenes de Lucero (/lucero/...), los símbolos de marca y el manual de piezas (/marca...) y los íconos de la app.
+  matcher: ["/((?!login|api/auth|c/|lucero/|marca|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png).*)"],
 };

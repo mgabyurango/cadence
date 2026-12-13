@@ -41,15 +41,15 @@ function Bala({ m }: { m: MetaReto }) {
   const x = (v: number) => `${Math.min(100, Math.max(0, ((v - a) / (b - a)) * 100))}%`;
   return (
     <div className="relative h-4 w-full min-w-40" aria-hidden>
-      <div className="absolute inset-y-1 left-0 right-0 rounded-full bg-[#F5F5F2]" />
+      <div className="absolute inset-y-1 left-0 right-0 rounded-full bg-[#FAF6EE]" />
       {m.valor !== null && (
         <div className="absolute inset-y-1 left-0 rounded-full" style={{ width: x(m.valor), background: m.cumple ? T.estado.cumple : T.rojo }} />
       )}
       {m.linea_base !== null && (
-        <div className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-[#5F5F5F]" style={{ left: x(m.linea_base) }} />
+        <div className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-[#55586B]" style={{ left: x(m.linea_base) }} />
       )}
       {m.meta !== null && (
-        <div className="absolute -inset-y-0.5 -translate-x-1/2 border-l-2 border-dashed border-[#1D1D1B]" style={{ left: x(m.meta) }} />
+        <div className="absolute -inset-y-0.5 -translate-x-1/2 border-l-2 border-dashed border-[#1E2235]" style={{ left: x(m.meta) }} />
       )}
     </div>
   );
@@ -58,7 +58,7 @@ function Bala({ m }: { m: MetaReto }) {
 /** Línea mínima de la evolución mensual, con la meta punteada si cae en el rango. */
 function Tendencia({ m, puntos }: { m: MetaReto; puntos: { mes: number; valor: number; n: number }[] | undefined }) {
   const { mostrar, ocultar } = useTip();
-  if (!puntos || puntos.length < 2) return <span className="text-xs text-[#5F5F5F]">{m.indicador === "recurrentes" ? "anual" : "—"}</span>;
+  if (!puntos || puntos.length < 2) return <span className="text-xs text-[#55586B]">{m.indicador === "recurrentes" ? "anual" : "—"}</span>;
   const W = 96, H = 28, P = 3;
   const vals = puntos.map((p) => p.valor);
   // rango mínimo para que un cambio chico no parezca una caída grande
@@ -73,7 +73,7 @@ function Tendencia({ m, puntos }: { m: MetaReto; puntos: { mes: number; valor: n
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`Evolución de ${m.nombre}`}
       onMouseMove={(e) => { e.stopPropagation(); mostrar(e, <><b>{m.nombre}</b>{puntos.map((p) => <span key={p.mes}><br />{MESES[p.mes]}: {valorConUnidad(p.valor, m)}</span>)}</>); }}
       onMouseLeave={ocultar}>
-      {m.meta !== null && <line x1={P} x2={W - P} y1={y(m.meta)} y2={y(m.meta)} stroke="#1D1D1B" strokeDasharray="2 2" strokeWidth={1} />}
+      {m.meta !== null && <line x1={P} x2={W - P} y1={y(m.meta)} y2={y(m.meta)} stroke="#1E2235" strokeDasharray="2 2" strokeWidth={1} />}
       <polyline points={puntos.map((p, i) => `${x(i)},${y(p.valor)}`).join(" ")} fill="none" stroke={T.rojo} strokeWidth={2} strokeLinejoin="round" />
       <circle cx={x(puntos.length - 1)} cy={y(ult.valor)} r={3} fill={T.rojo} />
     </svg>
@@ -85,7 +85,7 @@ function EstadoMeta({ m }: { m: MetaReto }) {
   const color = tipo === "cumple" ? T.estado.cumple : tipo === "falta" ? T.estado.riesgo : "#BDBDBD";
   const icono = tipo === "cumple" ? "M3 6.5l2 2L9 4" : tipo === "falta" ? "M6 3v3.5M6 8.6v.1" : "M3.5 6h5";
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#1D1D1B]">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#1E2235]">
       <svg viewBox="0 0 12 12" className="size-3.5 shrink-0" aria-hidden>
         <circle cx="6" cy="6" r="6" fill={color} />
         <path d={icono} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
@@ -96,9 +96,9 @@ function EstadoMeta({ m }: { m: MetaReto }) {
 }
 
 function Fuente({ f }: { f: MetaReto["fuente_valor"] }) {
-  if (f === "simulado") return <span className="rounded-full border border-dashed border-[#5F5F5F] px-2 py-0.5 text-[11px] text-[#5F5F5F]">simulado</span>;
+  if (f === "simulado") return <span className="rounded-full border border-dashed border-[#55586B] px-2 py-0.5 text-[11px] text-[#55586B]">simulado</span>;
   if (f === "real") return <span className="rounded-full border border-[#006C10] px-2 py-0.5 text-[11px] font-medium text-[#006C10]">✓ real</span>;
-  return <span className="text-[11px] text-[#5F5F5F]">sin datos</span>;
+  return <span className="text-[11px] text-[#55586B]">sin datos</span>;
 }
 
 export function TablaMetas({ metas, tendencias = {} }: { metas: MetaReto[]; tendencias?: Tendencias }) {
@@ -107,15 +107,15 @@ export function TablaMetas({ metas, tendencias = {} }: { metas: MetaReto[]; tend
   const conMeta = metas.filter((m) => m.meta !== null).length;
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#5F5F5F]">
-        <span className="font-semibold text-[#1D1D1B]">{cumplen} de {conMeta} metas cumplidas</span>
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#55586B]">
+        <span className="font-semibold text-[#1E2235]">{cumplen} de {conMeta} metas cumplidas</span>
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-5 rounded-full" style={{ background: T.rojo }} />Real</span>
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 border-l-2 border-dashed border-[#1D1D1B]" />Meta del piloto</span>
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-[3px] rounded-full bg-[#5F5F5F]" />Línea base</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 border-l-2 border-dashed border-[#1E2235]" />Meta del piloto</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-[3px] rounded-full bg-[#55586B]" />Línea base</span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[860px] text-sm">
-          <thead className="text-left text-xs text-[#5F5F5F]">
+          <thead className="text-left text-xs text-[#55586B]">
             <tr>
               <th className="py-2 pr-3 font-medium">Indicador</th>
               <th className="py-2 pr-3 text-right font-medium">Real</th>
@@ -142,12 +142,12 @@ export function TablaMetas({ metas, tendencias = {} }: { metas: MetaReto[]; tend
                 onMouseLeave={ocultar}>
                 <td className="min-w-48 py-3 pr-3">
                   <p className="min-w-44 font-medium">{m.nombre}</p>
-                  <p className="text-xs text-[#5F5F5F]">{m.sentido === "bajar" ? "menos es mejor" : "más es mejor"}{m.n !== null ? ` · n = ${fmt(m.n)}` : ""}</p>
+                  <p className="text-xs text-[#55586B]">{m.sentido === "bajar" ? "menos es mejor" : "más es mejor"}{m.n !== null ? ` · n = ${fmt(m.n)}` : ""}</p>
                 </td>
                 <td className="whitespace-nowrap py-3 pr-3 text-right text-base font-bold tabular-nums">{valorConUnidad(m.valor, m)}</td>
                 <td className="py-3 pr-3"><Tendencia m={m} puntos={tendencias[m.indicador]} /></td>
                 <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums">{m.meta === null ? "—" : `${m.sentido === "subir" ? "≥" : "≤"} ${valorConUnidad(m.meta, m)}`}</td>
-                <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums text-[#5F5F5F]">{m.linea_base === null ? m.fuente_base : valorConUnidad(m.linea_base, m)}</td>
+                <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums text-[#55586B]">{m.linea_base === null ? m.fuente_base : valorConUnidad(m.linea_base, m)}</td>
                 <td className="py-3 pr-3"><Bala m={m} /></td>
                 <td className="py-3 pr-3"><EstadoMeta m={m} /></td>
                 <td className="py-3"><Fuente f={m.fuente_valor} /></td>

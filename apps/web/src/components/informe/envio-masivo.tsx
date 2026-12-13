@@ -84,15 +84,15 @@ export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { a
   const hechos = [...prog.values()].filter((p) => ["listo", "enviado", "en_cola", "error"].includes(p.estado)).length;
   const total = prog.size;
   const informeViendo = viendo !== null ? informes.get(viendo) : null;
-  const chip = "rounded-full border border-[#D9D9D6] bg-white px-3 py-1.5 text-sm hover:border-[#1D1D1B]";
+  const chip = "rounded-full border border-[#D9D9D6] bg-white px-3 py-1.5 text-sm hover:border-[#1E2235]";
 
   return (
-    <div className="min-h-screen bg-[#F5F5F2] pb-32 text-[#1D1D1B]">
-      <header className="border-b-[6px] border-[#C8102E] bg-[#FFCD00]">
+    <div className="min-h-screen bg-[#FAF6EE] pb-32 text-[#1E2235]">
+      <header className="border-b-[6px] border-[#C4472D] bg-[#FFC233]">
         <div className="mx-auto max-w-6xl px-6 pb-7 pt-5">
-          <Link href={`/secretaria?anio=${anio}`} className="text-sm font-medium text-[#1D1D1B]/70 hover:text-[#1D1D1B]">← Tablero</Link>
+          <Link href={`/secretaria?anio=${anio}`} className="text-sm font-medium text-[#1E2235]/70 hover:text-[#1E2235]">← Tablero</Link>
           <h1 className="mt-2 text-3xl font-black tracking-tight">Informes para las entidades</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#1D1D1B]/80">
+          <p className="mt-1 max-w-2xl text-sm text-[#1E2235]/80">
             Lucero lee los datos de cada entidad y redacta un informe corto y motivador: qué lograron, dónde pueden ganar más y el próximo paso.
             Revísalo y envíalo a los enlaces.
           </p>
@@ -101,34 +101,34 @@ export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { a
 
       <main className="mx-auto max-w-6xl px-6">
         {migracionPendiente && (
-          <p className="mt-5 rounded-2xl bg-[#C8102E] px-4 py-3 text-sm font-medium text-white">
+          <p className="mt-5 rounded-2xl bg-[#C4472D] px-4 py-3 text-sm font-medium text-white">
             Falta aplicar la migración de informes: <code>docker compose exec -T db psql -U confia -d confia &lt; db/006_informes.sql</code>
           </p>
         )}
         {!correoReal && (
-          <p className="mt-5 rounded-2xl border border-dashed border-[#5F5F5F] bg-white px-4 py-3 text-sm text-[#5F5F5F]">
+          <p className="mt-5 rounded-2xl border border-dashed border-[#55586B] bg-white px-4 py-3 text-sm text-[#55586B]">
             Buzón de Microsoft 365 sin configurar: los envíos quedan registrados <b>en cola</b>. Para enviar de verdad, define <code>GRAPH_MAIL_SENDER</code> y las credenciales de Azure (permiso Mail.Send).
           </p>
         )}
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-bold uppercase tracking-wider text-[#5F5F5F]">Elegir</span>
+          <span className="mr-1 text-xs font-bold uppercase tracking-wider text-[#55586B]">Elegir</span>
           <button type="button" className={chip} onClick={() => elegir(() => true)}>Todas ({filas.length})</button>
           <button type="button" className={chip} onClick={() => elegir((f) => f.estado === "critico" || f.estado === "riesgo")}>Lejos de la meta</button>
           <button type="button" className={chip} onClick={() => elegir((f) => f.estado === "cerca")}>Se cierran con quienes están a un paso</button>
           <button type="button" className={chip} onClick={() => elegir((f) => f.estado === "cumple")}>Cumplen</button>
           <button type="button" className={chip} onClick={() => elegir((f) => !informes.get(f.id))}>Sin informe</button>
-          <button type="button" className="px-2 text-sm font-semibold text-[#C8102E] hover:underline" onClick={() => setSel(new Set())}>Ninguna</button>
+          <button type="button" className="px-2 text-sm font-semibold text-[#C4472D] hover:underline" onClick={() => setSel(new Set())}>Ninguna</button>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar entidad o sector…" aria-label="Buscar entidad"
-            className="ml-auto w-64 rounded-full border border-[#D9D9D6] bg-white px-4 py-1.5 text-sm outline-none focus:border-[#1D1D1B]" />
+            className="ml-auto w-64 rounded-full border border-[#D9D9D6] bg-white px-4 py-1.5 text-sm outline-none focus:border-[#1E2235]" />
         </div>
 
         <section className="mt-4 overflow-hidden rounded-3xl border border-[#E6E6E6] bg-white">
           <table className="w-full text-sm">
-            <thead className="bg-[#FAFAF8] text-left text-xs text-[#5F5F5F]">
+            <thead className="bg-[#FAFAF8] text-left text-xs text-[#55586B]">
               <tr>
                 <th className="w-10 py-3 pl-5">
-                  <input type="checkbox" aria-label="Elegir todas las visibles" className="accent-[#C8102E]"
+                  <input type="checkbox" aria-label="Elegir todas las visibles" className="accent-[#C4472D]"
                     checked={visibles.length > 0 && visibles.every((f) => sel.has(f.id))}
                     onChange={(e) => setSel((s) => { const n = new Set(s); visibles.forEach((f) => (e.target.checked ? n.add(f.id) : n.delete(f.id))); return n; })} />
                 </th>
@@ -146,26 +146,26 @@ export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { a
                 return (
                   <tr key={f.id} className={`border-t border-[#E6E6E6] ${sel.has(f.id) ? "bg-[#FFFBE6]" : ""}`}>
                     <td className="py-3 pl-5">
-                      <input type="checkbox" aria-label={`Elegir ${f.nombre}`} className="accent-[#C8102E]" checked={sel.has(f.id)}
+                      <input type="checkbox" aria-label={`Elegir ${f.nombre}`} className="accent-[#C4472D]" checked={sel.has(f.id)}
                         onChange={() => setSel((s) => { const n = new Set(s); if (n.has(f.id)) n.delete(f.id); else n.add(f.id); return n; })} />
                     </td>
                     <td className="py-3 pr-3">
-                      <Link href={`/entidad/${f.id}?anio=${anio}`} className="font-medium hover:text-[#C8102E] hover:underline">{f.nombre}</Link>
-                      <p className="text-xs text-[#5F5F5F]">{f.sector} · {numero(f.pct, 1)} % certificado</p>
+                      <Link href={`/entidad/${f.id}?anio=${anio}`} className="font-medium hover:text-[#C4472D] hover:underline">{f.nombre}</Link>
+                      <p className="text-xs text-[#55586B]">{f.sector} · {numero(f.pct, 1)} % certificado</p>
                     </td>
                     <td className="py-3 pr-3"><Estado estado={f.estado} /></td>
-                    <td className="py-3 pr-3 text-right tabular-nums">{f.enlaces || <span className="text-[#C8102E]">0</span>}</td>
+                    <td className="py-3 pr-3 text-right tabular-nums">{f.enlaces || <span className="text-[#C4472D]">0</span>}</td>
                     <td className="py-3 pr-3 text-xs">
                       {p && p.estado !== "listo" ? (
                         <EstadoProgreso p={p.estado} error={p.error} />
                       ) : inf ? (
                         inf.enviado_en ? <span className="text-[#006C10]">✓ Enviado {fecha(inf.enviado_en)}</span> : <span>Borrador {fecha(inf.creado_en)}</span>
                       ) : (
-                        <span className="text-[#5F5F5F]">—</span>
+                        <span className="text-[#55586B]">—</span>
                       )}
                     </td>
                     <td className="py-3 pr-5 text-right">
-                      {inf && <button type="button" onClick={() => setViendo(f.id)} className="text-sm font-semibold text-[#C8102E] hover:underline">Ver</button>}
+                      {inf && <button type="button" onClick={() => setViendo(f.id)} className="text-sm font-semibold text-[#C4472D] hover:underline">Ver</button>}
                     </td>
                   </tr>
                 );
@@ -180,19 +180,19 @@ export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { a
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-6 py-4">
           <p className="text-sm"><b>{sel.size}</b> entidades elegidas</p>
           {total > 0 && (
-            <div className="flex items-center gap-2 text-xs text-[#5F5F5F]">
-              <div className="h-2 w-40 overflow-hidden rounded-full bg-[#F5F5F2]">
-                <div className="h-full rounded-full bg-[#FFCD00] transition-all" style={{ width: `${(100 * hechos) / total}%` }} />
+            <div className="flex items-center gap-2 text-xs text-[#55586B]">
+              <div className="h-2 w-40 overflow-hidden rounded-full bg-[#FAF6EE]">
+                <div className="h-full rounded-full bg-[#FFC233] transition-all" style={{ width: `${(100 * hechos) / total}%` }} />
               </div>
               {hechos} de {total}
             </div>
           )}
           <button type="button" disabled={!sel.size || ocupado} onClick={redactar}
-            className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#C8102E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#8A0C20] disabled:opacity-40">
+            className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#C4472D] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#9C3520] disabled:opacity-40">
             <Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Redactar {sel.size || ""} informe{sel.size === 1 ? "" : "s"}
           </button>
           <button type="button" disabled={!enviables.length || ocupado} onClick={enviar}
-            className="rounded-full bg-[#1D1D1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-black disabled:opacity-40">
+            className="rounded-full bg-[#1E2235] px-5 py-2.5 text-sm font-bold text-white hover:bg-black disabled:opacity-40">
             Enviar {enviables.length || ""} a enlaces
           </button>
         </div>
@@ -200,7 +200,7 @@ export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { a
 
       {informeViendo && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={() => setViendo(null)}>
-          <div className="h-full w-full max-w-2xl overflow-auto bg-[#F5F5F2] p-6 shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+          <div className="h-full w-full max-w-2xl overflow-auto bg-[#FAF6EE] p-6 shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-sm font-semibold">Asunto: {informeViendo.contenido.asunto}</p>
               <button type="button" onClick={() => setViendo(null)} className="rounded-full px-3 py-1 text-2xl leading-none hover:bg-white" aria-label="Cerrar">×</button>
@@ -225,5 +225,5 @@ function EstadoProgreso({ p, error }: { p: Progreso; error?: string }) {
     en_cola: "✓ En cola de envío",
     error: `No se pudo: ${error ?? ""}`,
   };
-  return <span className={p === "error" ? "text-[#C8102E]" : p === "enviado" || p === "en_cola" ? "text-[#006C10]" : "text-[#1D1D1B]"}>{t[p]}</span>;
+  return <span className={p === "error" ? "text-[#C4472D]" : p === "enviado" || p === "en_cola" ? "text-[#006C10]" : "text-[#1E2235]"}>{t[p]}</span>;
 }

@@ -14,7 +14,7 @@ export const instant = false;
 
 const DIM: Record<string, string> = { tecnica: "Técnica", socioemocional: "Socioemocional", estrategica: "Estratégica" };
 const REV: Record<string, string> = { coherente: "Coherente", parcial: "Parcial", no_coincide: "No coincide" };
-const COLOR: Record<string, string> = { coherente: "", parcial: "text-[#5F5F5F]", no_coincide: "font-medium text-[#C8102E]" };
+const COLOR: Record<string, string> = { coherente: "", parcial: "text-[#55586B]", no_coincide: "font-medium text-[#C4472D]" };
 
 type Fila = { fila: number; celdas: Record<string, string>; familias: { familia_id: string | null; etiqueta: string | null; revision: string }[] | null };
 
@@ -44,12 +44,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-6">
-      <Link href="/secretaria/catalogo" className="text-sm text-[#C8102E]">← Catálogo</Link>
+      <Link href="/secretaria/catalogo" className="text-sm text-[#C4472D]">← Catálogo</Link>
       <div className="flex items-center gap-4">
         <Lucero expresion="estudiando" tamano={72} prioridad />
         <div>
           <h1 className="text-2xl font-semibold">Matriz de necesidades y trazabilidad</h1>
-          <p className="text-sm text-[#5F5F5F]">
+          <p className="text-sm text-[#55586B]">
             Hoja «Consolidado de insumos» del Excel de Diagnóstico y cronograma 2026, con su texto original, la familia propuesta y si ya hay cursos reales que la cubran.
             Las correspondencias son una propuesta revisada por tema; falta la validación del equipo EHS.
           </p>
@@ -63,14 +63,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
       ) : (
         <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-[#5F5F5F]">Dimensión:</span>
+            <span className="text-[#55586B]">Dimensión:</span>
             {[["", "Todas"], ["tecnica", "Técnica"], ["socioemocional", "Socioemocional"], ["estrategica", "Estratégica"]].map(([v, t]) => (
-              <Link key={v} href={v ? `?dim=${v}` : "?"} className={`rounded-full border px-3 py-1 ${(dim ?? "") === v ? "border-[#1D1D1B] bg-[#1D1D1B] text-white" : "border-[#E6E6E6]"}`}>{t}</Link>
+              <Link key={v} href={v ? `?dim=${v}` : "?"} className={`rounded-full border px-3 py-1 ${(dim ?? "") === v ? "border-[#1E2235] bg-[#1E2235] text-white" : "border-[#E6E6E6]"}`}>{t}</Link>
             ))}
-            <span className="ml-auto text-xs text-[#5F5F5F]">{filas.length} necesidades · {sinCorrespondencia} sin familia asignada</span>
+            <span className="ml-auto text-xs text-[#55586B]">{filas.length} necesidades · {sinCorrespondencia} sin familia asignada</span>
           </div>
           <table className="mt-3 w-full text-sm">
-            <thead className="text-left text-xs text-[#5F5F5F]">
+            <thead className="text-left text-xs text-[#55586B]">
               <tr><th className="py-1 pr-2">Fila</th><th className="pr-2">Clasificación original</th><th className="pr-2">Temática propuesta</th><th className="pr-2">Familia propuesta</th><th>Cursos reales</th></tr>
             </thead>
             <tbody>
@@ -84,7 +84,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
                       <p key={`${x.familia_id}${x.etiqueta}`} className={COLOR[x.revision]}>
                         {x.familia_id ? `${x.familia_id} · ${nombre.get(x.familia_id)}` : "Etiqueta: inspiración"}{x.revision !== "coherente" && ` (${REV[x.revision].toLowerCase()})`}
                       </p>
-                    )) : <span className="font-medium text-[#C8102E]">Pendiente</span>}
+                    )) : <span className="font-medium text-[#C4472D]">Pendiente</span>}
                   </td>
                   <td className="text-xs">
                     {(f.familias ?? []).filter((x) => x.familia_id).map((x) => (
@@ -100,11 +100,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
 
       <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
         <h2 className="font-semibold">Verificación de las 19 situaciones del diagnóstico</h2>
-        <p className="text-sm text-[#5F5F5F]">
+        <p className="text-sm text-[#55586B]">
           {r.coherente} referencias coherentes, {r.parcial} parciales y {r.no_coincide} que no coincide. {r.conManual} de 19 respuestas correctas tienen respaldo directo en el Manual v3 (cap. II o III).
         </p>
         <table className="mt-3 w-full text-sm">
-          <thead className="text-left text-xs text-[#5F5F5F]">
+          <thead className="text-left text-xs text-[#55586B]">
             <tr><th className="py-1 pr-2">Pregunta</th><th className="pr-2">Referencias del Excel</th><th>Respaldo en el Manual</th></tr>
           </thead>
           <tbody>
@@ -114,12 +114,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
                 <td className="pr-2 text-xs">
                   {v.referencias.map((x) => <p key={x.ref} className={COLOR[x.revision]}>{x.ref}: {x.nota}{x.revision !== "coherente" && ` (${REV[x.revision].toLowerCase()})`}</p>)}
                 </td>
-                <td className="text-xs">{v.manual ? `${v.manual.ref}: ${v.manual.nota}` : <span className="text-[#5F5F5F]">Sin protocolo específico en cap. II–III</span>}</td>
+                <td className="text-xs">{v.manual ? `${v.manual.ref}: ${v.manual.nota}` : <span className="text-[#55586B]">Sin protocolo específico en cap. II–III</span>}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-3 text-xs text-[#5F5F5F]">
+        <p className="mt-3 text-xs text-[#55586B]">
           Fuentes: Diagnóstico y cronograma de Entrenamiento 2026 (Excel EHS); Manual de Servicio a la Ciudadanía v3, cap. II y III (nov 2025); Informe de Necesidades de Cualificación 2025; Plan Anual 2026. Dimensión: {dim ? DIM[dim] : "todas"}.
         </p>
       </section>

@@ -94,14 +94,14 @@ export function EditorBoletin({
   const enviado = Boolean(b?.publicado_en);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F2] pb-24 text-[#1D1D1B]">
-      <header className="border-b-[6px] border-[#C8102E] bg-[#FFCD00]">
+    <div className="min-h-screen bg-[#FAF6EE] pb-24 text-[#1E2235]">
+      <header className="border-b-[6px] border-[#C4472D] bg-[#FFC233]">
         <div className="mx-auto flex max-w-6xl items-center gap-5 px-6 pb-7 pt-5">
           <Lucero expresion="emocionada" tamano={96} prioridad className="hidden shrink-0 sm:block" />
           <div>
-            <Link href="/secretaria" className="text-sm font-medium text-[#1D1D1B]/70 hover:text-[#1D1D1B]">← Tablero</Link>
+            <Link href="/secretaria" className="text-sm font-medium text-[#1E2235]/70 hover:text-[#1E2235]">← Tablero</Link>
             <h1 className="mt-2 text-3xl font-black tracking-tight">Boletín para todas las entidades</h1>
-            <p className="mt-1 max-w-2xl text-sm text-[#1D1D1B]/80">
+            <p className="mt-1 max-w-2xl text-sm text-[#1E2235]/80">
               Lucero redacta el boletín con los datos de la plataforma: las sesiones que vienen con su enlace de inscripción y los
               reconocimientos a entidades, a quienes compartieron casos y a los compis del cuidado. Revísalo, quita a quien no quiera aparecer y envíalo.
             </p>
@@ -112,72 +112,72 @@ export function EditorBoletin({
       <main className="mx-auto grid max-w-6xl gap-6 px-6 py-8 lg:grid-cols-[1fr_340px]">
         <section aria-label="Boletín" className="min-w-0">
           {migracionPendiente && (
-            <p role="alert" className="mb-4 rounded-xl border border-[#C8102E] bg-[#FFF5F6] p-3 text-sm">
+            <p role="alert" className="mb-4 rounded-xl border border-[#C4472D] bg-[#FFF5F6] p-3 text-sm">
               Falta aplicar la migración <code>db/010_boletin.sql</code> en la base.
             </p>
           )}
-          {error && <p role="alert" className="mb-4 rounded-xl border border-[#C8102E] bg-[#FFF5F6] p-3 text-sm">{error}</p>}
+          {error && <p role="alert" className="mb-4 rounded-xl border border-[#C4472D] bg-[#FFF5F6] p-3 text-sm">{error}</p>}
           {aviso && <p role="status" className="mb-4 rounded-xl border border-[#006C10] bg-[#F0FAF1] p-3 text-sm text-[#006C10]">{aviso}</p>}
 
           {cargando ? (
             <div className="flex min-h-96 flex-col items-center justify-center gap-4 rounded-3xl bg-white p-10 text-center">
               <Lucero expresion="concentrada" tamano={120} className="motion-safe:animate-pulse" />
               <p className="text-lg font-semibold">{PASOS[paso]}</p>
-              <p className="text-sm text-[#5F5F5F]">Tarda menos de un minuto.</p>
+              <p className="text-sm text-[#55586B]">Tarda menos de un minuto.</p>
             </div>
           ) : b ? (
             <Vista b={b} quitar={enviado ? null : quitar} />
           ) : (
             <div className="flex min-h-96 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-[#BDBDBD] bg-white p-10 text-center">
               <Lucero expresion="estudiando" tamano={110} />
-              <p className="max-w-md text-[#5F5F5F]">Aún no hay boletín. Lucero lo arma en menos de un minuto con lo que pasó en las últimas semanas.</p>
+              <p className="max-w-md text-[#55586B]">Aún no hay boletín. Lucero lo arma en menos de un minuto con lo que pasó en las últimas semanas.</p>
             </div>
           )}
         </section>
 
         <aside className="space-y-4">
           <div className="rounded-3xl bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5F5F5F]">{b ? (enviado ? "Enviado" : "Borrador") : "Nuevo boletín"}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#55586B]">{b ? (enviado ? "Enviado" : "Borrador") : "Nuevo boletín"}</p>
             {b && (
-              <p className="mt-1 text-sm text-[#5F5F5F]">
+              <p className="mt-1 text-sm text-[#55586B]">
                 {enviado ? `Enviado el ${fechaHora(b.publicado_en!)}` : `Creado el ${fechaHora(b.creado_en)}`}
-                {b.simulado && <span className="ml-2 rounded-full border border-dashed border-[#5F5F5F] px-2 py-0.5 text-xs">simulado</span>}
+                {b.simulado && <span className="ml-2 rounded-full border border-dashed border-[#55586B] px-2 py-0.5 text-xs">simulado</span>}
               </p>
             )}
             <div className="mt-4 flex flex-col gap-2">
               <button type="button" onClick={generar} disabled={cargando || enviando || migracionPendiente}
-                className="inline-flex items-center justify-center gap-1 rounded-full bg-[#C8102E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#8A0C20] disabled:opacity-60">
+                className="inline-flex items-center justify-center gap-1 rounded-full bg-[#C4472D] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#9C3520] disabled:opacity-60">
                 <Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />
                 {b ? "Nuevo borrador" : "Redactar con Lucero"}
               </button>
               {b && !enviado && (
                 <button type="button" onClick={enviar} disabled={cargando || enviando}
-                  className="rounded-full bg-[#1D1D1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-black disabled:opacity-60">
+                  className="rounded-full bg-[#1E2235] px-5 py-2.5 text-sm font-bold text-white hover:bg-black disabled:opacity-60">
                   {enviando ? "Enviando…" : `Enviar a ${numero(entidades)} entidades`}
                 </button>
               )}
               {b && (
-                <button type="button" onClick={copiarWhatsapp} className="rounded-full border border-[#1D1D1B] bg-white px-5 py-2.5 text-sm font-semibold hover:bg-[#FFF6CC]">
+                <button type="button" onClick={copiarWhatsapp} className="rounded-full border border-[#1E2235] bg-white px-5 py-2.5 text-sm font-semibold hover:bg-[#FFF0C7]">
                   Copiar texto de WhatsApp
                 </button>
               )}
             </div>
-            <p className="mt-3 text-xs text-[#5F5F5F]">
+            <p className="mt-3 text-xs text-[#55586B]">
               Va por correo a {numero(correos)} enlaces de {numero(entidades)} entidades{correoReal ? "" : " (en cola: falta el buzón de Microsoft 365)"} y
               al canal de WhatsApp de la comunidad.
             </p>
           </div>
 
           {!b && <div className="rounded-3xl bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5F5F5F]">Sesiones de los próximos 60 días</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#55586B]">Sesiones de los próximos 60 días</p>
             {proximas.length === 0 ? (
-              <p className="mt-2 text-sm text-[#5F5F5F]">No hay sesiones programadas.</p>
+              <p className="mt-2 text-sm text-[#55586B]">No hay sesiones programadas.</p>
             ) : (
               <ul className="mt-2 space-y-2 text-sm">
                 {proximas.map((s) => (
                   <li key={s.id}>
                     <p className="font-semibold leading-tight">{s.curso}</p>
-                    <p className="text-xs text-[#5F5F5F]">{lineaSesion(s)}</p>
+                    <p className="text-xs text-[#55586B]">{lineaSesion(s)}</p>
                   </li>
                 ))}
               </ul>
@@ -201,7 +201,7 @@ function Vista({ b, quitar }: { b: Boletin; quitar: ((tipo: TipoReconocimiento, 
   const h = b.metricas;
   return (
     <article className="overflow-hidden rounded-3xl bg-white shadow-sm">
-      <div className="flex items-center gap-4 border-b-[6px] border-[#C8102E] bg-[#FFCD00] px-7 py-6">
+      <div className="flex items-center gap-4 border-b-[6px] border-[#C4472D] bg-[#FFC233] px-7 py-6">
         <Lucero expresion="emocionada" tamano={72} className="shrink-0" />
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.15em]">Boletín · Cuidadores de la Confianza</p>
@@ -221,16 +221,16 @@ function Vista({ b, quitar }: { b: Boletin; quitar: ((tipo: TipoReconocimiento, 
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
                     <p className="font-semibold">{s.curso}</p>
-                    <p className="text-sm text-[#5F5F5F]">{lineaSesion(s)}</p>
+                    <p className="text-sm text-[#55586B]">{lineaSesion(s)}</p>
                   </div>
                   {s.inscripcion_url ? (
                     <a href={s.inscripcion_url} target="_blank" rel="noreferrer"
-                      className="rounded-full bg-[#C8102E] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#8A0C20]"
+                      className="rounded-full bg-[#C4472D] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#9C3520]"
                       aria-label={`Inscribirme a ${s.curso} (${MODALIDAD[s.modalidad] ?? s.modalidad})`}>
                       Inscribirme
                     </a>
                   ) : (
-                    <span className="text-xs text-[#5F5F5F]">Sin enlace de inscripción</span>
+                    <span className="text-xs text-[#55586B]">Sin enlace de inscripción</span>
                   )}
                 </li>
               ))}
@@ -249,11 +249,11 @@ function Vista({ b, quitar }: { b: Boletin; quitar: ((tipo: TipoReconocimiento, 
               </div>
               <ul className="mt-2 space-y-2">
                 {rs.map((r) => (
-                  <li key={r.ref} className="group flex items-start justify-between gap-3 rounded-xl px-3 py-2 hover:bg-[#FFF6CC]">
+                  <li key={r.ref} className="group flex items-start justify-between gap-3 rounded-xl px-3 py-2 hover:bg-[#FFF0C7]">
                     <p><b>{nombreDe(h, tipo, r.ref)}:</b> {r.motivo}</p>
                     {quitar && (
                       <button type="button" onClick={() => quitar(tipo, r.ref)}
-                        className="shrink-0 rounded-full border border-[#BDBDBD] px-3 py-0.5 text-xs font-semibold hover:border-[#C8102E] hover:text-[#C8102E]"
+                        className="shrink-0 rounded-full border border-[#BDBDBD] px-3 py-0.5 text-xs font-semibold hover:border-[#C4472D] hover:text-[#C4472D]"
                         aria-label={`Quitar a ${nombreDe(h, tipo, r.ref)} del boletín`}>
                         Quitar
                       </button>
@@ -265,7 +265,7 @@ function Vista({ b, quitar }: { b: Boletin; quitar: ((tipo: TipoReconocimiento, 
           );
         })}
 
-        <section className="flex items-center gap-4 rounded-2xl border-l-[5px] border-[#FFCD00] bg-[#FFF6CC] px-5 py-4">
+        <section className="flex items-center gap-4 rounded-2xl border-l-[5px] border-[#FFC233] bg-[#FFF0C7] px-5 py-4">
           <Lucero expresion="cafe" tamano={56} className="shrink-0" />
           <div>
             <p className="text-xs font-bold uppercase tracking-wider">El tip de Lucero</p>
@@ -274,7 +274,7 @@ function Vista({ b, quitar }: { b: Boletin; quitar: ((tipo: TipoReconocimiento, 
         </section>
 
         <p>{c.cierre}</p>
-        <p className="text-sm text-[#5F5F5F]">Lucero y el equipo de Cuidadores de la Confianza · Secretaría General</p>
+        <p className="text-sm text-[#55586B]">Lucero y el equipo de Cuidadores de la Confianza · Secretaría General</p>
       </div>
     </article>
   );

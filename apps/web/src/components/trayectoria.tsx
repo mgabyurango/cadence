@@ -12,7 +12,7 @@ const MODALIDAD: Record<string, string> = {
 export async function Trayectoria({ personaId, anio, propia }: { personaId: string; anio: number; propia?: boolean }) {
   const [t, avance] = await Promise.all([trayectoria(personaId), avanceDiploma(personaId, anio)]);
   const av = avance ?? { n: 0, pasos_fundamentos: 0, ua_cultivando: 0, en_cultivando: false };
-  if (!t) return <p className="text-sm text-[#5F5F5F]">No encontramos a esta persona.</p>;
+  if (!t) return <p className="text-sm text-[#55586B]">No encontramos a esta persona.</p>;
   const { ficha, acciones, certificados } = t;
   const cert = certificados.find((c) => c.anio === anio);
   const simulado = acciones.some((a) => a.simulada);
@@ -36,23 +36,23 @@ export async function Trayectoria({ personaId, anio, propia }: { personaId: stri
       <div className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="text-xl font-semibold text-[#1D1D1B]">{ficha.nombre}</h2>
-            <p className="text-sm text-[#5F5F5F]">
+            <h2 className="text-xl font-semibold text-[#1E2235]">{ficha.nombre}</h2>
+            <p className="text-sm text-[#55586B]">
               {ficha.entidad ?? "Sin entidad vigente"}{ficha.canal ? ` · canal ${ficha.canal}` : ""}{ficha.desde ? ` · atiende desde ${ficha.desde}` : ""}
             </p>
           </div>
           {simulado && <EtiquetaSimulado />}
         </div>
 
-        <p className="mt-4 text-lg text-[#1D1D1B]">{avance ? mensaje : cert ? mensaje : "El avance hacia el diploma aparecerá cuando la base tenga el sistema académico."}</p>
+        <p className="mt-4 text-lg text-[#1E2235]">{avance ? mensaje : cert ? mensaje : "El avance hacia el diploma aparecerá cuando la base tenga el sistema académico."}</p>
         <div className="mt-3" aria-label={`${fmt(hecho)} de ${total} ${unidad} de ${programa}`}>
-          <div className="h-3 overflow-hidden rounded-full bg-[#F5F5F2]">
-            <div className="h-full rounded-full bg-[#C8102E]" style={{ width: `${(100 * hecho) / total}%` }} />
+          <div className="h-3 overflow-hidden rounded-full bg-[#FAF6EE]">
+            <div className="h-full rounded-full bg-[#C4472D]" style={{ width: `${(100 * hecho) / total}%` }} />
           </div>
-          <p className="mt-1 text-sm text-[#5F5F5F]">{programa}: {fmt(hecho)} de {total} {unidad}{av.en_cultivando ? ` aprobadas en ${anio}` : ""}</p>
+          <p className="mt-1 text-sm text-[#55586B]">{programa}: {fmt(hecho)} de {total} {unidad}{av.en_cultivando ? ` aprobadas en ${anio}` : ""}</p>
         </div>
         {certificados.length > 0 && (
-          <p className="mt-3 text-sm text-[#5F5F5F]">
+          <p className="mt-3 text-sm text-[#55586B]">
             Certificaciones: {certificados.map((c) => `${c.anio} (código ${c.codigo_verificacion})`).join(" · ")}
             {certificados.some((c) => c.anio < anio) && cert ? " · Cuidador/a recurrente" : ""}
           </p>
@@ -60,9 +60,9 @@ export async function Trayectoria({ personaId, anio, propia }: { personaId: stri
       </div>
 
       <div className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
-        <h3 className="mb-2 text-base font-semibold text-[#1D1D1B]">Sesiones de formación</h3>
+        <h3 className="mb-2 text-base font-semibold text-[#1E2235]">Sesiones de formación</h3>
         {acciones.length === 0 ? (
-          <p className="text-sm text-[#5F5F5F]">Aún no hay sesiones registradas.</p>
+          <p className="text-sm text-[#55586B]">Aún no hay sesiones registradas.</p>
         ) : (
           <Tabla
             cabeza={["ID", "Temática", "Ciclo", "Modalidad", "Fecha", "Cuenta"]}
@@ -77,7 +77,7 @@ export async function Trayectoria({ personaId, anio, propia }: { personaId: stri
             ])}
           />
         )}
-        <p className="mt-2 text-xs text-[#5F5F5F]">Fuente: lista QR en presenciales, informe de asistencia de Teams y Moodle. {fmt(acciones.length)} registros.</p>
+        <p className="mt-2 text-xs text-[#55586B]">Fuente: lista QR en presenciales, informe de asistencia de Teams y Moodle. {fmt(acciones.length)} registros.</p>
       </div>
     </div>
   );
