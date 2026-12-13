@@ -3,10 +3,12 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { FiltrosTablero } from "@/components/filtros-tablero";
 import { BarrasApiladasSemana } from "@/components/graficos";
+import { BotonInforme } from "@/components/informe/boton";
 import { ListaPersonas } from "@/components/lista-personas";
 import { BarraH, Cifra, Estado, Figura, fmt, Medidor, pct, Tabla } from "@/components/tablero-ui";
 import { requerirUsuario } from "@/lib/auth";
 import { rows } from "@/lib/db";
+import { destinatariosDe, ultimosInformes } from "@/lib/informes";
 import { ROLES } from "@/lib/roles";
 import { anios, asistenciaSemanal, diagnosticoEntidad, porEntidad, personas } from "@/lib/tablero";
 
@@ -55,7 +57,8 @@ export default async function Entidad({
   const d = diagnosticoEntidad(e);
   const puesto = [...todas].sort((a, b) => b.pct - a.pct).findIndex((x) => x.entidad_id === id) + 1;
   const f = { anio, sector: null, entidadId: id };
-  const [semanas, aUnPaso, listos, calif, simulado] = await Promise.all([
+  const esSecretaria = ROLES.secretaria.includes(usuario.rol);
+  const [semanas, aUnPaso, listos, calif, simulado, [informe], destinatarios] = await Promise.all([
     asistenciaSemanal(f),
     personas(f, "a_un_paso", null),
     personas(f, "listos", null),
@@ -68,20 +71,30 @@ export default async function Entidad({
       [id],
     ),
     rows<{ s: boolean }>(`SELECT EXISTS (SELECT 1 FROM core.vinculacion WHERE entidad_id = $1 AND fuente = 'simulado') AS s`, [id]).then((r) => r[0].s),
+    // El enlace solo ve informes ya enviados; la Secretaría ve también los borradores.
+    ultimosInformes([id]).then((xs) => xs.filter((x) => esSecretaria || x.enviado_en)),
+    destinatariosDe(id),
   ]);
 
   return (
     <main className="min-h-screen bg-[#F5F5F2] text-[#1D1D1B]">
-      <div className="mx-auto max-w-6xl px-6 py-8">
-        <Link href={usuario.rol === "enlace_entidad" ? "/" : `/secretaria?anio=${anio}#entidades`} className="text-sm text-[#5F5F5F] hover:text-[#1D1D1B]">← Volver</Link>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold">{e.entidad}</h1>
-            <p className="text-sm text-[#5F5F5F]">{e.sector} · {fmt(e.planta)} personas atienden a la ciudadanía · puesto {puesto} de {todas.length} en avance</p>
+      <header className="border-b-[6px] border-[#C8102E] bg-[#FFCD00]">
+        <div className="mx-auto max-w-6xl px-6 pb-7 pt-5">
+          <Link href={usuario.rol === "enlace_entidad" ? "/" : `/secretaria?anio=${anio}&vista=entidades`} className="text-sm font-medium text-[#1D1D1B]/70 hover:text-[#1D1D1B]">← Volver</Link>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1D1D1B]/70">Vista de entidad · {e.sector}</p>
+              <h1 className="mt-1 text-3xl font-black tracking-tight">{e.entidad}</h1>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-[#1D1D1B]/80">
+                {fmt(e.planta)} personas atienden a la ciudadanía · puesto {puesto} de {todas.length} en avance
+                <span className="rounded-full bg-white px-2.5 py-0.5"><Estado estado={d.estado} /></span>
+              </p>
+            </div>
+            <BotonInforme entidadId={id} anio={anio} inicial={informe ?? null} destinatarios={destinatarios} puedeEnviar={esSecretaria} />
           </div>
-          <Estado estado={d.estado} />
         </div>
-
+      </header>
+      <div className="mx-auto max-w-6xl px-6 pb-10">
         <FiltrosTablero anios={listaAnios} anio={anio} />
 
         <section className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">

@@ -74,6 +74,7 @@ cd apps/web && npm run usuarios:demo     # después de cargar las encuestas (usa
 |---|---|---|
 | Funcionario (Secretaría Distrital de Hacienda, presencial) | `daniela` | `vjH8DbA3Y0Bz` |
 | Secretaría General | `secretaria` | `CDdLllI63DZh` |
+| Enlace de entidad (Hacienda) | `enlace` | `Ql7Rk2Vw9Hn4` |
 
 > ⚠️ Estas claves son públicas: sirven solo para la demo en local. Si la app se publica en internet, borra estos usuarios o cámbiales la contraseña (`npm run usuario -- --usuario daniela --nombre "..." --rol servidor` genera una nueva).
 
@@ -89,7 +90,16 @@ Si no pasas `--clave`, el script genera una y la muestra una sola vez. Correr el
 
 **Ingreso con Microsoft (opcional):** registra una app en Entra ID (tipo Web, redirect `{APP_URL}/api/auth/microsoft/callback`, permiso `User.Read`) y llena `AZURE_AD_*` en `apps/web/.env.local`. Solo entran personas ya creadas con `--correo` igual a su correo institucional.
 
-Migración de esta función, para bases existentes: `docker compose exec -T db psql -U confia -d confia < db/005_auth.sql`
+Migraciones para bases existentes (las nuevas solo se aplican solas con un volumen vacío):
+
+```bash
+docker compose exec -T db psql -U confia -d confia < db/005_auth.sql
+docker compose exec -T db psql -U confia -d confia < db/006_informes.sql   # informes para entidades
+```
+
+### Informes para las entidades
+
+En la vista de entidad, el botón **✨ Informe para la entidad** pide a Lucero (ai-service, `/entidad/informe`) un informe corto y motivador con logros, oportunidades y el próximo paso, calculado solo con los datos de la plataforma (`lib/informes.ts`, cada cifra queda guardada en `core.informe_entidad.metricas`). En `/secretaria/informes` se redactan y envían varios a la vez. Se envían por correo a los enlaces de la entidad (rol `enlace_entidad`) con Microsoft Graph si están `GRAPH_MAIL_SENDER` y las credenciales de Azure con permiso `Mail.Send`; si no, quedan **en cola** en `core.mensaje_saliente`. También se pueden copiar, abrir en el correo propio, copiar para WhatsApp o descargar.
 
 ## Datos
 

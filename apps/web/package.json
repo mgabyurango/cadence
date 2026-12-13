@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "usuario": "node scripts/crear-usuario.mjs",
-    "usuarios:demo": "node scripts/crear-usuario.mjs --usuario daniela --clave vjH8DbA3Y0Bz --nombre \"Daniela (demo)\" --rol servidor --correo daniela@demo.confia --entidad \"Secretaría Distrital de Hacienda - SDH\" --canal presencial && node scripts/crear-usuario.mjs --usuario secretaria --clave CDdLllI63DZh --nombre \"Equipo Secretaría (demo)\" --rol equipo_central --correo equipo@demo.confia --entidad \"Secretaría General Alcaldía Mayor de Bogotá\""
+    "usuarios:demo": "node scripts/crear-usuario.mjs --usuario daniela --clave vjH8DbA3Y0Bz --nombre \"Daniela (demo)\" --rol servidor --correo daniela@demo.confia --entidad \"Secretaría Distrital de Hacienda - SDH\" --canal presencial && node scripts/crear-usuario.mjs --usuario secretaria --clave CDdLllI63DZh --nombre \"Equipo Secretaría (demo)\" --rol equipo_central --correo equipo@demo.confia --entidad \"Secretaría General Alcaldía Mayor de Bogotá\" && node scripts/crear-usuario.mjs --usuario enlace --clave Ql7Rk2Vw9Hn4 --nombre \"Enlace Hacienda (demo)\" --rol enlace_entidad --correo enlace@demo.confia --entidad \"Secretaría Distrital de Hacienda - SDH\" --canal backoffice"
   },
   "dependencies": {
     "next": "16.5.1",
