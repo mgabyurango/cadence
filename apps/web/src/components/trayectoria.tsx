@@ -11,7 +11,7 @@ const MODALIDAD: Record<string, string> = {
 
 export async function Trayectoria({ personaId, anio, propia }: { personaId: string; anio: number; propia?: boolean }) {
   const t = await trayectoria(personaId);
-  if (!t) return <p className="text-sm text-[#666666]">No encontramos a esta persona.</p>;
+  if (!t) return <p className="text-sm text-[#5F5F5F]">No encontramos a esta persona.</p>;
   const { ficha, acciones, certificados } = t;
   const delAnio = acciones.filter((a) => a.anio === anio);
   const validas = delAnio.filter((a) => a.valida).length;
@@ -28,43 +28,43 @@ export async function Trayectoria({ personaId, anio, propia }: { personaId: stri
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-[#e7e7e7] bg-white p-5">
+      <div className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="text-xl font-semibold text-[#191919]">{ficha.nombre}</h2>
-            <p className="text-sm text-[#666666]">
+            <h2 className="text-xl font-semibold text-[#1D1D1B]">{ficha.nombre}</h2>
+            <p className="text-sm text-[#5F5F5F]">
               {ficha.entidad ?? "Sin entidad vigente"}{ficha.canal ? ` · canal ${ficha.canal}` : ""}{ficha.desde ? ` · atiende desde ${ficha.desde}` : ""}
             </p>
           </div>
           {simulado && <EtiquetaSimulado />}
         </div>
 
-        <p className="mt-4 text-lg text-[#191919]">{mensaje}</p>
+        <p className="mt-4 text-lg text-[#1D1D1B]">{mensaje}</p>
         <div className="mt-3 flex items-center gap-2" aria-label={`${validas} de ${SESIONES_PARA_CERTIFICAR} sesiones`}>
           {Array.from({ length: SESIONES_PARA_CERTIFICAR }, (_, i) => (
             <span
               key={i}
               className={`flex size-9 items-center justify-center rounded-full border-2 text-sm font-semibold ${
-                i < validas ? "border-[#257de0] bg-[#257de0] text-white" : "border-dashed border-[#c2c2c2] text-[#666666]"
+                i < validas ? "border-[#C8102E] bg-[#C8102E] text-white" : "border-dashed border-[#c2c2c2] text-[#5F5F5F]"
               }`}
             >
               {i < validas ? "✓" : i + 1}
             </span>
           ))}
-          <span className="ml-2 text-sm text-[#666666]">{validas} de {SESIONES_PARA_CERTIFICAR} sesiones válidas en {anio}</span>
+          <span className="ml-2 text-sm text-[#5F5F5F]">{validas} de {SESIONES_PARA_CERTIFICAR} sesiones válidas en {anio}</span>
         </div>
         {certificados.length > 0 && (
-          <p className="mt-3 text-sm text-[#666666]">
+          <p className="mt-3 text-sm text-[#5F5F5F]">
             Certificaciones: {certificados.map((c) => `${c.anio} (código ${c.codigo_verificacion})`).join(" · ")}
             {certificados.some((c) => c.anio < anio) && cert ? " · Cuidador/a recurrente" : ""}
           </p>
         )}
       </div>
 
-      <div className="rounded-2xl border border-[#e7e7e7] bg-white p-5">
-        <h3 className="mb-2 text-base font-semibold text-[#191919]">Acciones de formación</h3>
+      <div className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
+        <h3 className="mb-2 text-base font-semibold text-[#1D1D1B]">Acciones de formación</h3>
         {acciones.length === 0 ? (
-          <p className="text-sm text-[#666666]">Aún no hay sesiones registradas.</p>
+          <p className="text-sm text-[#5F5F5F]">Aún no hay sesiones registradas.</p>
         ) : (
           <Tabla
             cabeza={["ID", "Temática", "Ciclo", "Modalidad", "Fecha", "Cuenta"]}
@@ -79,7 +79,7 @@ export async function Trayectoria({ personaId, anio, propia }: { personaId: stri
             ])}
           />
         )}
-        <p className="mt-2 text-xs text-[#666666]">Fuente: lista QR en presenciales, informe de asistencia de Teams y Moodle. {fmt(acciones.length)} registros.</p>
+        <p className="mt-2 text-xs text-[#5F5F5F]">Fuente: lista QR en presenciales, informe de asistencia de Teams y Moodle. {fmt(acciones.length)} registros.</p>
       </div>
     </div>
   );

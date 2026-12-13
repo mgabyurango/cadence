@@ -6,15 +6,15 @@
 import { useState } from "react";
 
 export const COLOR = {
-  ink: "#191919",
-  secundario: "#666666",
-  grilla: "#e7e7e7",
+  ink: "#1D1D1B",
+  secundario: "#5F5F5F",
+  grilla: "#E6E6E6",
   base: "#c2c2c2",
   superficie: "#ffffff",
   // categórica validada (light): presencial, virtual sincrónica, virtual asincrónica
-  serie: ["#257de0", "#f47230", "#00b894"],
-  azul: "#257de0",
-  azulOscuro: "#0e3d7e",
+  serie: ["#C8102E", "#E8A300", "#2E6DA4"],
+  azul: "#C8102E",
+  azulOscuro: "#8A0C20",
 };
 
 const fmt = (n: number) => n.toLocaleString("es-CO");
@@ -29,7 +29,7 @@ function Tooltip({ pct, children }: { pct: number; children: React.ReactNode }) 
   const izquierda = pct > 65;
   return (
     <div
-      className="pointer-events-none absolute top-4 z-10 whitespace-nowrap rounded-md border border-[#e7e7e7] bg-white px-3 py-2 text-xs text-[#191919] shadow-md"
+      className="pointer-events-none absolute top-4 z-10 whitespace-nowrap rounded-md border border-[#E6E6E6] bg-white px-3 py-2 text-xs text-[#1D1D1B] shadow-md"
       style={izquierda ? { right: `calc(${100 - pct}% + 12px)` } : { left: `calc(${pct}% + 12px)` }}
     >
       {children}
@@ -126,7 +126,7 @@ export function BarrasApiladasSemana({
               {s.nombre}: <span className="font-medium">{fmt(Number(datos[activo][s.clave] ?? 0))}</span>
             </p>
           ))}
-          <p className="mt-1 border-t border-[#e7e7e7] pt-1">Total: <span className="font-medium">{fmt(totales[activo])}</span></p>
+          <p className="mt-1 border-t border-[#E6E6E6] pt-1">Total: <span className="font-medium">{fmt(totales[activo])}</span></p>
         </Tooltip>
       )}
     </div>
@@ -193,7 +193,7 @@ export function LineaMeta({ datos, meta }: { datos: { semana: string; certificad
         <Tooltip pct={(x(activo) / W) * 100}>
           <p className="font-semibold">Semana del {fechaCorta(datos[activo].semana)}</p>
           <p>Certificados: <span className="font-medium">{fmt(datos[activo].certificados)}</span></p>
-          <p className="text-[#666666]">{Math.round((100 * datos[activo].certificados) / Math.max(meta, 1))} % de la meta</p>
+          <p className="text-[#5F5F5F]">{Math.round((100 * datos[activo].certificados) / Math.max(meta, 1))} % de la meta</p>
         </Tooltip>
       )}
     </div>
