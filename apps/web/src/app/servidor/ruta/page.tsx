@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { RutaPanel } from "@/components/academico/ruta-panel";
 import { Lucero } from "@/components/lucero";
+import { BarrasPastillas, LineaTiempo, Luz, TituloSeccion } from "@/components/marca/piezas";
 import { FAMILIAS } from "@/lib/academico/datos";
 import { constelaciones } from "@/lib/academico/motor";
 import { cursos, diplomasDe, progresoRuta, resultadosDe } from "@/lib/academico/servidor";
@@ -38,16 +39,22 @@ export default async function Page() {
   const s = p.ruta.snapshot;
   const constel = constelaciones(aprobadas.filter((a) => a.programa === "cultivando").map((a) => ({ id: a.curso_id, familia: a.familia_id })));
 
+  const conPuntaje = resultados.filter((r) => r.s !== null);
+  const notas = resultados.filter((r) => r.incierta || r.discrepancia || r.s === null);
+
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6">
-      <Link href="/servidor/diagnostico" className="text-sm text-[#C4472D]">← Diagnóstico</Link>
-      <div className="flex items-center gap-4">
-        <Lucero expresion={p.ruta.estado === "certificada" ? "logro" : "motivada"} tamano={80} prioridad />
-        <div>
-          <h1 className="text-2xl font-semibold">Mi ruta de aprendizaje</h1>
-          <p className="text-sm text-[#55586B]">Calculada con reglas fijas a partir de tus respuestas{s.ciudadanoUsado?.length ? " y de las calificaciones ciudadanas" : ""}. Nadie más ve tus resultados individuales.</p>
+    <main className="mx-auto max-w-4xl space-y-12 px-5 py-8 sm:px-8">
+      <Link href="/servidor/diagnostico" className="text-sm font-bold text-ladrillo hover:underline">← Diagnóstico</Link>
+      <header className="flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-xl space-y-3">
+          <p className="text-xs font-bold tracking-wider text-tinta-suave uppercase">Tu formación</p>
+          <h1 className="text-4xl leading-tight font-semibold sm:text-5xl">Mi ruta de aprendizaje</h1>
+          <p className="text-[17px] leading-relaxed">
+            Calculada con reglas fijas a partir de tus respuestas{s.ciudadanoUsado?.length ? " y de las calificaciones ciudadanas" : ""}. Nadie más ve tus resultados individuales.
+          </p>
         </div>
-      </div>
+        <Lucero expresion={p.ruta.estado === "certificada" ? "logro" : "motivada"} tamano={120} prioridad />
+      </header>
 
       <RutaPanel
         d={{
@@ -75,49 +82,61 @@ export default async function Page() {
         }}
       />
 
-      <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
-        <h2 className="font-semibold">Tus resultados por habilidad</h2>
-        <p className="text-xs text-[#55586B]">Evidencia preliminar: una situación por habilidad no demuestra dominio. Orden: lo que más te conviene trabajar primero.</p>
-        <table className="mt-3 w-full text-sm">
-          <thead className="text-left text-xs text-[#55586B]">
-            <tr><th className="py-1">Habilidad</th><th>Nivel</th><th className="text-right">Puntaje</th></tr>
-          </thead>
-          <tbody>
-            {resultados.map((r) => (
-              <tr key={r.familia_id} className="border-t border-[#E6E6E6]">
-                <td className="py-1.5">
-                  {r.nombre}
-                  {r.incierta && <span className="ml-1 text-xs text-[#55586B]">· respondiste «No estoy seguro»</span>}
-                  {r.discrepancia && <span className="ml-1 text-xs text-[#55586B]">· tu autoevaluación y la situación no coinciden</span>}
-                </td>
-                <td className="text-xs">{NIVEL[r.nivel]}</td>
-                <td className="text-right tabular-nums">{r.s === null ? "—" : Math.round(r.s)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section className="grid gap-3 sm:grid-cols-3">
-        {Object.values(constel).map((c) => (
-          <div key={c.nombre} className="rounded-2xl border border-[#E6E6E6] bg-white p-4 text-center">
-            <p className="text-xl text-[#FFC233]">{"★".repeat(c.estrellas)}<span className="text-[#E6E6E6]">{"★".repeat(5 - c.estrellas)}</span></p>
-            <p className="font-medium">Constelación {c.nombre}</p>
-            <p className="text-xs text-[#55586B]">{c.cursos} cursos complementarios</p>
-          </div>
-        ))}
-      </section>
-
-      {diplomas.length > 0 && (
-        <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
-          <h2 className="font-semibold">Mis diplomas</h2>
-          <ul className="mt-2 space-y-1 text-sm">
-            {diplomas.map((d) => (
-              <li key={d.codigo}>
-                {d.programa === "fundamentos" ? "Fundamentos de la Confianza" : `Cultivando Confianza n.º ${d.numero}`} · código <b>{d.codigo}</b> · {d.emitido_en.slice(0, 10)}
+      <section className="space-y-5">
+        <TituloSeccion titulo="Tus resultados por habilidad" detalle="Evidencia preliminar: una situación por habilidad no demuestra dominio. Arriba, lo que más te conviene trabajar primero." />
+        {conPuntaje.length > 0 && (
+          <BarrasPastillas
+            max={100}
+            fondo="bg-white"
+            filas={conPuntaje.map((r) => ({ etiqueta: r.nombre, valor: r.s ?? 0, texto: String(Math.round(r.s ?? 0)), cumple: !(r.nivel === "alta" || r.nivel === "media") }))}
+          />
+        )}
+        <p className="flex flex-wrap gap-4 text-sm">
+          <span className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-ladrillo" />Prioridad alta o media</span>
+          <span className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-aguacero-oscuro" />Mantener o prioridad baja</span>
+        </p>
+        {notas.length > 0 && (
+          <ul className="space-y-1 text-sm text-tinta-suave">
+            {notas.map((r) => (
+              <li key={r.familia_id}>
+                <b className="text-tinta">{r.nombre}:</b> {NIVEL[r.nivel]}
+                {r.incierta && " · respondiste «No estoy seguro»"}
+                {r.discrepancia && " · tu autoevaluación y la situación no coinciden"}
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="space-y-5">
+        <TituloSeccion titulo="Tus constelaciones" detalle="Una estrella por cada curso complementario que apruebas en cada temática (máximo 5)." />
+        <div className="grid gap-y-6 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+          {Object.values(constel).map((c) => (
+            <div key={c.nombre} className="flex flex-col gap-2 border-l border-linea px-5">
+              <div className="flex gap-1" role="img" aria-label={`${c.estrellas} de 5 estrellas`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <span key={i} className={i < c.estrellas ? "" : "opacity-25 grayscale"}><Luz tamano={24} /></span>
+                ))}
+              </div>
+              <p className="font-display text-xl font-semibold">Constelación {c.nombre}</p>
+              <p className="text-sm text-tinta-suave">{c.cursos} cursos complementarios</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {diplomas.length > 0 && (
+        <section className="space-y-5">
+          <TituloSeccion titulo="Mis diplomas" />
+          <LineaTiempo
+            hitos={diplomas.map((d) => ({
+              cuando: d.emitido_en.slice(0, 4),
+              titulo: d.programa === "fundamentos" ? "Fundamentos de la Confianza" : `Cultivando Confianza n.º ${d.numero}`,
+              detalle: `Código ${d.codigo} · ${d.emitido_en.slice(0, 10)}`,
+              estado: "hecho" as const,
+              programa: d.programa === "fundamentos" ? ("fundamentos" as const) : ("cultivando" as const),
+            }))}
+          />
         </section>
       )}
     </main>

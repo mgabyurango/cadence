@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { DiagnosticoForm } from "@/components/academico/diagnostico-form";
 import { FundamentosPanel } from "@/components/academico/fundamentos-panel";
 import { Lucero } from "@/components/lucero";
+import { PanelAccion } from "@/components/marca/piezas";
 import { CANALES_A03, FAMILIAS, FRECUENCIA_A04, FUNCIONES_A05, MODALIDADES_D02, OPCIONES_MOTIVACION, OPCIONES_REFLEXION, PREGUNTAS_MOTIVACION, ROLES_A02 } from "@/lib/academico/datos";
 import { bancoActivo, borrador, fundamentosDe, rutaVigente } from "@/lib/academico/servidor";
 import { requerirUsuario } from "@/lib/auth";
@@ -21,17 +22,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   const [f, ruta] = await Promise.all([fundamentosDe(u.id), rutaVigente(u.id)]);
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6">
-      <Link href="/" className="text-sm text-[#C4472D]">← Inicio</Link>
-      <div className="flex items-center gap-4">
-        <Lucero expresion="estudiando" tamano={80} prioridad />
-        <div>
-          <h1 className="text-2xl font-semibold">Diagnóstico y ruta</h1>
-          <p className="text-sm text-[#55586B]">
-            50 preguntas: tómate tu tiempo, puedes pausar y seguir después. No es una evaluación de desempeño ni psicológica: me sirve para recomendarte cursos. Tus resultados son privados.
+    <main className="mx-auto max-w-4xl space-y-10 px-5 py-8 sm:px-8">
+      <Link href="/" className="text-sm font-bold text-ladrillo hover:underline">← Inicio</Link>
+      <header className="flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-xl space-y-3">
+          <p className="text-xs font-bold tracking-wider text-tinta-suave uppercase">Tu formación</p>
+          <h1 className="text-4xl leading-tight font-semibold sm:text-5xl">{f.completo ? "Diagnóstico y ruta" : "Empieza por la base"}</h1>
+          <p className="text-[17px] leading-relaxed">
+            {f.completo
+              ? "50 preguntas: tómate tu tiempo, puedes pausar y seguir después. No es una evaluación de desempeño ni psicológica: me sirve para recomendarte cursos. Tus resultados son privados."
+              : "Antes del diagnóstico va Fundamentos de la Confianza: lo hacen todas las personas que atienden a la ciudadanía."}
           </p>
         </div>
-      </div>
+        <Lucero expresion="estudiando" tamano={120} prioridad />
+      </header>
 
       {!f.completo ? (
         <FundamentosPanel
@@ -41,14 +45,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
           diploma={f.diploma}
         />
       ) : ruta && !nuevo ? (
-        <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
-          <p>Ya tienes una ruta Cultivando Confianza.</p>
-          <div className="mt-3 flex gap-3">
-            <Link href="/servidor/ruta" className="rounded-full bg-[#C4472D] px-4 py-2 text-sm font-semibold text-white">Ver mi ruta</Link>
-            <Link href="/servidor/diagnostico?nuevo=1" className="rounded-full border border-[#E6E6E6] px-4 py-2 text-sm">Hacer un nuevo diagnóstico</Link>
-          </div>
-          <p className="mt-3 text-xs text-[#55586B]">Un nuevo diagnóstico crea una ruta nueva; lo que ya aprobaste se conserva.</p>
-        </section>
+        <PanelAccion titulo="Ya tienes una ruta Cultivando Confianza." expresion="motivada" accion={{ texto: "Ver mi ruta", href: "/servidor/ruta" }}>
+          <p>
+            ¿Cambió tu trabajo o quieres revisar tus prioridades?{" "}
+            <Link href="/servidor/diagnostico?nuevo=1" className="font-bold underline">Haz un nuevo diagnóstico</Link>. Crea una ruta nueva; lo que ya aprobaste se conserva.
+          </p>
+        </PanelAccion>
       ) : (
         <Formulario personaId={u.id} />
       )}
