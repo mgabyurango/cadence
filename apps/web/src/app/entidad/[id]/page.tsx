@@ -10,7 +10,8 @@ import { requerirUsuario } from "@/lib/auth";
 import { rows } from "@/lib/db";
 import { destinatariosDe, ultimosInformes } from "@/lib/informes";
 import { ROLES } from "@/lib/roles";
-import { anios, asistenciaSemanal, diagnosticoEntidad, porEntidad, personas } from "@/lib/tablero";
+import { anios, asistenciaSemanal, ciudadaniaEntidad, diagnosticoEntidad, porEntidad, personas } from "@/lib/tablero";
+import { fechaCorta } from "@/lib/formato";
 
 // Página que lee la base en cada visita: se renderiza al pedirla.
 export const instant = false;
@@ -58,7 +59,7 @@ export default async function Entidad({
   const puesto = [...todas].sort((a, b) => b.pct - a.pct).findIndex((x) => x.entidad_id === id) + 1;
   const f = { anio, sector: null, entidadId: id };
   const esSecretaria = ROLES.secretaria.includes(usuario.rol);
-  const [semanas, aUnPaso, listos, calif, simulado, [informe], destinatarios] = await Promise.all([
+  const [semanas, aUnPaso, listos, calif, simulado, [informe], destinatarios, ciud] = await Promise.all([
     asistenciaSemanal(f),
     personas(f, "a_un_paso", null),
     personas(f, "listos", null),
@@ -74,7 +75,10 @@ export default async function Entidad({
     // El enlace solo ve informes ya enviados; la Secretaría ve también los borradores.
     ultimosInformes([id]).then((xs) => xs.filter((x) => esSecretaria || x.enviado_en)),
     destinatariosDe(id),
+    ciudadaniaEntidad(id),
   ]);
+  const totalRazones = ciud.razones.reduce((a, r) => a + r.n, 0);
+  const respuestas = ciud.canales.reduce((a, c) => a + c.n, 0);
 
   return (
     <main className="min-h-screen bg-[#F5F5F2] text-[#1D1D1B]">
@@ -137,6 +141,52 @@ export default async function Entidad({
           </Figura>
         </section>
 
+        {respuestas > 0 && (
+          <section className="mt-4 grid gap-4 lg:grid-cols-2">
+            <Figura
+              titulo="Lo que dice la ciudadanía hoy"
+              real
+              lectura={<>Encuestas de satisfacción actuales{ciud.desde && ciud.hasta ? <> ({fechaCorta(ciud.desde)} – {fechaCorta(ciud.hasta)})</> : null}: {fmt(respuestas)} respuestas, comparadas con el promedio del Distrito en el mismo canal. Es la línea base antes de Confía.</>}
+              tabla={<Tabla cabeza={["Canal", "Respuestas", "Trato", "Trato Distrito", "% trato 1–3", "% trato 1–3 Distrito", "% no resuelto", "% no resuelto Distrito"]} numericas={[1, 2, 3, 4, 5, 6, 7]}
+                filas={ciud.canales.map((c) => [NOMBRE_CANAL[c.canal] ?? c.canal, fmt(c.n), fmt(c.trato, 2), fmt(c.d_trato, 2), `${fmt(c.bajo, 1)} %`, `${fmt(c.d_bajo, 1)} %`, `${fmt(c.nores, 1)} %`, `${fmt(c.d_nores, 1)} %`])} />}
+            >
+              <ul className="divide-y divide-[#E6E6E6]">
+                {ciud.canales.map((c) => (
+                  <li key={c.canal} className="py-3">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="font-semibold">{NOMBRE_CANAL[c.canal] ?? c.canal}</p>
+                      <p className="text-xs text-[#5F5F5F]">{fmt(c.n)} respuestas{c.n < 30 ? " · pocas para concluir" : ""}</p>
+                    </div>
+                    <div className="mt-1 grid grid-cols-3 gap-3 text-sm">
+                      <Comparado pocas={c.n < 30} etiqueta="Trato (1–5)" valor={c.trato} distrito={c.d_trato} decimales={2} mejorSiSube />
+                      <Comparado pocas={c.n < 30} etiqueta="Trato 1–3" valor={c.bajo} distrito={c.d_bajo} sufijo=" %" />
+                      <Comparado pocas={c.n < 30} etiqueta="No resuelto" valor={c.nores} distrito={c.d_nores} sufijo=" %" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Figura>
+            <Figura
+              titulo="Por qué no se resolvió"
+              real
+              lectura={totalRazones ? <>{fmt(totalRazones)} personas dijeron por qué su trámite no se resolvió. Son situaciones para practicar con Lucero.</> : "Nadie ha reportado un trámite sin resolver en las encuestas."}
+              tabla={totalRazones ? <Tabla cabeza={["Razón", "Respuestas", "%"]} numericas={[1, 2]} filas={ciud.razones.map((r) => [r.razon, fmt(r.n), `${fmt(pct(r.n, totalRazones), 0)} %`])} /> : undefined}
+            >
+              {totalRazones > 0 && (
+                <ul className="space-y-2.5">
+                  {ciud.razones.map((r, i) => (
+                    <li key={r.razon} className="text-sm">
+                      <div className="mb-1 flex justify-between gap-3"><span>{r.razon}</span><span className="tabular-nums text-[#5F5F5F]">{fmt(pct(r.n, totalRazones), 0)} %</span></div>
+                      <BarraH valor={pct(r.n, totalRazones)} max={100} color={i === 0 ? "#C8102E" : "#4A4A4A"}
+                        tooltip={<>{r.razon}: {fmt(r.n)} de {fmt(totalRazones)}</>} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Figura>
+          </section>
+        )}
+
         {calif.length > 0 && (
           <section className="mt-4">
             <Figura
@@ -160,5 +210,42 @@ export default async function Entidad({
         )}
       </div>
     </main>
+  );
+}
+
+const NOMBRE_CANAL: Record<string, string> = { presencial: "Presencial", telefonico: "Telefónico", virtual: "Virtual", territorial: "Territorial" };
+
+/** Valor de la entidad frente al Distrito, con flecha y color según si está mejor o peor. */
+function Comparado({ etiqueta, valor, distrito, sufijo = "", decimales = 1, mejorSiSube = false, pocas = false }: {
+  etiqueta: string; valor: number | null; distrito: number | null; sufijo?: string; decimales?: number; mejorSiSube?: boolean; pocas?: boolean;
+}) {
+  if (valor === null) {
+    return (
+      <div>
+        <p className="text-xs text-[#5F5F5F]">{etiqueta}</p>
+        <p className="text-xs text-[#5F5F5F]">No se pregunta en este canal</p>
+      </div>
+    );
+  }
+  if (pocas) {
+    return (
+      <div>
+        <p className="text-xs text-[#5F5F5F]">{etiqueta}</p>
+        <p className="font-bold tabular-nums">{fmt(valor, decimales)}{sufijo}</p>
+        <p className="text-xs text-[#5F5F5F]">Distrito {fmt(distrito, decimales)}{sufijo}</p>
+      </div>
+    );
+  }
+  const dif = distrito !== null ? valor - distrito : null;
+  const umbral = decimales === 2 ? 0.05 : 0.5;
+  const estado = dif === null || Math.abs(dif) < umbral ? "igual" : (dif > 0) === mejorSiSube ? "mejor" : "peor";
+  return (
+    <div>
+      <p className="text-xs text-[#5F5F5F]">{etiqueta}</p>
+      <p className="font-bold tabular-nums">{fmt(valor, decimales)}{sufijo}</p>
+      <p className={`text-xs ${estado === "mejor" ? "text-[#006C10]" : estado === "peor" ? "text-[#C8102E]" : "text-[#5F5F5F]"}`}>
+        {estado === "igual" ? "igual que el " : estado === "mejor" ? "mejor que el " : "peor que el "}Distrito {fmt(distrito, decimales)}{sufijo}
+      </p>
+    </div>
   );
 }

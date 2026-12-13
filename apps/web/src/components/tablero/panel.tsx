@@ -7,13 +7,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { diagnosticoEntidad, type EstadoMeta } from "@/lib/diagnostico";
 import type { DatosTablero } from "@/lib/tablero-datos";
-import type { MetaReto } from "@/lib/tablero";
+import type { MetaReto, PilotoControl, Tendencias } from "@/lib/tablero";
 import { fechaHora } from "@/lib/formato";
 import { BarrasH, ColumnasSemana, LineaAcumulada, LineasMes, MapaCalor } from "./graficos";
 import { LoQueDicen } from "./lo-que-dicen";
+import { PilotoVsControl } from "./piloto-control";
 import { filasMetas, TablaMetas } from "./metas";
 import { MultiSelect } from "./multiselect";
 import { fmt, MESES, NOMBRE_CANAL, NOMBRE_MODALIDAD, NOMBRE_TIPO, pct, T } from "./tema";
+import { Tarjeta } from "./tarjeta";
 import { ProveedorTip, useTip } from "./tip";
 
 // ---------- Filtros ----------
@@ -61,7 +63,7 @@ const alternar = <V,>(xs: V[], v: V) => (xs.includes(v) ? xs.filter((x) => x !==
 
 // ---------- Componente ----------
 
-type PropsPanel = { datos: DatosTablero; metas: MetaReto[] | null; anios: number[]; inicial: Record<string, string | undefined> };
+type PropsPanel = { datos: DatosTablero; metas: MetaReto[] | null; pilotoControl: PilotoControl; tendencias: Tendencias; anios: number[]; inicial: Record<string, string | undefined> };
 
 export function PanelSecretaria(props: PropsPanel) {
   return (
@@ -73,7 +75,7 @@ export function PanelSecretaria(props: PropsPanel) {
 
 type Pestana = "resumen" | "entidades" | "formacion" | "ciudadania";
 
-function Panel({ datos: D, metas, anios, inicial }: PropsPanel) {
+function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: PropsPanel) {
   const router = useRouter();
   const [f, setF] = useState<Filtros>(() => leerURL(inicial));
   const [tab, setTab] = useState<Pestana>((inicial.vista as Pestana) || "resumen");
@@ -247,7 +249,32 @@ function Panel({ datos: D, metas, anios, inicial }: PropsPanel) {
     const peores = [...porEnt.entries()].filter(([, v]) => v.n >= 30)
       .map(([k, v]) => ({ nombre: k.split("|")[0], ...v, pct: pct(v.nores, v.n) }))
       .sort((a, b) => b.pct - a.pct).slice(0, 8);
-    return { porCanal: [...porCanal.entries()].sort((a, b) => b[1].n - a[1].n), peores };
+    // Razones de "no resuelto" (mismos filtros de sector, entidad y canal)
+    const razon = new Map<number, number>();
+    const razonEnt = new Map<number, Map<number, number>>();
+    for (const [ei, canal, ri, n] of D.razones) {
+      if ((f.sectores.length || ents.size) && ei < 0) continue;
+      if (f.sectores.length && !f.sectores.includes(D.entidades[ei].sector)) continue;
+      if (ents.size && !ents.has(ei)) continue;
+      if (canalesSel.length && !canalesSel.includes(canal)) continue;
+      razon.set(ri, (razon.get(ri) ?? 0) + n);
+      if (ei >= 0) {
+        const m = razonEnt.get(ei) ?? new Map<number, number>();
+        m.set(ri, (m.get(ri) ?? 0) + n);
+        razonEnt.set(ei, m);
+      }
+    }
+    const totalRazones = [...razon.values()].reduce((a, b) => a + b, 0);
+    const razones = [...razon.entries()].sort((a, b) => b[1] - a[1]).map(([ri, n]) => ({ razon: D.razonesNombres[ri], n, pct: pct(n, totalRazones) }));
+    const razonPorEntidad = [...razonEnt.entries()]
+      .map(([ei, m]) => {
+        const total = [...m.values()].reduce((a, b) => a + b, 0);
+        const [ri, n] = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+        return { nombre: D.entidades[ei].nombre, total, razon: D.razonesNombres[ri], pct: pct(n, total) };
+      })
+      .filter((x) => x.total >= 10)
+      .sort((a, b) => b.total - a.total);
+    return { porCanal: [...porCanal.entries()].sort((a, b) => b[1].n - a[1].n), peores, razones, totalRazones, razonPorEntidad };
   }, [D, f.sectores, f.entidades, f.canales, idxEntidad]);
 
   // ---- Chips de filtros activos ----
@@ -541,12 +568,13 @@ function Panel({ datos: D, metas, anios, inicial }: PropsPanel) {
           <div className="mt-6 space-y-4">
             <Tarjeta titulo={`Metas del piloto: real vs. meta · ${D.anio}`} sim={sim} tabla={metas ? filasMetas(metas) : undefined}
               lectura="Todo el Distrito; no aplica los filtros de arriba. Pasa el mouse por una fila para ver cómo se calcula.">
-              {metas ? <TablaMetas metas={metas} /> : (
+              {metas ? <TablaMetas metas={metas} tendencias={tendencias} /> : (
                 <p className="rounded-2xl border border-dashed border-[#C8102E] p-4 text-sm">
                   Falta la migración de indicadores. Corre <code className="font-mono">docker compose exec -T db psql -U confia -d confia &lt; db/007_indicadores.sql</code> y recarga.
                 </p>
               )}
             </Tarjeta>
+            <PilotoVsControl datos={pilotoControl} />
             <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-[#5F5F5F]">Con los filtros de arriba</p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Indicador titulo="Uso activo mensual" valor={pct(k.activos, k.acceso)} meta={45} detalle={`${fmt(k.activos)} de ${fmt(k.acceso)} con acceso (entidades piloto)`} />
@@ -582,6 +610,33 @@ function Panel({ datos: D, metas, anios, inicial }: PropsPanel) {
                   }))} />
               </Tarjeta>
             </div>
+            <Tarjeta titulo="Lo que dice la ciudadanía: por qué no se resolvió" real
+              lectura={<>Razón que da la persona cuando su trámite no se resolvió ({fmt(lineaBase.totalRazones)} respuestas con razón). Aplican los filtros de sector, entidad y canal. Estas situaciones son la materia prima de los casos de práctica de Lucero.</>}
+              tabla={[["Entidad", "Respuestas con razón", "Razón más frecuente", "% de sus razones"], ...lineaBase.razonPorEntidad.map((x) => [x.nombre, fmt(x.total), x.razon, `${fmt(x.pct, 0)} %`])]}>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div>
+                  <h4 className="mb-1 text-sm font-semibold">Razones</h4>
+                  <BarrasH anchoEtiqueta="68%" max={100}
+                    items={lineaBase.razones.map((x, i) => ({
+                      clave: x.razon, etiqueta: x.razon, valor: x.pct, texto: `${fmt(x.pct, 0)} %`, color: i === 0 ? T.rojo : T.grisDato,
+                      tip: <>{x.razon}<br />{fmt(x.n)} respuestas · {fmt(x.pct, 1)} %</>,
+                    }))} />
+                </div>
+                <div>
+                  <h4 className="mb-1 text-sm font-semibold">Razón principal por entidad (≥ 10 respuestas)</h4>
+                  {lineaBase.razonPorEntidad.length ? (
+                    <ul className="max-h-80 divide-y divide-[#E6E6E6] overflow-auto text-sm">
+                      {lineaBase.razonPorEntidad.slice(0, 12).map((x) => (
+                        <li key={x.nombre} className="py-2">
+                          <p className="font-medium leading-snug">{x.nombre}</p>
+                          <p className="text-xs text-[#5F5F5F]">{x.razon} · {fmt(x.pct, 0)} % de {fmt(x.total)}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="text-sm text-[#5F5F5F]">Ninguna entidad con 10 o más respuestas en esta selección.</p>}
+                </div>
+              </div>
+            </Tarjeta>
           </div>
         )}
 
@@ -634,45 +689,6 @@ export function Estado({ estado }: { estado: EstadoMeta }) {
       </svg>
       {e.texto}
     </span>
-  );
-}
-
-function Tarjeta({ titulo, lectura, sim, real, tabla, children }: {
-  titulo: string; lectura?: React.ReactNode; sim?: boolean; real?: boolean; tabla?: string[][]; children: React.ReactNode;
-}) {
-  const [verTabla, setVerTabla] = useState(false);
-  return (
-    <section className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold">{titulo}</h3>
-          {lectura && <p className="mt-0.5 text-sm text-[#5F5F5F]">{lectura}</p>}
-        </div>
-        <div className="flex items-center gap-2">
-          {sim && <span className="rounded-full border border-dashed border-[#5F5F5F] px-2 py-0.5 text-[11px] text-[#5F5F5F]">simulado</span>}
-          {real && <span className="rounded-full border border-[#006C10] px-2 py-0.5 text-[11px] font-medium text-[#006C10]">✓ datos reales</span>}
-          {tabla && (
-            <button type="button" onClick={() => setVerTabla((v) => !v)} className="rounded-full border border-[#E6E6E6] px-2.5 py-0.5 text-[11px] text-[#5F5F5F] hover:border-[#1D1D1B] hover:text-[#1D1D1B]">
-              {verTabla ? "Ver gráfico" : "Ver tabla"}
-            </button>
-          )}
-        </div>
-      </div>
-      {verTabla && tabla ? (
-        <div className="max-h-96 overflow-auto">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-white text-left text-xs text-[#5F5F5F]">
-              <tr>{tabla[0].map((c, i) => <th key={i} className={`py-1.5 pr-3 font-medium ${i ? "text-right" : ""}`}>{c}</th>)}</tr>
-            </thead>
-            <tbody>
-              {tabla.slice(1).map((r, j) => (
-                <tr key={j} className="border-t border-[#E6E6E6]">{r.map((c, i) => <td key={i} className={`py-1.5 pr-3 ${i ? "text-right tabular-nums" : ""}`}>{c}</td>)}</tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : children}
-    </section>
   );
 }
 
