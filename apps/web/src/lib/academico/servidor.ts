@@ -307,7 +307,7 @@ export async function enviarDiagnostico(personaId: string, envio: EnvioDiagnosti
 }
 
 // ---------- Ruta ----------
-export type RutaGuardada = { id: string; estado: string; snapshot: Ruta & { prioridades: { familia: string; P: number; S: number | null }[] }; eleccion: Record<string, string> | null; creada_en: string };
+export type RutaGuardada = { id: string; estado: string; snapshot: Ruta & { prioridades: { familia: string; P: number; S: number | null }[]; ciudadanoUsado?: string[] }; eleccion: Record<string, string> | null; creada_en: string };
 
 export async function rutaVigente(personaId: string): Promise<RutaGuardada | null> {
   const [r] = await rows<RutaGuardada>(
