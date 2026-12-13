@@ -4,10 +4,12 @@ from . import prompts
 from .cliente import MODELO, PROVEEDOR, RespuestaRechazada, estructurado
 from .esquemas import (
     AnalisisFeedback,
+    CasoDesdeEncuesta,
     InformeEntidad,
     Newsletter,
     ResumenCalificacion,
     SolicitudCaso,
+    SolicitudCasoEncuesta,
     SolicitudFeedbackSesion,
     SolicitudInforme,
     SolicitudNewsletter,
@@ -71,13 +73,45 @@ def _problema_caso(turno: TurnoLucero) -> str | None:
         return None
     if turno.caso is None:
         return "listo = true pero sin caso"
-    opciones = turno.caso.opciones
-    if len(opciones) != 3:
-        return f"tiene {len(opciones)} opciones y deben ser 3"
-    mejores = sum(o.es_mejor for o in opciones)
+    return _problema_opciones(turno.caso)
+
+
+def _problema_opciones(caso) -> str | None:
+    if len(caso.opciones) != 3:
+        return f"tiene {len(caso.opciones)} opciones y deben ser 3"
+    mejores = sum(o.es_mejor for o in caso.opciones)
     if mejores != 1:
         return f"tiene {mejores} opciones marcadas como mejores y debe ser 1"
     return None
+
+
+@app.post("/caso/desde-encuesta", response_model=CasoDesdeEncuesta)
+def caso_desde_encuesta(sol: SolicitudCasoEncuesta):
+    """Convierte lo que escribió una persona en la encuesta ciudadana en un caso de práctica (o lo descarta)."""
+    partes = [f"Canal: {sol.canal}"]
+    if sol.entidad:
+        partes.append(f"Entidad: {sol.entidad}")
+    if sol.tramite:
+        partes.append(f"Trámite: {sol.tramite}")
+    if sol.razon:
+        partes.append(f"Razón que marcó: {sol.razon}")
+    if sol.poblacion:
+        partes.append(f"Datos de la persona: {sol.poblacion}")
+    mensajes = [{"role": "user", "content": "\n".join(partes) + f"\n\nLo que escribió:\n{sol.texto}"}]
+    r = estructurado(prompts.CASO_ENCUESTA, mensajes, CasoDesdeEncuesta)
+    if not r.util:
+        r.caso = None
+        return r
+    problema = "util = true pero sin caso" if r.caso is None else _problema_opciones(r.caso)
+    if problema:
+        mensajes[0]["content"] += f"\n\n[Nota: el caso anterior era inválido ({problema}). Corrígelo.]"
+        r = estructurado(prompts.CASO_ENCUESTA, mensajes, CasoDesdeEncuesta)
+        problema = None if not r.util else ("util = true pero sin caso" if r.caso is None else _problema_opciones(r.caso))
+        if problema:
+            raise HTTPException(502, f"Lucero armó un caso inválido: {problema}")
+        if not r.util:
+            r.caso = None
+    return r
 
 
 @app.post("/calificacion/resumen", response_model=ResumenCalificacion)
