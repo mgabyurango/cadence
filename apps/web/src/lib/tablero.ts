@@ -334,3 +334,33 @@ export async function trayectoria(personaId: string) {
 }
 
 export { diagnosticoEntidad, type EstadoMeta } from "@/lib/diagnostico";
+
+export type MetaReto = {
+  orden: number;
+  indicador: string;
+  nombre: string;
+  unidad: string;
+  sentido: "subir" | "bajar";
+  valor: number | null;
+  linea_base: number | null;
+  meta: number | null;
+  cumple: boolean | null;
+  cambio_pct: number | null;
+  n: number | null;
+  periodo: string;
+  fuente_valor: "real" | "simulado" | "sin datos";
+  fuente_base: string;
+  nota: string;
+};
+
+/** Meta vs. real de los indicadores del reto (analytics.indicadores, db/007). null si falta la migración. */
+export async function metasReto(anio: number): Promise<MetaReto[] | null> {
+  const [{ ok }] = await rows<{ ok: boolean }>("SELECT to_regprocedure('analytics.indicadores(integer)') IS NOT NULL AS ok");
+  if (!ok) return null;
+  return rows<MetaReto>(
+    `SELECT orden, indicador, nombre, unidad, sentido, valor::float, linea_base::float, meta::float, cumple,
+            cambio_pct::float, n, periodo, fuente_valor, fuente_base, nota
+     FROM analytics.indicadores($1) ORDER BY orden`,
+    [anio],
+  );
+}
