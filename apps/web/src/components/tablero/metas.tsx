@@ -1,0 +1,149 @@
+"use client";
+
+// Meta vs. real de los indicadores del reto (analytics.indicadores, db/007_indicadores.sql).
+// Cada fila: gráfico de bala (barra = real, línea punteada = meta, marca gris = línea base),
+// estado con ícono + texto y de dónde sale el número.
+
+import type { MetaReto } from "@/lib/tablero";
+import { fmt, T } from "./tema";
+import { useTip } from "./tip";
+
+const esPct = (m: MetaReto) => m.unidad === "%";
+
+export function valorConUnidad(v: number | null, m: MetaReto): string {
+  if (v === null) return "—";
+  if (esPct(m)) return `${fmt(v, 1)} %`;
+  if (m.unidad === "casos") return fmt(v);
+  return fmt(v, 2);
+}
+
+/** Cuánto falta para la meta, en palabras. */
+export function brecha(m: MetaReto): string {
+  if (m.valor === null) return "Sin datos todavía";
+  if (m.meta === null) return m.cambio_pct === null ? "Sin meta" : `Cambio ${m.cambio_pct > 0 ? "+" : ""}${fmt(m.cambio_pct, 1)} % (fórmula del reto)`;
+  if (m.cumple) return "Cumple la meta";
+  const d = Math.abs(m.meta - m.valor);
+  const u = esPct(m) ? " pts" : m.unidad === "casos" ? " casos" : "";
+  const cuanto = esPct(m) || m.unidad !== "casos" ? fmt(d, 1) : fmt(d);
+  return m.sentido === "subir" ? `Faltan ${cuanto}${u}` : `Falta bajar ${cuanto}${u}`;
+}
+
+function escala(m: MetaReto): [number, number] {
+  if (m.unidad === "puntos (1–5)") return [1, 5];
+  const max = Math.max(m.valor ?? 0, m.linea_base ?? 0, m.meta ?? 0);
+  if (m.unidad === "casos") return [0, Math.max(10, max * 1.1)];
+  const tope = Math.max(10, max * 1.25);
+  return [0, tope > 80 ? 100 : Math.ceil(tope / 5) * 5];
+}
+
+function Bala({ m }: { m: MetaReto }) {
+  const [a, b] = escala(m);
+  const x = (v: number) => `${Math.min(100, Math.max(0, ((v - a) / (b - a)) * 100))}%`;
+  return (
+    <div className="relative h-4 w-full min-w-40" aria-hidden>
+      <div className="absolute inset-y-1 left-0 right-0 rounded-full bg-[#F5F5F2]" />
+      {m.valor !== null && (
+        <div className="absolute inset-y-1 left-0 rounded-full" style={{ width: x(m.valor), background: m.cumple ? T.estado.cumple : T.rojo }} />
+      )}
+      {m.linea_base !== null && (
+        <div className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-[#5F5F5F]" style={{ left: x(m.linea_base) }} />
+      )}
+      {m.meta !== null && (
+        <div className="absolute -inset-y-0.5 -translate-x-1/2 border-l-2 border-dashed border-[#1D1D1B]" style={{ left: x(m.meta) }} />
+      )}
+    </div>
+  );
+}
+
+function EstadoMeta({ m }: { m: MetaReto }) {
+  const tipo = m.valor === null || m.cumple === null ? "neutro" : m.cumple ? "cumple" : "falta";
+  const color = tipo === "cumple" ? T.estado.cumple : tipo === "falta" ? T.estado.riesgo : "#BDBDBD";
+  const icono = tipo === "cumple" ? "M3 6.5l2 2L9 4" : tipo === "falta" ? "M6 3v3.5M6 8.6v.1" : "M3.5 6h5";
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#1D1D1B]">
+      <svg viewBox="0 0 12 12" className="size-3.5 shrink-0" aria-hidden>
+        <circle cx="6" cy="6" r="6" fill={color} />
+        <path d={icono} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+      {brecha(m)}
+    </span>
+  );
+}
+
+function Fuente({ f }: { f: MetaReto["fuente_valor"] }) {
+  if (f === "simulado") return <span className="rounded-full border border-dashed border-[#5F5F5F] px-2 py-0.5 text-[11px] text-[#5F5F5F]">simulado</span>;
+  if (f === "real") return <span className="rounded-full border border-[#006C10] px-2 py-0.5 text-[11px] font-medium text-[#006C10]">✓ real</span>;
+  return <span className="text-[11px] text-[#5F5F5F]">sin datos</span>;
+}
+
+export function TablaMetas({ metas }: { metas: MetaReto[] }) {
+  const { mostrar, ocultar } = useTip();
+  const cumplen = metas.filter((m) => m.cumple).length;
+  const conMeta = metas.filter((m) => m.meta !== null).length;
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#5F5F5F]">
+        <span className="font-semibold text-[#1D1D1B]">{cumplen} de {conMeta} metas cumplidas</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-5 rounded-full" style={{ background: T.rojo }} />Real</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 border-l-2 border-dashed border-[#1D1D1B]" />Meta del piloto</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-[3px] rounded-full bg-[#5F5F5F]" />Línea base</span>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[760px] text-sm">
+          <thead className="text-left text-xs text-[#5F5F5F]">
+            <tr>
+              <th className="py-2 pr-3 font-medium">Indicador</th>
+              <th className="py-2 pr-3 text-right font-medium">Real</th>
+              <th className="py-2 pr-3 text-right font-medium">Meta</th>
+              <th className="py-2 pr-3 text-right font-medium">Línea base</th>
+              <th className="w-[26%] py-2 pr-3 font-medium">Avance</th>
+              <th className="py-2 pr-3 font-medium">Estado</th>
+              <th className="py-2 font-medium">Fuente</th>
+            </tr>
+          </thead>
+          <tbody>
+            {metas.map((m) => (
+              <tr key={m.indicador} className="border-t border-[#E6E6E6] hover:bg-[#FAFAF8]"
+                onMouseMove={(e) => mostrar(e, (
+                  <>
+                    <b>{m.nombre}</b><br />
+                    {m.nota}<br />
+                    {m.n !== null && <>n = {fmt(m.n)} · </>}periodo {m.periodo}<br />
+                    Línea base: {m.fuente_base}
+                    {m.sentido === "bajar" && <><br />Menos es mejor.</>}
+                  </>
+                ))}
+                onMouseLeave={ocultar}>
+                <td className="min-w-48 py-3 pr-3">
+                  <p className="min-w-44 font-medium">{m.nombre}</p>
+                  <p className="text-xs text-[#5F5F5F]">{m.sentido === "bajar" ? "menos es mejor" : "más es mejor"}{m.n !== null ? ` · n = ${fmt(m.n)}` : ""}</p>
+                </td>
+                <td className="whitespace-nowrap py-3 pr-3 text-right text-base font-bold tabular-nums">{valorConUnidad(m.valor, m)}</td>
+                <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums">{m.meta === null ? "—" : `${m.sentido === "subir" ? "≥" : "≤"} ${valorConUnidad(m.meta, m)}`}</td>
+                <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums text-[#5F5F5F]">{m.linea_base === null ? m.fuente_base : valorConUnidad(m.linea_base, m)}</td>
+                <td className="py-3 pr-3"><Bala m={m} /></td>
+                <td className="py-3 pr-3"><EstadoMeta m={m} /></td>
+                <td className="py-3"><Fuente f={m.fuente_valor} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** Versión en texto plano para "Ver tabla" y exportar. */
+export function filasMetas(metas: MetaReto[]): string[][] {
+  return [
+    ["Indicador", "Real", "Meta", "Línea base", "Estado", "Fuente"],
+    ...metas.map((m) => [
+      m.nombre,
+      valorConUnidad(m.valor, m),
+      m.meta === null ? "—" : valorConUnidad(m.meta, m),
+      m.linea_base === null ? m.fuente_base : valorConUnidad(m.linea_base, m),
+      brecha(m),
+      m.fuente_valor,
+    ]),
+  ];
+}
