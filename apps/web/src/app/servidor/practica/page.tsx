@@ -20,7 +20,7 @@ export default async function Practica() {
       SELECT c.id, c.titulo, c.situacion, c.canal, c.referencia_manual,
              json_agg(json_build_object('id', o.id, 'texto', o.texto, 'es_mejor', o.es_mejor, 'explicacion', o.explicacion) ORDER BY o.id) AS opciones
       FROM core.caso c JOIN core.caso_opcion o ON o.caso_id = c.id
-      WHERE c.estado = 'publicado'
+      WHERE c.estado = 'publicado' AND c.uso IS DISTINCT FROM 'leccion' -- los casos de lecciones se juegan dentro de su lección
       GROUP BY c.id ORDER BY c.id LIMIT 5`),
   ]);
 

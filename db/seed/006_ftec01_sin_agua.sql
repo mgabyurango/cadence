@@ -1,7 +1,7 @@
 -- F-TEC-01 «Conoce tu Distrito»: las 8 claves de actuación y la lección ancla «Sin agua» (U2, lección 1).
--- Contenido propuesto por el equipo con base en los documentos del repo; queda EN REVISIÓN hasta que
--- EHS lo valide (D-49, D-51). Las fuentes se verificaron el 13-dic-2026.
--- Se puede correr varias veces: si la lección ya existe, no hace nada.
+-- Contenido propuesto por el equipo con base en los documentos del repo. El equipo lo aprobó el 13-dic-2026
+-- para el piloto; EHS lo sigue validando durante el piloto (D-49, D-51). Las fuentes se verificaron el 13-dic-2026.
+-- Se puede correr varias veces: si la lección ya existe, no la duplica (solo la deja publicada).
 
 INSERT INTO academico.clave (id, curso_id, familia_id, orden, conducta, fuente, fuente_ubicacion, verificado_en) VALUES
  ('F-TEC-01-K1','F-TEC-01','TEC-01',1,'Si no es mi competencia, lo digo de inmediato y oriento a la persona',
@@ -32,7 +32,7 @@ BEGIN
   INSERT INTO academico.leccion (id, curso_id, unidad, orden, titulo, objetivo, minutos, estado)
   VALUES (l, 'F-TEC-01', 2, 1, 'Sin agua',
           'Orientar a la persona hacia la entidad competente, consultando la fuente oficial y explicándole qué estás haciendo.',
-          7, 'en_revision');
+          7, 'publicado');
 
   -- 1. Qué preguntar (plantilla 1 · Decide en la escena)
   INSERT INTO core.caso (origen, canal, titulo, situacion, pregunta, referencia_manual, estado, familia_id, clave_id, nivel, plantilla, uso, verificado_en, eje)
@@ -40,7 +40,7 @@ BEGIN
           'Doña Carmen te encuentra en la jornada del barrio: «Llevo dos días sin agua en la casa y nadie me dice nada».',
           '¿Qué le preguntas primero?',
           'Manual de Competencias Distrital §2.12.5 (Empresa de Acueducto: suspensión y restablecimiento del servicio)',
-          'en_revision','TEC-01','F-TEC-01-K2','reconocer',1,'leccion','2026-12-13','tecnica')
+          'publicado','TEC-01','F-TEC-01-K2','reconocer',1,'leccion','2026-12-13','tecnica')
   RETURNING id INTO c1;
   INSERT INTO core.caso_opcion (caso_id, texto, es_mejor, puntaje, es_grave, consecuencia, explicacion) VALUES
    (c1,'«¿Es solo en su casa o en todo el barrio? ¿Le llegó algún aviso?»',true,3,false,
@@ -59,7 +59,7 @@ BEGIN
           'Es en toda la cuadra, desde hace dos días, y no llegó ningún aviso.',
           '¿Qué entidad atiende la suspensión y el restablecimiento del servicio de agua?',
           'Manual de Competencias Distrital §2.12.5',
-          'en_revision','TEC-01','F-TEC-01-K2','reconocer',6,'leccion','2026-12-13','tecnica')
+          'publicado','TEC-01','F-TEC-01-K2','reconocer',6,'leccion','2026-12-13','tecnica')
   RETURNING id INTO c2;
   INSERT INTO core.caso_opcion (caso_id, texto, es_mejor, puntaje, es_grave, consecuencia, explicacion) VALUES
    (c2,'Empresa de Acueducto y Alcantarillado de Bogotá (EAAB)',true,3,false,
@@ -81,7 +81,7 @@ BEGIN
           'Ya sabes que le corresponde al Acueducto. Antes de decirle a dónde ir, quieres confirmar el canal correcto.',
           '¿Dónde lo confirmas?',
           'Guía de Trámites y Servicios de Bogotá (bogota.gov.co/servicios)',
-          'en_revision','TEC-01','F-TEC-01-K5','reconocer',7,'leccion','2026-12-13','tecnica')
+          'publicado','TEC-01','F-TEC-01-K5','reconocer',7,'leccion','2026-12-13','tecnica')
   RETURNING id INTO c3;
   INSERT INTO core.caso_opcion (caso_id, texto, es_mejor, puntaje, es_grave, consecuencia, explicacion) VALUES
    (c3,'En la Guía de Trámites y Servicios oficial, desde mi celular',true,3,false,
@@ -100,7 +100,7 @@ BEGIN
           'Doña Carmen te mira esperando una respuesta. Tú no atiendes el servicio de agua.',
           '¿Qué le dices?',
           'Ley 1437 de 2011, art. 21 (sustituido por la Ley 1755 de 2015); práctica recomendada por EHS',
-          'en_revision','TEC-01','F-TEC-01-K1','reconocer',3,'leccion','2026-12-13','tecnica')
+          'publicado','TEC-01','F-TEC-01-K1','reconocer',3,'leccion','2026-12-13','tecnica')
   RETURNING id INTO c4;
   INSERT INTO core.caso_opcion (caso_id, texto, es_mejor, puntaje, es_grave, consecuencia, explicacion) VALUES
    (c4,'«Esto lo atiende la Empresa de Acueducto. Deme un momento, estoy consultando en la guía oficial desde mi celular para darle el canal correcto.»',true,3,false,
@@ -122,7 +122,7 @@ BEGIN
           'Un señor llama a la línea de tu entidad: «Hace una semana se apagaron los postes de mi cuadra y está muy oscuro».',
           '¿Qué haces?',
           'Manual de Competencias Distrital §2.12.2 (UAESP: alumbrado público); Ley 1437 de 2011, art. 21',
-          'en_revision','TEC-01','F-TEC-01-K1','vivir',1,'leccion','2026-12-13','tecnica')
+          'publicado','TEC-01','F-TEC-01-K1','vivir',1,'leccion','2026-12-13','tecnica')
   RETURNING id INTO c5;
   INSERT INTO core.caso_opcion (caso_id, texto, es_mejor, puntaje, es_grave, consecuencia, explicacion) VALUES
    (c5,'Le explico que eso lo atiende la UAESP y, mientras sigue en la línea, le confirmo el canal en la guía oficial.',true,3,false,
@@ -148,3 +148,9 @@ BEGIN
    (l,6,'decision','{"etiqueta":"Segunda oportunidad","intro":"Ahora la misma idea, en otro canal."}',c5),
    (l,7,'cierre','{"aprendiste":["Preguntar lo justo para saber qué necesita la persona","Ubicar la entidad competente desde la primera vez","Consultar el canal en la fuente oficial","Orientar de inmediato y contar qué estás haciendo"],"transferencia":"¿Dónde te podría pasar esto?"}',NULL);
 END $$;
+
+-- Bases donde la lección ya se había sembrado en revisión: quedan publicadas para el piloto.
+UPDATE academico.leccion SET estado = 'publicado' WHERE id = 'F-TEC-01-U2-L1' AND estado = 'en_revision';
+UPDATE core.caso c SET estado = 'publicado'
+FROM academico.leccion_paso p
+WHERE p.leccion_id = 'F-TEC-01-U2-L1' AND p.caso_id = c.id AND c.estado = 'en_revision';
