@@ -92,3 +92,38 @@ class Newsletter(BaseModel):
     titulo: str
     cuerpo_markdown: str
     texto_whatsapp: str = Field(description="Versión corta, máximo 700 caracteres, con emojis moderados")
+
+
+# ---------- Informe motivacional por entidad ----------
+class SolicitudInforme(BaseModel):
+    entidad: str
+    anio: int
+    metricas: dict = Field(description="Hechos calculados por la plataforma para esta entidad, con su comparación distrital")
+
+
+class Logro(BaseModel):
+    titulo: str = Field(description="Frase corta y celebratoria, máximo 8 palabras")
+    detalle: str = Field(description="1-2 frases: qué lograron y por qué importa para la ciudadanía. Una cifra como máximo")
+
+
+class Oportunidad(BaseModel):
+    titulo: str = Field(description="Frase corta en positivo (lo que pueden ganar), máximo 8 palabras")
+    detalle: str = Field(description="1-2 frases: el hallazgo y por qué vale la pena")
+    accion: str = Field(description="Una acción concreta y pequeña para las próximas 2 semanas")
+
+
+class DatoDestacado(BaseModel):
+    cifra: str = Field(description="La cifra tal como aparece en los datos, ej. '37' o '8,8 %'")
+    texto: str = Field(description="Qué significa en una frase corta")
+
+
+class InformeEntidad(BaseModel):
+    asunto: str = Field(description="Asunto del correo, cálido y específico, máximo 70 caracteres")
+    titular: str = Field(description="Una frase que resume el momento de la entidad, en tono motivador")
+    saludo: str = Field(description="1-2 frases dirigidas al equipo de la entidad")
+    dato_destacado: DatoDestacado
+    logros: list[Logro] = Field(description="2 o 3 logros reales según los datos")
+    oportunidades: list[Oportunidad] = Field(description="2 o 3 oportunidades de mejora, con acción concreta")
+    proximo_paso: str = Field(description="La acción más importante de todas, en una frase con verbo en imperativo amable")
+    cierre: str = Field(description="1-2 frases de cierre que reconozcan el trabajo de quienes atienden a la ciudadanía")
+    texto_whatsapp: str = Field(description="Versión corta para WhatsApp, máximo 600 caracteres, emojis moderados")

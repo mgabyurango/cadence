@@ -13,6 +13,7 @@ Objetivo de la demo: mostrar el ciclo completo del reto (se entrena → ve su tr
 | `/secretaria` | ✅ Tablero interactivo con paleta Bogotá (`components/tablero/`): filtros combinables de persona (sector, entidad, canal, vinculación, experiencia) y de sesión (modalidad, ciclo, temática, meses), clic en gráficos para filtrar, filtros en la URL para compartir la vista, pestañas Resumen / Entidades / Formación / Ciudadanía, "Ver tabla" en cada gráfico. Los datos llegan compactos (`lib/tablero-datos.ts`) y se agregan en el navegador |
 | `/secretaria/personas` y `/secretaria/personas/[id]` | ✅ Seguimiento: a un paso, listos sin emitir, 1 sesión, certificados; trayectoria de cada persona |
 | `/entidad/[id]` | ✅ Vista de entidad (el enlace solo ve la suya): a quién invitar, listos, asistencias, QR agregado n ≥ 5 |
+| `/entidad/[id]` → ✨ Informe y `/secretaria/informes` | ✅ Informe motivador por entidad redactado por IA (logros, oportunidades, próximo paso), envío individual o masivo a enlaces (Graph o en cola), copiar / WhatsApp / descargar |
 | `/servidor/perfil` | ✅ Trayectoria propia ("Tienes 2 acciones completas y te falta 1"); falta lo de Persona 2 |
 | `services/ai` | Lucero relato → caso (probado con Claude: pregunta, luego arma el caso con 3 opciones y referencia al Manual), resumen de calificación, análisis de feedback, newsletter |
 | `apps/web` | Next.js con `/secretaria` (línea base real), `/servidor/practica` (casos de la base) y páginas vacías con su lista de pendientes |

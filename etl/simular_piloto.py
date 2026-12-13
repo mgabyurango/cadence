@@ -173,7 +173,18 @@ def main():
                 perfiles.append({"id": pid, "entidad": eid, "canal": canal, "compromiso": compromiso,
                                  "arranque": arranque, "inicio": inicio_atencion,
                                  "habilidad": R.gauss(0, 1)})
+        # Un enlace por entidad (quien recibe el informe). No atiende a la ciudadanía: no cuenta en la planta.
+        enlaces = []
+        for eid, nombre, _ in entidades:
+            n += 1
+            pid = hashlib.md5(f"simulado-enlace:{eid}".encode()).hexdigest()
+            pid = f"{pid[:8]}-{pid[8:12]}-4{pid[13:16]}-a{pid[17:20]}-{pid[20:32]}"
+            personas.append((pid, hashlib.sha256(f"simulado-enlace:{eid}".encode()).digest(),
+                             f"{R.choice(NOMBRES)} {R.choice(APELLIDOS)} (enlace)", f"sim-enlace-{eid}@demo.confia", None))
+            enlaces.append((pid, "enlace_entidad", eid))
+            vinculaciones.append((pid, eid, "servidor_publico", "backoffice", False, date(2024, 1, 15), "simulado"))
         copiar(cur, "persona", ["id", "documento_hash", "nombre_mostrar", "correo", "fecha_inicio_atencion"], personas)
+        copiar(cur, "rol_usuario", ["persona_id", "rol", "entidad_id"], enlaces)
         copiar(cur, "vinculacion", ["persona_id", "entidad_id", "tipo", "canal", "atiende_ciudadania", "desde", "fuente"], vinculaciones)
 
         # Daniela: persona demo real del login

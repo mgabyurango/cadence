@@ -82,7 +82,12 @@ export async function usuarioActual(): Promise<Usuario | null> {
      LEFT JOIN LATERAL (
        SELECT entidad_id, canal FROM core.vinculacion
        WHERE persona_id = p.id AND hasta IS NULL ORDER BY desde DESC LIMIT 1) v ON true
-     LEFT JOIN core.entidad e ON e.id = v.entidad_id
+     -- Alcance del rol (el enlace ve su entidad aunque no atienda a la ciudadanía)
+     LEFT JOIN LATERAL (
+       SELECT entidad_id FROM core.rol_usuario
+       WHERE persona_id = p.id AND rol = s.rol AND entidad_id IS NOT NULL LIMIT 1) r ON true
+     LEFT JOIN core.entidad e ON e.id = CASE WHEN s.rol = 'enlace_entidad' THEN coalesce(r.entidad_id, v.entidad_id)
+                                             ELSE coalesce(v.entidad_id, r.entidad_id) END
      WHERE s.token_hash = $1 AND s.expira_en > now() AND p.anonimizado_en IS NULL`,
     [sha256(token)],
   );
