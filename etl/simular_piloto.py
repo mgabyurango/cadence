@@ -50,6 +50,50 @@ APELLIDOS = ("Rodríguez Gómez González Martínez García López Hernández S�
              "Peña Quintero Urango Mejía Ospina Restrepo Jiménez Ríos Parra Salazar Arango Bermúdez "
              "Cifuentes Guerrero Beltrán Forero Garzón Acosta Velásquez Medina Cortés Niño Barrera").split()
 
+# Comentarios SIMULADOS del feedback de sesión (qué mejorar / qué aplicaré). Salen de un generador aparte
+# (RC) para no mover el resto de la simulación. Cada tema tiene variantes para que la IA tenga qué agrupar.
+RC = random.Random(2027)
+MEJORAR = {
+    "teorica": ["Muy teórica, faltó practicar con casos reales.", "Más casos prácticos y menos diapositivas.",
+                "Quisiera ensayar situaciones difíciles, no solo escuchar.", "Faltó un role play de un ciudadano molesto."],
+    "larga": ["Demasiado larga para un día de atención.", "Dos horas es mucho; mejor dos sesiones cortas.",
+              "Al final ya nadie estaba poniendo atención por lo larga."],
+    "horario": ["El horario choca con la hora pico del punto de atención.", "Que no sea a las 8 a. m., es cuando más gente llega.",
+                "Nos toca dejar la ventanilla sola para asistir."],
+    "teams": ["Se cortaba el audio en Teams.", "Casi todos con la cámara apagada, poca interacción.",
+              "Faltó tiempo para responder las preguntas del chat."],
+    "moodle": ["Los videos son muy largos; mejor cápsulas cortas.", "En Moodle no hay a quién preguntarle las dudas.",
+               "La plataforma se cae y se pierde el avance."],
+    "salon": ["El salón era pequeño y hacía calor.", "Arrancó tarde y tuvimos que salir antes para volver al punto."],
+    "poblaciones": ["Más ejemplos de atención a personas con discapacidad.", "Faltó cómo atender a migrantes venezolanos.",
+                    "Me gustaría ver casos con personas mayores y lenguaje claro."],
+    "material": ["Sería útil un material corto para tener en el puesto.", "Compartir las diapositivas después de la sesión."],
+    "confia": ["El flyer para llevar sirvió, pero el QR no abrió en mi celular.", "Lucero ayuda, pero quisiera casos de mi propia entidad.",
+               "Me gustaría que el recordatorio llegara por WhatsApp y no por correo."],
+}
+APLICARE = [
+    "Voy a confirmar que la persona entendió antes de cerrar la atención.", "Explicar los trámites en pasos cortos.",
+    "Respirar y validar la emoción antes de responder a alguien molesto.", "Quitar las siglas de mis respuestas escritas.",
+    "Revisar la oferta distrital antes de decir que no es con nosotros.", "Hablar de frente y despacio con personas mayores.",
+    "Usar el protocolo de lenguaje claro en los correos.", "Preguntar el nombre y usarlo durante la atención.",
+    "Tomar pausas cortas cuando la fila está muy pesada.", "Ofrecer el canal virtual a quien no puede volver al punto.",
+]
+
+
+def comentarios(s, sat, confia):
+    """(que_aplicare, que_mejorar) simulados según la modalidad, la satisfacción y si ya había piloto."""
+    temas = ["poblaciones", "material", "horario"]
+    if sat <= 3:
+        temas += ["teorica", "teorica", "larga"]
+    temas += {"virtual_sincronica": ["teams", "teams"], "virtual_asincronica": ["moodle", "moodle", "larga"],
+              "presencial": ["salon", "teorica"]}[s["modalidad"]]
+    if confia:
+        temas += ["confia"]
+    mejorar = RC.choice(MEJORAR[RC.choice(temas)]) if RC.random() < (0.6 if sat <= 3 else 0.35) else None
+    aplicare = RC.choice(APLICARE) if RC.random() < 0.45 else None
+    return aplicare, mejorar
+
+
 APRENDIZAJES = [
     "Ahora explico el trámite en pasos cortos y confirmo que la persona entendió.",
     "Uso el protocolo de persona mayor: hablo de frente y despacio.",
@@ -280,12 +324,12 @@ def main():
                 base = 4.1 + s["calidad"] + (0.2 if confia else 0)
                 sat = max(1, min(5, round(R.gauss(base, 0.7))))
                 uti = max(1, min(5, round(R.gauss(base - 0.1, 0.8))))
-                feedback.append((sid, p, sat, uti, s["inicio"] + timedelta(hours=3)))
+                feedback.append((sid, p, sat, uti, *comentarios(s, sat, confia), s["inicio"] + timedelta(hours=3)))
             if s["dia"] <= HOY - timedelta(days=90) and s["anio"] == 2026 and R.random() < 0.35:
                 identifica = R.random() < (0.58 + 0.08 * (s["curso_id"] % 3))
                 recordacion.append((p, sid, R.choice(APRENDIZAJES) if identifica else "No recuerdo bien.", identifica,
                                     s["inicio"] + timedelta(days=90)))
-        copiar(cur, "feedback_sesion", ["sesion_id", "persona_id", "satisfaccion", "utilidad", "en"], feedback)
+        copiar(cur, "feedback_sesion", ["sesion_id", "persona_id", "satisfaccion", "utilidad", "que_aplicare", "que_mejorar", "en"], feedback)
         copiar(cur, "recordacion_respuesta", ["persona_id", "sesion_id", "aprendizaje_texto", "identifica_aprendizaje", "en"], recordacion)
 
         # ---------- piloto Confía: actividad y QR ciudadano ----------
