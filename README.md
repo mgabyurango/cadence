@@ -52,6 +52,23 @@ docker compose exec -T db psql -U confia -d confia < db/004_casos_lucero.sql
 
 Sin Docker: cualquier PostgreSQL 15+ sirve. Aplica `db/001_schema.sql`, `db/003_analytics.sql` y `db/seed/001_catalogos.sql` (`002_vector.sql` es opcional y requiere pgvector).
 
+## Desplegar en Railway
+
+Tres servicios en un proyecto: **Postgres**, **ai** (`services/ai`, Dockerfile) y **web** (`apps/web`, Dockerfile).
+
+| Servicio | Variables |
+|---|---|
+| ai | `ANTHROPIC_API_KEY` (la pones tú en el panel; nunca en el repo) |
+| web | `DATABASE_URL=${{Postgres.DATABASE_URL}}` · `AI_SERVICE_URL=http://${{ai.RAILWAY_PRIVATE_DOMAIN}}:8000` (con `PORT=8000` en ai) · `APP_URL=https://<dominio público de web>` |
+
+La base se prepara una vez desde tu computador con la URL pública de Postgres:
+
+```bash
+PYTHON=.venv/bin/python scripts/preparar-base.sh "postgresql://…"   # migraciones, encuestas, usuarios, simulación y casos
+```
+
+Crea los usuarios con **claves nuevas** (se muestran una sola vez): en una URL pública no uses las claves de demo de este README. `db/002_vector.sql` se omite si la base no tiene pgvector (es opcional).
+
 ## Tests
 
 ```bash
