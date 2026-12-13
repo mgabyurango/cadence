@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { EstadoMeta } from "@/lib/diagnostico";
 import type { Informe } from "@/lib/informes";
+import { fechaCorta, numero } from "@/lib/formato";
 import { Estado } from "@/components/tablero/panel";
+import { leerJson } from "./leer-json";
 import { VistaInforme } from "./vista";
 
 export type FilaInforme = {
@@ -22,7 +24,7 @@ export type FilaInforme = {
 type Progreso = "esperando" | "redactando" | "listo" | "enviando" | "enviado" | "en_cola" | "error";
 const CONCURRENCIA = 3;
 
-export function EnvioMasivo({ anio, filas, correoReal }: { anio: number; filas: FilaInforme[]; correoReal: boolean }) {
+export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { anio: number; filas: FilaInforme[]; correoReal: boolean; migracionPendiente?: boolean }) {
   const [informes, setInformes] = useState<Map<number, Informe | null>>(() => new Map(filas.map((f) => [f.id, f.informe])));
   const [sel, setSel] = useState<Set<number>>(new Set());
   const [q, setQ] = useState("");
@@ -53,9 +55,9 @@ export function EnvioMasivo({ anio, filas, correoReal }: { anio: number; filas: 
       marcar(id, "redactando");
       try {
         const res = await fetch("/api/informes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entidadId: id, anio }) });
-        const data = await res.json();
+        const data = await leerJson<Informe>(res);
         if (!res.ok) throw new Error(data.error);
-        setInformes((m) => new Map(m).set(id, data));
+        setInformes((m) => new Map(m).set(id, data as Informe));
         marcar(id, "listo");
       } catch (e) {
         marcar(id, "error", e instanceof Error ? e.message : "Error");
@@ -69,10 +71,10 @@ export function EnvioMasivo({ anio, filas, correoReal }: { anio: number; filas: 
       marcar(id, "enviando");
       try {
         const res = await fetch(`/api/informes/${informes.get(id)!.id}/envio`, { method: "POST" });
-        const data = await res.json();
+        const data = await leerJson<{ estado: "enviado" | "en_cola"; destinatarios: { correo: string }[] }>(res);
         if (!res.ok) throw new Error(data.error);
         setInformes((m) => new Map(m).set(id, { ...m.get(id)!, enviado_en: new Date().toISOString() }));
-        marcar(id, data.estado);
+        marcar(id, data.estado ?? "en_cola");
       } catch (e) {
         marcar(id, "error", e instanceof Error ? e.message : "Error");
       }
@@ -97,6 +99,11 @@ export function EnvioMasivo({ anio, filas, correoReal }: { anio: number; filas: 
       </header>
 
       <main className="mx-auto max-w-6xl px-6">
+        {migracionPendiente && (
+          <p className="mt-5 rounded-2xl bg-[#C8102E] px-4 py-3 text-sm font-medium text-white">
+            Falta aplicar la migración de informes: <code>docker compose exec -T db psql -U confia -d confia &lt; db/006_informes.sql</code>
+          </p>
+        )}
         {!correoReal && (
           <p className="mt-5 rounded-2xl border border-dashed border-[#5F5F5F] bg-white px-4 py-3 text-sm text-[#5F5F5F]">
             Buzón de Microsoft 365 sin configurar: los envíos quedan registrados <b>en cola</b>. Para enviar de verdad, define <code>GRAPH_MAIL_SENDER</code> y las credenciales de Azure (permiso Mail.Send).
@@ -143,7 +150,7 @@ export function EnvioMasivo({ anio, filas, correoReal }: { anio: number; filas: 
                     </td>
                     <td className="py-3 pr-3">
                       <Link href={`/entidad/${f.id}?anio=${anio}`} className="font-medium hover:text-[#C8102E] hover:underline">{f.nombre}</Link>
-                      <p className="text-xs text-[#5F5F5F]">{f.sector} · {f.pct.toLocaleString("es-CO", { maximumFractionDigits: 1 })} % certificado</p>
+                      <p className="text-xs text-[#5F5F5F]">{f.sector} · {numero(f.pct, 1)} % certificado</p>
                     </td>
                     <td className="py-3 pr-3"><Estado estado={f.estado} /></td>
                     <td className="py-3 pr-3 text-right tabular-nums">{f.enlaces || <span className="text-[#C8102E]">0</span>}</td>
@@ -205,7 +212,7 @@ export function EnvioMasivo({ anio, filas, correoReal }: { anio: number; filas: 
   );
 }
 
-const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short" });
+const fecha = fechaCorta;
 
 function EstadoProgreso({ p, error }: { p: Progreso; error?: string }) {
   const t: Record<Progreso, string> = {

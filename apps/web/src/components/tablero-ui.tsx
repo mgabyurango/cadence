@@ -2,12 +2,10 @@
 // Colores: tinta #1D1D1B, secundario #5F5F5F, grilla #E6E6E6, rampa azul secuencial, estados reservados.
 
 import Link from "next/link";
+import { numero } from "@/lib/formato";
 import type { EstadoMeta } from "@/lib/tablero";
 
-export const fmt = (n: number | null | undefined, dec = 0) =>
-  n === null || n === undefined || Number.isNaN(n)
-    ? "—"
-    : n.toLocaleString("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+export const fmt = numero;
 
 export const pct = (a: number, b: number) => (b > 0 ? (100 * a) / b : 0);
 

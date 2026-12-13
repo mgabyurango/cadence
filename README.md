@@ -51,6 +51,18 @@ docker compose exec -T db psql -U confia -d confia < db/004_casos_lucero.sql
 
 Sin Docker: cualquier PostgreSQL 15+ sirve. Aplica `db/001_schema.sql`, `db/003_analytics.sql` y `db/seed/001_catalogos.sql` (`002_vector.sql` es opcional y requiere pgvector).
 
+## Tests
+
+```bash
+cd apps/web && npm test          # Vitest: unitarios + integración contra la base local
+cd services/ai && pip install -r requirements-dev.txt && python -m pytest -q   # ai-service, sin llamar al modelo
+```
+
+- `apps/web/tests/unit/`: formato de números y fechas, diagnóstico de entidades, informes (validación y errores del ai-service) y una regla anti-hidratación: ningún componente de cliente puede usar `toLocaleString` (Node y el navegador formatean distinto y React se rompe). Usa `src/lib/formato.ts`.
+- `apps/web/tests/integracion/`: corre todas las consultas de los tableros y calcula los hechos del informe para **todas** las entidades. Si no hay base con datos, se saltan solos.
+- `services/ai/tests/`: endpoints con el modelo reemplazado por un doble (informe, reglas de Lucero, reintento, rechazo).
+- GitHub Actions (`.github/workflows/tests.yml`) corre `tsc`, lint y los tests en cada PR.
+
 ## Usuarios y acceso
 
 No hay registro abierto: el equipo crea los usuarios. Hay dos perfiles principales:
