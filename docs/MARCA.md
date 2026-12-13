@@ -42,7 +42,7 @@ La mascota se queda con el nombre **Lucero**. Versión 2026: estrella gordita, p
 
 ## 6. Gamificación
 
-- **Luces:** los puntos del día a día. Ícono: la estrella pequeña (`/marca/luz.svg`, componente `<Luz />`), nunca el emoji. No dependen de la nota que pone la ciudadanía.
+- **Puntos de Confianza:** los puntos del día a día (antes se llamaban «Luces»; en la base siguen en `core.evento_luces`). Se ganan por participar, nunca por acertar. Ícono: la estrella pequeña (`/marca/luz.svg`, componente `<Luz />`), nunca el emoji. No dependen de la nota que pone la ciudadanía.
 - **Estampillas:** una por cada curso o sesión certificada. Borde perforado como estampilla de correo; el color dice la temática; se coleccionan en el perfil como un álbum.
 - **Insignias y diplomas:** Fundamentos (ladrillo, una vez) y Cultivando (cerro, numerados). El diploma de Fundamentos lleva la textura de ladrillo (`/marca/patron-ladrillo.svg`).
 

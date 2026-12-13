@@ -8,7 +8,7 @@ export const instant = false;
 
 const ESTADO: Record<string, string> = {
   en_revision: "⏳ En revisión",
-  publicado: "✅ Publicado · +150 Luces",
+  publicado: "✅ Publicado · +100 Puntos de Confianza",
   rechazado: "No publicado",
   borrador: "Borrador",
 };

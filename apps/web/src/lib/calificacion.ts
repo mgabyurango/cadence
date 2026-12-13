@@ -24,7 +24,7 @@ export async function servidorPorToken(token: string): Promise<Servidor | null> 
   return s ?? null;
 }
 
-/** Guarda la calificación y, si no pasó el tope del día, le da Luces a quien atendió (sin importar la nota). */
+/** Guarda la calificación y, si no pasó el tope del día, le da Puntos de Confianza a quien atendió (sin importar la nota). */
 export async function guardarCalificacion(s: Servidor, c: { trato: number; resuelto: boolean | null; comentario: string | null }) {
   const db = await pool.connect();
   try {

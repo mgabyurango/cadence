@@ -91,7 +91,7 @@ export function ChatLucero() {
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-sm text-zinc-500">Si lo publican, ganas 150 Luces ⭐</p>
+          <p className="mt-2 text-sm text-zinc-500">Si lo publican, ganas 100 Puntos de Confianza</p>
           <button onClick={nuevoChat} className="mt-3 rounded border px-3 py-1">
             Contar otro caso
           </button>

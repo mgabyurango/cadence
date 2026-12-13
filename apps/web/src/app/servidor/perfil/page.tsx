@@ -43,7 +43,7 @@ export default async function Page() {
 
       <Cifras
         items={[
-          { valor: numero(luces?.luces ?? 0), texto: "Luces ganadas." },
+          { valor: numero(luces?.luces ?? 0), texto: "Puntos de Confianza ganados." },
           { valor: numero(ciudadania?.n ?? 0), texto: "calificaciones de la ciudadanía en los últimos 90 días." },
           ...(ciudadania?.trato != null ? [{ valor: String(ciudadania.trato).replace(".", ","), texto: "nota promedio de trato (de 1 a 5)." }] : []),
           ...(ciudadania?.resuelto != null ? [{ valor: `${ciudadania.resuelto} %`, texto: "dice que le resolviste lo que necesitaba." }] : []),

@@ -447,7 +447,9 @@ export const DURACION_TALLER_MIN = 90;
 
 export type AvanceFundamentos = {
   aprobados: Iterable<string>; // cursos F-* aprobados (digitales ≥ 80 %, talleres con asistencia + rúbrica)
-  integradora?: { puntaje: number; erroresCriticos: number } | null; // puntaje 0..1
+  // puntaje 0..1. Se aprueba solo con el 80 % (D-18, D-20): las opciones graves se señalan en la
+  // retroalimentación y vuelven primero al repaso, pero no bloquean. erroresCriticos se guarda solo como dato.
+  integradora?: { puntaje: number; erroresCriticos?: number } | null;
 };
 
 /** F-TEC-01 va primero; después el orden es libre. */
@@ -472,7 +474,7 @@ export function aprobadoDigital(puntaje: number): boolean {
 export function estadoFundamentos(a: AvanceFundamentos): { completo: boolean; faltan: string[]; siguiente: string | null } {
   const ok = new Set(a.aprobados);
   const faltan = FUNDAMENTOS.filter((f) => !ok.has(f.id)).map((f) => f.id);
-  const integradoraOk = !!a.integradora && aprobadoDigital(a.integradora.puntaje) && a.integradora.erroresCriticos === 0;
+  const integradoraOk = !!a.integradora && aprobadoDigital(a.integradora.puntaje);
   if (!integradoraOk) faltan.push("Evaluación integradora");
   const siguiente = !ok.has("F-TEC-01") ? "F-TEC-01" : (faltan[0] ?? null);
   return { completo: faltan.length === 0, faltan, siguiente };
@@ -484,7 +486,7 @@ export const PUNTOS = {
   taller_fundamental: 100,
   complementario_virtual: 50,
   complementario_presencial: 75,
-  caso_independiente: 10,
+  caso_independiente: 10, // por completar el caso, no por acertar (D-38); incluye el Caso de la Semana
   caso_comunitario_publicado: 100,
   learning_pal: 25, // máximo una por semana
   speaker_validado: 150,

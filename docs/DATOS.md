@@ -472,24 +472,26 @@ La API fija `app.persona_id` y `app.rol` en cada transacción. Las vistas de `an
 | `historico_powerbi` | Una vez | Exporte del modelo 2025–2026 → `core.asistencia`, `core.certificacion` | Carga inicial para que la recurrencia funcione desde el día 1 |
 | `certificar` | Diario | `core.asistencia` → `core.certificacion` | ≥ 3 asistencias válidas en el año → certificado + correo + evento de Luces |
 | `recordacion_3m` | Diario | Sesiones de hace 90 días → mensaje a asistentes | Una pregunta abierta por WhatsApp, Teams o PWA; la respuesta va a `recordacion_respuesta` |
-| `ligas` | Domingo 23:59 | `evento_luces` → `liga_semana` | Cierra la semana, sube al top 20 % y baja al 20 % inferior, arma grupos nuevos |
 | `refresh_analytics` | Cada hora | `core` → `analytics` | `REFRESH MATERIALIZED VIEW CONCURRENTLY` |
 
-## 5. Gamificación: reglas de Luces
+## 5. Gamificación: Puntos de Confianza
 
-| Acción | Luces | Límite |
+Los puntos se llamaban «Luces»; en la base el libro contable sigue siendo `core.evento_luces`. Manda la tabla oficial del sistema académico v2 (`apps/web/src/lib/academico/motor.ts`, `PUNTOS`). Se ganan **por participar, nunca por acertar**, y nunca son condición para un diploma. Especificación completa: decisiones D-36 a D-41 de la experiencia gamificada.
+
+| Acción | Puntos | Límite |
 |---|---|---|
-| Completar el diagnóstico | 50 | 1 por ciclo |
-| Asistir a una sesión | 100 | — |
-| Feedback específico de la sesión (≥ 20 caracteres en "qué aplicaré") | 20 | 1 por sesión |
-| Caso del día correcto | 10 (+5 si es el primer intento) | 5 casos al día |
-| Racha diaria (≥ 1 caso) | 5 × días de racha | máx. 50 al día |
-| Caso propio **publicado** | 150 | — |
-| Actividad con compicuidador (ambos confirman) | 30 a cada uno | 3 por semana |
-| Recibir una calificación ciudadana | 5 | 10 al día. **Las Luces no dependen del puntaje**, para no incentivar presionar a la ciudadanía |
-| Responder la encuesta de recordación | 30 | 1 por sesión |
+| Curso fundamental digital aprobado | 50 | — |
+| Taller fundamental | 100 | — |
+| Curso complementario virtual / presencial | 50 / 75 | — |
+| Caso independiente completado (incluye el Caso de la Semana) | 10 | No se duplican los casos dentro de un curso |
+| Caso comunitario validado y publicado | 100 | — |
+| Actividad de compicuidador validada por ambos | 25 | 1 por semana |
+| Speaker o testimonio validado | 150 | — |
+| Diploma Fundamentos | 300 | — |
 
-La **racha** se congela automáticamente en vacaciones e incapacidades: el servidor la marca y no pierde lo acumulado. Así la herramienta no castiga el cuidado propio. El ranking entre entidades usa **% de la planta de atención activa**, no la suma de Luces, para que las entidades pequeñas puedan competir.
+- **Racha semanal**, no diaria: la persona elige su meta (1 a 5 días por semana) y puede pausarla (vacaciones, incapacidad, licencia) sin explicar el motivo ni perder lo acumulado.
+- **Sin rankings entre personas ni entre entidades.** Las ligas individuales (bronce a diamante) se quitaron; `core.liga_semana` queda sin uso.
+- `lib/calificacion.ts` todavía da 5 puntos por calificación ciudadana recibida (sin importar la nota). Pendiente decidir con el equipo, porque el sistema v2 dice «no premiar calificaciones ciudadanas».
 
 ## 6. Vistas por usuario (`analytics`)
 

@@ -98,7 +98,7 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
                   aceptada ? (
                     eleccion[o.familia] === a.id && (
                       <Fila key={a.id} nombre={a.nombre} detalle={`${FORMATO[a.formato] ?? a.formato} · ${a.ua} UA${a.sintetico ? " · datos sintéticos" : ""}`} hecho={aprobadas.has(a.id)}
-                        puedeMarcar={!ocupado && d.estado === "aceptada"} onMarcar={() => post("/api/academico/aprobaciones", { cursoId: a.id }, (j) => (j.puntos ? `+${j.puntos} Luces` : "Registrado"))} />
+                        puedeMarcar={!ocupado && d.estado === "aceptada"} onMarcar={() => post("/api/academico/aprobaciones", { cursoId: a.id }, (j) => (j.puntos ? `+${j.puntos} Puntos de Confianza` : "Registrado"))} />
                     )
                   ) : (
                     <li key={a.id}>
@@ -138,7 +138,7 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
       )}
       {msg && (
         <p className="flex items-center gap-3 text-[15px]">
-          <Lucero expresion={msg.startsWith("¡Diploma") ? "logro" : "celebrando"} tamano={48} /> {msg} {msg.includes("Luces") && <Luz />}
+          <Lucero expresion={msg.startsWith("¡Diploma") ? "logro" : "celebrando"} tamano={48} /> {msg} {msg.includes("Puntos de Confianza") && <Luz />}
         </p>
       )}
       <p className="text-xs text-tinta-suave">«Marcar aprobado (demo)» registra la aprobación como simulada para probar el flujo. En producción la registra la evaluación del curso.</p>
