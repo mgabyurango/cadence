@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { DiagnosticoForm } from "@/components/academico/diagnostico-form";
 import { FundamentosPanel } from "@/components/academico/fundamentos-panel";
+import { Lucero } from "@/components/lucero";
 import { CANALES_A03, FAMILIAS, FRECUENCIA_A04, FUNCIONES_A05, MODALIDADES_D02, OPCIONES_MOTIVACION, OPCIONES_REFLEXION, PREGUNTAS_MOTIVACION, ROLES_A02 } from "@/lib/academico/datos";
 import { bancoActivo, borrador, fundamentosDe, rutaVigente } from "@/lib/academico/servidor";
 import { requerirUsuario } from "@/lib/auth";
@@ -18,12 +19,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6">
-      <div>
-        <Link href="/" className="text-sm text-[#C8102E]">← Inicio</Link>
-        <h1 className="mt-3 text-2xl font-semibold">Diagnóstico y ruta</h1>
-        <p className="text-sm text-[#5F5F5F]">
-          50 preguntas, unos 15 minutos. No es una evaluación de desempeño ni psicológica: sirve para recomendarte cursos. Tus resultados son privados.
-        </p>
+      <Link href="/" className="text-sm text-[#C8102E]">← Inicio</Link>
+      <div className="flex items-center gap-4">
+        <Lucero expresion="estudiando" tamano={80} prioridad />
+        <div>
+          <h1 className="text-2xl font-semibold">Diagnóstico y ruta</h1>
+          <p className="text-sm text-[#5F5F5F]">
+            50 preguntas, unos 15 minutos. No es una evaluación de desempeño ni psicológica: me sirve para recomendarte cursos. Tus resultados son privados.
+          </p>
+        </div>
       </div>
 
       {!f.completo ? (

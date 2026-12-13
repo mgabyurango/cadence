@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Lucero } from "@/components/lucero";
 
 type Alt = { id: string; ua: number; nombre: string; formato: string; sintetico: boolean };
 type Objetivo = { familia: string; nombreFamilia: string; tipo: string; alternativas: Alt[]; sugerida: string };
@@ -57,7 +58,7 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
           <b>{d.progreso.ua}</b> de {d.meta} UA aprobadas en tu ruta{aceptada ? "" : ` · tu combinación suma ${uaElegidas} UA`}
         </p>
         {d.alertas.map((a) => (
-          <p key={a} className="mt-2 rounded-lg bg-[#FFF8D6] p-2 text-xs">{a}</p>
+          <p key={a} className="mt-2 rounded-lg bg-[#FFF6CC] p-2 text-xs">{a}</p>
         ))}
       </section>
 
@@ -88,7 +89,7 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
                   aceptada ? (
                     eleccion[o.familia] === a.id && (
                       <Fila key={a.id} nombre={a.nombre} detalle={`${FORMATO[a.formato] ?? a.formato} · ${a.ua} UA${a.sintetico ? " · datos sintéticos" : ""}`} hecho={aprobadas.has(a.id)}
-                        puedeMarcar={!ocupado && d.estado === "aceptada"} onMarcar={() => post("/api/academico/aprobaciones", { cursoId: a.id }, (j) => (j.puntos ? `+${j.puntos} puntos de Confianza` : "Registrado"))} />
+                        puedeMarcar={!ocupado && d.estado === "aceptada"} onMarcar={() => post("/api/academico/aprobaciones", { cursoId: a.id }, (j) => (j.puntos ? `+${j.puntos} Luces ⭐` : "Registrado"))} />
                     )
                   ) : (
                     <li key={a.id}>
@@ -124,7 +125,11 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
           )}
         </section>
       )}
-      {msg && <p className="rounded-lg bg-[#FFF8D6] p-3 text-sm">{msg}</p>}
+      {msg && (
+        <p className="flex items-center gap-3 rounded-lg bg-[#FFF6CC] p-3 text-sm">
+          <Lucero expresion={msg.startsWith("¡Diploma") ? "logro" : "celebrando"} tamano={48} /> {msg}
+        </p>
+      )}
       <p className="text-xs text-[#5F5F5F]">«Marcar aprobado (demo)» registra la aprobación como simulada para probar el flujo. En producción la registra la evaluación del curso.</p>
     </div>
   );

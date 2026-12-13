@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Lucero } from "@/components/lucero";
 
 type Curso = { id: string; nombre: string; categoria: string; taller: boolean };
 
@@ -22,7 +23,7 @@ export function FundamentosPanel({ cursos, aprobados, integradora, diploma }: { 
     const res = await fetch("/api/academico/aprobaciones", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const j = await res.json();
     setOcupado(false);
-    setMsg(res.ok ? (j.diplomaFundamentos ? `¡Diploma Fundamentos emitido! Código ${j.diplomaFundamentos}` : j.puntos ? `+${j.puntos} puntos de Confianza` : "Registrado") : j.error);
+    setMsg(res.ok ? (j.diplomaFundamentos ? `¡Diploma Fundamentos emitido! Código ${j.diplomaFundamentos}` : j.puntos ? `+${j.puntos} Luces ⭐` : "Registrado") : j.error);
     router.refresh();
   }
 
@@ -73,7 +74,10 @@ export function FundamentosPanel({ cursos, aprobados, integradora, diploma }: { 
         </li>
       </ul>
       {diploma ? (
-        <p className="rounded-lg bg-[#FFF8D6] p-3 text-sm">Diploma Fundamentos de la Confianza · código <b>{diploma.codigo}</b></p>
+        <div className="flex items-center gap-3 rounded-lg bg-[#FFF6CC] p-3 text-sm">
+          <Lucero expresion="logro" tamano={56} />
+          <p>¡Lo lograste! Diploma Fundamentos de la Confianza · código <b>{diploma.codigo}</b></p>
+        </div>
       ) : (
         <button disabled={ocupado} onClick={simularTodo} className="rounded-full bg-[#1D1D1B] px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
           Simular Fundamentos completos (demo)
