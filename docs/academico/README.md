@@ -47,7 +47,7 @@ Revisada contra el Excel *Diagnóstico y cronograma de Entrenamiento 2026* (4 ho
 
 - **Numeración:** «CI 4» es la fila 4 de Excel de la hoja *Consolidado de insumos* (lo mismo para TC y AC).
 - **Correspondencias de la especificación §3:** todas coinciden con el tema de su fila.
-- **Referencias de las 19 preguntas:** 43 coherentes, 5 parciales y 1 que no coincide: **Q06 cita AC 6**, que es *Equipamiento urbano - POT (Hábitat)*. Propuesta: cambiarla por TC 7 o quitarla.
+- **Referencias de las 19 preguntas:** 44 coherentes y 5 parciales. Q06 citaba AC 6 (*Equipamiento urbano - POT*, Hábitat), que no tenía relación: se corrigió a TC 7 en la copia del JSON del repo.
 - **Respuestas correctas:** 13 de 19 tienen respaldo directo en el Manual v3 (por ejemplo Q12 ↔ III 2.5 crisis emocional, Q15 ↔ III 2.2 caída de canales, Q13 ↔ III 1.10 discapacidad). Las otras 6 (Q05, Q06, Q16, Q17, Q18, Q19) no tienen un protocolo específico en los capítulos II y III.
 - **Filas sin familia:** 3 filas del Consolidado quedan *pendientes*: 14 (actualización del Manual en la Red CADE), 17 y 18 (curso virtual y protocolos a grupos poblacionales). No se fuerzan.
 - Detalle por pregunta: `apps/web/src/lib/academico/trazabilidad.ts`. Detalle por fila: `db/seed/004_insumo_familia.sql`. En pantalla: `/secretaria/catalogo/matriz`.

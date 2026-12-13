@@ -38,7 +38,7 @@ export const VERIFICACION: Verificacion[] = [
   { pregunta: "Q06", familia: "TEC-06", referencias: [
       { ref: "CI 3", revision: "parcial", nota: "Normatividad de peticiones, no de excepciones" },
       { ref: "CI 34", revision: "coherente", nota: "Políticas públicas distritales" },
-      { ref: "AC 6", revision: "no_coincide", nota: "La fila es Equipamiento urbano - POT (Hábitat). Cambiar por TC 7 o quitar" }],
+      { ref: "TC 7", revision: "coherente", nota: "Protocolos de servicio, Manual v3 (antes citaba AC 6, que es POT/Hábitat)" }],
     manual: null },
   { pregunta: "Q07", familia: "SOC-01", referencias: [
       { ref: "CI 16", revision: "coherente", nota: "Tema 1: autoconciencia (emociones, límites, sesgos)" },

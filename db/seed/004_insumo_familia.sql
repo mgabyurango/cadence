@@ -50,7 +50,7 @@ INSERT INTO academico.insumo_familia (hoja, fila, familia_id, etiqueta, origen, 
   ('AC', 11, 'EST-07', NULL, 'especificacion_v2', 'coherente', 'PreFerias a entidades'),
   ('AC', 12, 'EST-07', NULL, 'especificacion_v2', 'coherente', 'PreFerias a gestores territoriales'),
   ('AC', 13, 'EST-07', NULL, 'especificacion_v2', 'coherente', 'Ferias a tu Servicio'),
-  ('AC',  6, 'TEC-06', NULL, 'pregunta_diagnostico', 'no_coincide', 'La fila es Equipamiento urbano - POT (Hábitat): no trata de lineamientos ni excepciones'),
+  ('TC',  7, 'TEC-06', NULL, 'pregunta_diagnostico', 'coherente', 'Protocolos de servicio (Manual v3): lineamientos aplicables'),
   ('TC', 20, 'SOC-01', NULL, 'pregunta_diagnostico', 'coherente', 'Reconocimiento y manejo de emociones'),
   ('TC', 20, 'SOC-02', NULL, 'pregunta_diagnostico', 'coherente', 'Reconocimiento y manejo de emociones'),
   ('TC', 21, 'SOC-02', NULL, 'pregunta_diagnostico', 'coherente', 'Incertidumbre y alta demanda'),
@@ -65,3 +65,6 @@ INSERT INTO academico.insumo_familia (hoja, fila, familia_id, etiqueta, origen, 
   ('TC',  9, 'TEC-03', NULL, 'pregunta_diagnostico', 'coherente', 'Gestión de peticiones'),
   ('TC', 10, 'EST-04', NULL, 'pregunta_diagnostico', 'coherente', 'Liderazgo en el servicio (ciclo 3)')
 ON CONFLICT DO NOTHING;
+
+-- Q06 citaba AC 6 (Equipamiento urbano - POT): se corrigió a TC 7. Borra la correspondencia vieja si ya existía.
+DELETE FROM academico.insumo_familia WHERE hoja = 'AC' AND fila = 6 AND familia_id = 'TEC-06';

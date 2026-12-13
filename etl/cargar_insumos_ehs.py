@@ -2,7 +2,7 @@
 con hoja y número de fila de Excel, sin alterar el texto original.
 
 Uso:  python etl/cargar_insumos_ehs.py [ruta.xlsx]   (por defecto data/raw/diagnostico_2026.xlsx)
-Requiere DATABASE_URL y haber aplicado db/010_p2_insumos.sql. Se puede repetir: reemplaza la carga anterior.
+Requiere DATABASE_URL y haber aplicado db/011_p2_insumos.sql. Se puede repetir: reemplaza la carga anterior.
 """
 import json
 import os

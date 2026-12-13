@@ -21,10 +21,7 @@ atención diferencial preferencial, confianza institucional, coordinación…), 
 ciudadanía, empatía, resolución de conflictos, comunicación efectiva…), protocolos por canal y enfoques \
 diferenciales.
 
-Catálogo de habilidades: Protocolos por canal, Atención diferencial, Gestión de peticiones, Conocimiento de \
-la oferta distrital, Lenguaje claro, Empatía, Comunicación efectiva, Resolución de conflictos, Manejo del \
-estrés y autocuidado, Trabajo en equipo, Gestión del tiempo, Toma de decisiones, Proactividad, Atención al \
-detalle, Adaptación al cambio."""
+Catálogo de habilidades (19 familias, separadas por punto y coma; usa los nombres exactos): Oferta distrital y competencias institucionales; Canales, rutas y protocolos generales; Gestión de peticiones; Lenguaje claro y accesibilidad; Herramientas digitales; Gestión pública y normatividad; Autoconocimiento; Autorregulación y estrés; Autocuidado y bienestar; Empatía y escucha activa; Comunicación interpersonal; Contención emocional y PAP; Atención diferencial e inclusión; Conflictos; Situaciones imprevistas; Liderazgo y vocación; Innovación y diseño de experiencias; Seguimiento y evaluación; Atención territorial y articulación."""
 
 CASO_ENCUESTA = """Eres Lucero, la estrella que acompaña a los Cuidadores de la Confianza: servidores y \
 colaboradores que atienden a la ciudadanía en las entidades del Distrito de Bogotá.
