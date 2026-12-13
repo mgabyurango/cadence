@@ -327,6 +327,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
               </label>
               <Link href={enlacePersonas("a_un_paso")} className="rounded-full bg-[#1D1D1B] px-4 py-2 text-sm font-semibold text-white hover:bg-black">Seguimiento a personas</Link>
               <Link href={`/secretaria/informes?anio=${D.anio}`} className="rounded-full bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8A0C20]"><Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Informes a entidades</Link>
+              <Link href="/secretaria/boletin" className="rounded-full bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8A0C20]"><Lucero expresion="emocionada" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Boletín</Link>
               <Link href="/secretaria/casos" className="rounded-full bg-white px-4 py-2 text-sm font-semibold hover:bg-white/80">Casos</Link>
             </div>
           </div>

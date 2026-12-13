@@ -40,3 +40,13 @@ export function fechaHora(fecha: string | Date) {
   const h12 = p.hora % 12 === 0 ? 12 : p.hora % 12;
   return `${fechaLarga(fecha)}, ${h12}:${String(p.min).padStart(2, "0")} ${p.hora < 12 ? "a. m." : "p. m."}`;
 }
+
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+/** "martes 13 de enero, 9:00 a. m." (hora de Bogotá, sin año) */
+export function diaHora(fecha: string | Date) {
+  const p = partes(fecha);
+  const semana = DIAS[new Date(Date.UTC(p.anio, p.mes, p.dia)).getUTCDay()];
+  const h12 = p.hora % 12 === 0 ? 12 : p.hora % 12;
+  return `${semana} ${p.dia} de ${MESES[p.mes]}, ${h12}:${String(p.min).padStart(2, "0")} ${p.hora < 12 ? "a. m." : "p. m."}`;
+}

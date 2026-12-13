@@ -18,6 +18,7 @@ services:
       - ./db/006_informes.sql:/docker-entrypoint-initdb.d/006_informes.sql:ro
       - ./db/007_indicadores.sql:/docker-entrypoint-initdb.d/007_indicadores.sql:ro
       - ./db/008_sigep_feedback.sql:/docker-entrypoint-initdb.d/008_sigep_feedback.sql:ro
+      - ./db/010_boletin.sql:/docker-entrypoint-initdb.d/010_boletin.sql:ro
       - ./db/seed/001_catalogos.sql:/docker-entrypoint-initdb.d/010_seed_catalogos.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U confia"]

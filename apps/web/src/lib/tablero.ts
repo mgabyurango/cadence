@@ -281,7 +281,7 @@ export async function sectores(): Promise<string[]> {
 
 export async function anios(): Promise<number[]> {
   const r = await rows<{ anio: number }>(
-    `SELECT DISTINCT extract(year FROM inicio AT TIME ZONE 'America/Bogota')::int AS anio FROM core.sesion ORDER BY 1 DESC`,
+    `SELECT DISTINCT extract(year FROM inicio AT TIME ZONE 'America/Bogota')::int AS anio FROM core.sesion WHERE inicio <= now() ORDER BY 1 DESC`,
   );
   return r.length ? r.map((x) => x.anio) : [new Date().getFullYear()];
 }

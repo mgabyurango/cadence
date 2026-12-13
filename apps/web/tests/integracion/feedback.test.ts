@@ -17,7 +17,7 @@ const RESPUESTA = {
 };
 
 describe.skipIf(!conBase)("lo que dicen los servidores", async () => {
-  const [{ anio }] = conBase ? await rows<{ anio: number }>("SELECT extract(year FROM max(inicio))::int AS anio FROM core.sesion") : [{ anio: 2026 }];
+  const [{ anio }] = conBase ? await rows<{ anio: number }>("SELECT extract(year FROM max(inicio))::int AS anio FROM core.sesion WHERE inicio <= now()") : [{ anio: 2026 }];
 
   it("la migración 008 está aplicada", async () => {
     expect(await tablaAnalisisExiste(), "aplica db/008_sigep_feedback.sql (ver README › Migraciones)").toBe(true);
