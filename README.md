@@ -139,7 +139,7 @@ En `/secretaria` → Formación, la tarjeta **Lo que dicen los servidores** toma
 
 ### Informes para las entidades
 
-En la vista de entidad, el botón **✨ Informe para la entidad** pide a Lucero (ai-service, `/entidad/informe`) un informe corto y motivador con logros, oportunidades y el próximo paso, calculado solo con los datos de la plataforma (`lib/informes.ts`, cada cifra queda guardada en `core.informe_entidad.metricas`). En `/secretaria/informes` se redactan y envían varios a la vez. Se envían por correo a los enlaces de la entidad (rol `enlace_entidad`) con Microsoft Graph si están `GRAPH_MAIL_SENDER` y las credenciales de Azure con permiso `Mail.Send`; si no, quedan **en cola** en `core.mensaje_saliente`. También se pueden copiar, abrir en el correo propio, copiar para WhatsApp o descargar.
+En la vista de entidad, el botón **Informe para la entidad** pide a Lucero (ai-service, `/entidad/informe`) un informe corto y motivador con logros, oportunidades y el próximo paso, calculado solo con los datos de la plataforma (`lib/informes.ts`, cada cifra queda guardada en `core.informe_entidad.metricas`). En `/secretaria/informes` se redactan y envían varios a la vez. Se envían por correo a los enlaces de la entidad (rol `enlace_entidad`) con Microsoft Graph si están `GRAPH_MAIL_SENDER` y las credenciales de Azure con permiso `Mail.Send`; si no, quedan **en cola** en `core.mensaje_saliente`. También se pueden copiar, abrir en el correo propio, copiar para WhatsApp o descargar.
 
 ## Datos
 
