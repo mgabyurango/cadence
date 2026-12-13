@@ -1,0 +1,40 @@
+# Desarrollo local. Lo más común: `docker compose up db` y correr web / ai con npm y uvicorn.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: confia
+      POSTGRES_PASSWORD: confia
+      POSTGRES_DB: confia
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Se aplican en orden alfabético solo la primera vez (volumen vacío)
+      - ./db/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./db/002_vector.sql:/docker-entrypoint-initdb.d/002_vector.sql:ro
+      - ./db/003_analytics.sql:/docker-entrypoint-initdb.d/003_analytics.sql:ro
+      - ./db/seed/001_catalogos.sql:/docker-entrypoint-initdb.d/010_seed_catalogos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U confia"]
+      interval: 5s
+      retries: 10
+
+  ai:
+    build: ./services/ai
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-anthropic}
+    ports: ["8000:8000"]
+
+  web:
+    build: ./apps/web
+    environment:
+      DATABASE_URL: postgresql://confia:confia@db:5432/confia
+      AI_SERVICE_URL: http://ai:8000
+    ports: ["3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+      ai: { condition: service_started }
+
+volumes:
+  pgdata:
