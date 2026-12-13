@@ -2,7 +2,8 @@
 // Crea o actualiza un usuario de Confía (persona + rol + usuario/contraseña).
 //
 //   node scripts/crear-usuario.mjs --usuario daniela --nombre "Daniela Rojas" --rol servidor \
-//        [--correo daniela@entidad.gov.co] [--entidad-id 12] [--canal presencial] [--clave ...]
+//        [--correo daniela@entidad.gov.co] [--entidad-id 12 | --entidad "Secretaría Distrital de Hacienda - SDH"]
+//        [--canal presencial] [--clave ...]
 //
 // Roles: servidor (funcionario), enlace_entidad, equipo_central (Secretaría General), admin.
 // Si no pasas --clave, se genera una y se muestra una sola vez.
@@ -23,6 +24,7 @@ const { values: a } = parseArgs({
     clave: { type: "string" },
     correo: { type: "string" },
     "entidad-id": { type: "string" },
+    entidad: { type: "string" },
     canal: { type: "string", default: "presencial" },
   },
 });
@@ -71,7 +73,17 @@ try {
      ON CONFLICT (persona_id) DO UPDATE SET usuario = EXCLUDED.usuario, clave_hash = EXCLUDED.clave_hash, actualizado_en = now()`,
     [personaId, usuario, claveHash],
   );
-  const entidadId = a["entidad-id"] ? Number(a["entidad-id"]) : null;
+  let entidadId = a["entidad-id"] ? Number(a["entidad-id"]) : null;
+  if (!entidadId && a.entidad) {
+    // Por nombre (o alias de las encuestas). Los ids cambian según el orden de carga; el nombre no.
+    const e = await db.query(
+      `SELECT id FROM core.entidad WHERE nombre = $1
+       UNION SELECT entidad_id FROM core.entidad_alias WHERE alias = $1 LIMIT 1`,
+      [a.entidad],
+    );
+    entidadId = e.rows[0]?.id ?? null;
+    if (!entidadId) console.warn(`⚠ No encontré la entidad "${a.entidad}" (¿ya corriste etl/cargar_encuestas.py?). Se crea sin entidad.`);
+  }
   await db.query("DELETE FROM core.rol_usuario WHERE persona_id = $1 AND rol = $2", [personaId, a.rol]);
   await db.query("INSERT INTO core.rol_usuario (persona_id, rol, entidad_id) VALUES ($1, $2, $3)", [personaId, a.rol, entidadId]);
   if (entidadId && a.rol === "servidor") {
