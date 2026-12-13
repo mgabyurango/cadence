@@ -4,8 +4,8 @@
 // Cada fila: gráfico de bala (barra = real, línea punteada = meta, marca gris = línea base),
 // estado con ícono + texto y de dónde sale el número.
 
-import type { MetaReto } from "@/lib/tablero";
-import { fmt, T } from "./tema";
+import type { MetaReto, Tendencias } from "@/lib/tablero";
+import { fmt, MESES, T } from "./tema";
 import { useTip } from "./tip";
 
 const esPct = (m: MetaReto) => m.unidad === "%";
@@ -55,6 +55,31 @@ function Bala({ m }: { m: MetaReto }) {
   );
 }
 
+/** Línea mínima de la evolución mensual, con la meta punteada si cae en el rango. */
+function Tendencia({ m, puntos }: { m: MetaReto; puntos: { mes: number; valor: number; n: number }[] | undefined }) {
+  const { mostrar, ocultar } = useTip();
+  if (!puntos || puntos.length < 2) return <span className="text-xs text-[#5F5F5F]">{m.indicador === "recurrentes" ? "anual" : "—"}</span>;
+  const W = 96, H = 28, P = 3;
+  const vals = puntos.map((p) => p.valor);
+  // rango mínimo para que un cambio chico no parezca una caída grande
+  const minimo = m.unidad === "%" ? 5 : m.unidad === "casos" ? 10 : 0.5;
+  let lo = Math.min(...vals, m.meta ?? Infinity), hi = Math.max(...vals, m.meta ?? -Infinity);
+  if (hi - lo < minimo) { const c = (hi + lo) / 2; lo = c - minimo / 2; hi = c + minimo / 2; }
+  const rango = hi - lo;
+  const x = (i: number) => P + (i / (puntos.length - 1)) * (W - 2 * P);
+  const y = (v: number) => H - P - ((v - lo) / rango) * (H - 2 * P);
+  const ult = puntos[puntos.length - 1];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`Evolución de ${m.nombre}`}
+      onMouseMove={(e) => { e.stopPropagation(); mostrar(e, <><b>{m.nombre}</b>{puntos.map((p) => <span key={p.mes}><br />{MESES[p.mes]}: {valorConUnidad(p.valor, m)}</span>)}</>); }}
+      onMouseLeave={ocultar}>
+      {m.meta !== null && <line x1={P} x2={W - P} y1={y(m.meta)} y2={y(m.meta)} stroke="#1D1D1B" strokeDasharray="2 2" strokeWidth={1} />}
+      <polyline points={puntos.map((p, i) => `${x(i)},${y(p.valor)}`).join(" ")} fill="none" stroke={T.rojo} strokeWidth={2} strokeLinejoin="round" />
+      <circle cx={x(puntos.length - 1)} cy={y(ult.valor)} r={3} fill={T.rojo} />
+    </svg>
+  );
+}
+
 function EstadoMeta({ m }: { m: MetaReto }) {
   const tipo = m.valor === null || m.cumple === null ? "neutro" : m.cumple ? "cumple" : "falta";
   const color = tipo === "cumple" ? T.estado.cumple : tipo === "falta" ? T.estado.riesgo : "#BDBDBD";
@@ -76,7 +101,7 @@ function Fuente({ f }: { f: MetaReto["fuente_valor"] }) {
   return <span className="text-[11px] text-[#5F5F5F]">sin datos</span>;
 }
 
-export function TablaMetas({ metas }: { metas: MetaReto[] }) {
+export function TablaMetas({ metas, tendencias = {} }: { metas: MetaReto[]; tendencias?: Tendencias }) {
   const { mostrar, ocultar } = useTip();
   const cumplen = metas.filter((m) => m.cumple).length;
   const conMeta = metas.filter((m) => m.meta !== null).length;
@@ -89,11 +114,12 @@ export function TablaMetas({ metas }: { metas: MetaReto[] }) {
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-[3px] rounded-full bg-[#5F5F5F]" />Línea base</span>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[860px] text-sm">
           <thead className="text-left text-xs text-[#5F5F5F]">
             <tr>
               <th className="py-2 pr-3 font-medium">Indicador</th>
               <th className="py-2 pr-3 text-right font-medium">Real</th>
+              <th className="py-2 pr-3 font-medium">Por mes</th>
               <th className="py-2 pr-3 text-right font-medium">Meta</th>
               <th className="py-2 pr-3 text-right font-medium">Línea base</th>
               <th className="w-[26%] py-2 pr-3 font-medium">Avance</th>
@@ -119,6 +145,7 @@ export function TablaMetas({ metas }: { metas: MetaReto[] }) {
                   <p className="text-xs text-[#5F5F5F]">{m.sentido === "bajar" ? "menos es mejor" : "más es mejor"}{m.n !== null ? ` · n = ${fmt(m.n)}` : ""}</p>
                 </td>
                 <td className="whitespace-nowrap py-3 pr-3 text-right text-base font-bold tabular-nums">{valorConUnidad(m.valor, m)}</td>
+                <td className="py-3 pr-3"><Tendencia m={m} puntos={tendencias[m.indicador]} /></td>
                 <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums">{m.meta === null ? "—" : `${m.sentido === "subir" ? "≥" : "≤"} ${valorConUnidad(m.meta, m)}`}</td>
                 <td className="whitespace-nowrap py-3 pr-3 text-right tabular-nums text-[#5F5F5F]">{m.linea_base === null ? m.fuente_base : valorConUnidad(m.linea_base, m)}</td>
                 <td className="py-3 pr-3"><Bala m={m} /></td>
