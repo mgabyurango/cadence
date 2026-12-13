@@ -7,7 +7,7 @@ Con poco tiempo, priorizamos lo que el jurado tiene que **ver funcionando**: el 
 | Prioridad | Pieza | Estado en la demo |
 |---|---|---|
 | P0 | Fundamentos de la Confianza → diagnóstico de 50 preguntas → ruta Cultivando Confianza de 12 UA → diploma | Funcional (ver academico/README.md) |
-| P0 | Liga Confía: 10 casos sembrados con razones reales de "no resuelto" de las encuestas (anonimizadas), con explicación citando el Manual v3 | Funcional |
+| P0 | Liga Estela: 10 casos sembrados con razones reales de "no resuelto" de las encuestas (anonimizadas), con explicación citando el Manual v3 | Funcional |
 | P0 | Lucero chatbot: el servidor cuenta un caso y sale un caso estructurado, listo para aprobar | Funcional (Claude, salida estructurada) |
 | P0 | QR ciudadano: calificación de 20 segundos, con texto o voz | Funcional |
 | P0 | Dashboard Secretaría General: línea base real por entidad y canal (13.000+ respuestas), ranking, los 4 indicadores | Funcional con datos reales + datos simulados del piloto, **marcados como simulados** |
@@ -33,8 +33,8 @@ La plantilla `croma-clickhouse` del hackathon usa **ClickHouse**, que no está e
 | 40–50 s | El ciudadano escanea el QR de su escarapela y deja una nota de voz | "La ciudadanía la califica a ella, no solo al punto." |
 | 50–60 s | Perfil de Daniela: "3 ciudadanos destacaron tu claridad", racha de 12 días, sube a liga Oro con su compicuidador | "Reconocemos lo que hace bien, no solo lo que debe mejorar." |
 | 60–80 s | Dashboard de la Secretaría: los 4 indicadores, ranking de entidades, −20 % de calificaciones bajas en puntos piloto vs. control | "El lunes, la Secretaría ve si el entrenamiento cambió la atención, y dónde." |
-| 80–90 s | Logo de Confía + Lucero | "Confía: Cuidadores de la Confianza, todos los días." |
+| 80–90 s | Logo de Estela + Lucero | "Estela: Cuidadores de la Confianza, todos los días." |
 
 ## Publicación (LinkedIn / X)
 
-> En el #GovTechHackathon2026 diseñamos **Confía** para el reto Cuidadores de la Confianza de la @Secretaría General de Bogotá: práctica diaria con casos reales, una mascota-coach (Lucero ⭐), compicuidadores y un QR para que la ciudadanía califique a cada servidor. La Secretaría mide si el entrenamiento cambia la atención, sin depender de que el equipo esté en cada sesión. 🎥 [video] 💻 [repo]
+> En el #GovTechHackathon2026 diseñamos **Estela** para el reto Cuidadores de la Confianza de la @Secretaría General de Bogotá: práctica diaria con casos reales, una mascota-coach (Lucero ⭐), compicuidadores y un QR para que la ciudadanía califique a cada servidor. La Secretaría mide si el entrenamiento cambia la atención, sin depender de que el equipo esté en cada sesión. 🎥 [video] 💻 [repo]

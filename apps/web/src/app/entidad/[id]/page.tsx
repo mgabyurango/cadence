@@ -146,7 +146,7 @@ export default async function Entidad({
             <Figura
               titulo="Lo que dice la ciudadanía hoy"
               real
-              lectura={<>Encuestas de satisfacción actuales{ciud.desde && ciud.hasta ? <> ({fechaCorta(ciud.desde)} – {fechaCorta(ciud.hasta)})</> : null}: {fmt(respuestas)} respuestas, comparadas con el promedio del Distrito en el mismo canal. Es la línea base antes de Confía.</>}
+              lectura={<>Encuestas de satisfacción actuales{ciud.desde && ciud.hasta ? <> ({fechaCorta(ciud.desde)} – {fechaCorta(ciud.hasta)})</> : null}: {fmt(respuestas)} respuestas, comparadas con el promedio del Distrito en el mismo canal. Es la línea base antes de Estela.</>}
               tabla={<Tabla cabeza={["Canal", "Respuestas", "Trato", "Trato Distrito", "% trato 1–3", "% trato 1–3 Distrito", "% no resuelto", "% no resuelto Distrito"]} numericas={[1, 2, 3, 4, 5, 6, 7]}
                 filas={ciud.canales.map((c) => [NOMBRE_CANAL[c.canal] ?? c.canal, fmt(c.n), fmt(c.trato, 2), fmt(c.d_trato, 2), `${fmt(c.bajo, 1)} %`, `${fmt(c.d_bajo, 1)} %`, `${fmt(c.nores, 1)} %`, `${fmt(c.d_nores, 1)} %`])} />}
             >

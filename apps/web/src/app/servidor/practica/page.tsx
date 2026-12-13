@@ -21,7 +21,7 @@ export default async function Practica() {
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-8">
       <Link href="/" className="text-sm text-amber-700">← Inicio</Link>
-      <h1 className="text-2xl font-semibold">Liga Confía · casos de hoy</h1>
+      <h1 className="text-2xl font-semibold">Liga Estela · casos de hoy</h1>
       {casos.map((c) => (
         <CasoPractica key={c.id} caso={c} />
       ))}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Crea o actualiza un usuario de Confía (persona + rol + usuario/contraseña).
+// Crea o actualiza un usuario de Estela (persona + rol + usuario/contraseña).
 //
 //   node scripts/crear-usuario.mjs --usuario daniela --nombre "Daniela Rojas" --rol servidor \
 //        [--correo daniela@entidad.gov.co] [--entidad-id 12 | --entidad "Secretaría Distrital de Hacienda - SDH"]

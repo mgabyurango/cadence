@@ -19,7 +19,7 @@ from .esquemas import (
     TurnoLucero,
 )
 
-app = FastAPI(title="Confía · ai-service", version="0.1.0")
+app = FastAPI(title="Estela · ai-service", version="0.1.0")
 
 
 @app.exception_handler(RespuestaRechazada)

@@ -1,4 +1,4 @@
-# Datos de Confía
+# Datos de Estela
 
 Cómo funcionan las bases de datos: de dónde viene cada dato, cómo se guarda, cómo se cruza y qué ve cada usuario.
 
@@ -6,7 +6,7 @@ Cómo funcionan las bases de datos: de dónde viene cada dato, cómo se guarda, 
 
 Revisamos los insumos del reto el 12 de diciembre de 2026.
 
-| Fuente | Formato | Qué contiene | Uso en Confía |
+| Fuente | Formato | Qué contiene | Uso en Estela |
 |---|---|---|---|
 | **Encuesta de satisfacción · canal presencial** | xlsx, hoja `Reporte` | **9.908 respuestas**, 1 sep a 11 dic 2026, **50 entidades**, 74 puntos (Red CADE, puntos propios, Ferias, Alcaldías locales), 278 trámites. Escala 1–5 en trato, claridad, pertinencia, tiempo; resuelto sí/no; ¿recomendaría?; demografía; 2.391 observaciones en texto | Línea base de satisfacción por entidad y punto; observaciones → semillas de casos |
 | **Encuesta de satisfacción · canal telefónico** | xlsx | **2.276 respuestas**, 41 entidades, Línea 195. Incluye "¿Por qué no fue resuelta?" y razones en texto | Línea base del canal telefónico; razones de no resolución → casos |
@@ -22,7 +22,7 @@ Revisamos los insumos del reto el 12 de diciembre de 2026.
 
 1. **Las encuestas ciudadanas no identifican al servidor.** Solo llegan hasta entidad, punto y trámite. Por eso hoy no se puede comparar "con certificado vs. sin certificado" a nivel de persona. **El QR por servidor es la pieza que hace medible el impacto.** Mientras se adopta, la comparación se hace por punto de atención (METRICAS §3).
 2. **Efecto techo.** En el canal presencial el trato promedia **4,83 / 5** (97,1 % califica 4 o 5) y el 95,2 % dice que su trámite se resolvió. Un promedio tan alto casi no puede subir. Medimos el cambio con las colas: **% de calificaciones 1–3**, **% no resuelto** y **% que no recomendaría**. En el canal telefónico (trato 4,44; 80,7 % resuelto) y en el virtual (69,4 % resuelto; 71,0 % recomendaría) hay más margen.
-3. **Los textos libres son una mina de casos.** Las razones de "no resuelto" y las observaciones ("Llevo sentado media hora en el módulo 10", "Me remitieron a otra entidad y no hicieron…") son situaciones reales para sembrar la Liga Confía desde el primer día, después de anonimizarlas.
+3. **Los textos libres son una mina de casos.** Las razones de "no resuelto" y las observaciones ("Llevo sentado media hora en el módulo 10", "Me remitieron a otra entidad y no hicieron…") son situaciones reales para sembrar la Liga Estela desde el primer día, después de anonimizarlas.
 4. **Los nombres de entidad no coinciden entre fuentes.** Vienen truncados en las encuestas ("Secretaría General Alcaldía Mayor de Bog…") y escritos distinto en SIGEP. Se necesita una tabla de equivalencias (`entidad_alias`).
 
 ## 2. Modelo conceptual

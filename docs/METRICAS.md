@@ -1,4 +1,4 @@
-# Cómo mide Confía el cambio
+# Cómo mide Estela el cambio
 
 El reto pide mover cuatro indicadores y explicar cómo los mediría la Secretaría General. Los cuatro se calculan solos desde la base de datos ([DATOS.md](DATOS.md)) y se publican en `analytics` para la consola y para Power BI.
 
@@ -35,7 +35,7 @@ FROM base GROUP BY 1;
 
 Reportamos la fórmula oficial del reto y además la **reducción del % de calificaciones 1–3** y del **% no resuelto**. Con un promedio de 4,83, una mejora real casi no mueve la media, pero sí se nota en las colas.
 
-> **Nota:** el reto dice "satisfacción de los servidores". Si la Secretaría se refiere a la satisfacción **de los servidores con el entrenamiento** (no la de la ciudadanía), la misma fórmula se aplica a `core.feedback_sesion.satisfaccion`, antes y después de introducir Confía en cada sesión. El tablero muestra las dos.
+> **Nota:** el reto dice "satisfacción de los servidores". Si la Secretaría se refiere a la satisfacción **de los servidores con el entrenamiento** (no la de la ciudadanía), la misma fórmula se aplica a `core.feedback_sesion.satisfaccion`, antes y después de introducir Estela en cada sesión. El tablero muestra las dos.
 
 ### 1.2 Porcentaje de Cuidadores recurrentes
 
@@ -112,10 +112,10 @@ Queremos poder afirmar que **el cambio se debe al entrenamiento y no a otra cosa
 
 ### 3.1 Antes vs. después por punto, con despliegue escalonado
 
-No encendemos Confía en todos los puntos a la vez. Lo hacemos **por oleadas** (diseño *stepped-wedge*): por ejemplo, 5 SuperCADE en el mes 1, otros 5 en el mes 2, y así. En cada mes los puntos que aún no tienen Confía sirven de **control** de los que ya lo tienen. Se compara con **diferencias en diferencias**:
+No encendemos Estela en todos los puntos a la vez. Lo hacemos **por oleadas** (diseño *stepped-wedge*): por ejemplo, 5 SuperCADE en el mes 1, otros 5 en el mes 2, y así. En cada mes los puntos que aún no tienen Estela sirven de **control** de los que ya lo tienen. Se compara con **diferencias en diferencias**:
 
 ```
-efecto = (después − antes)_puntos con Confía − (después − antes)_puntos aún sin Confía
+efecto = (después − antes)_puntos con Estela − (después − antes)_puntos aún sin Estela
 ```
 
 Esto corrige la estacionalidad (diciembre no se parece a marzo) sin negarle la herramienta a nadie: todos la reciben, solo que en momentos distintos.

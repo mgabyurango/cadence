@@ -4,7 +4,7 @@ Brand book v1 (diciembre 2026). Lo diseñó Persona 2 con Claude y el equipo lo 
 
 ## 1. La marca
 
-- **Cuidadores de la Confianza** es la marca madre: la que ven la ciudadanía, las entidades y los servidores (carné, cordón, QR, flyers, diplomas). **Confía** es el nombre de la plataforma.
+- **Cuidadores de la Confianza** es la marca madre: la que ven la ciudadanía, las entidades y los servidores (carné, cordón, QR, flyers, diplomas). **Estela** es el nombre de la plataforma (antes se llamaba Confía): la estela es el rastro que deja una estrella al moverse, lo mismo que va construyendo cada persona con su formación. Por eso el elemento gráfico de la marca son las estelas.
 - **Lema:** «La confianza se cuida».
 - **Símbolo:** la **C** de Cuidadores y de Confianza abraza la estrella amarilla de la marca Bogotá. La C va en ladrillo: el rojo de Bogotá bajado de tono, el color de la ciudad de ladrillo.
 - **Personalidad:** cálida, confiable, clara, bogotana. Hablamos como un buen compañero de trabajo: directo, sin regañar y sin palabras de oficina.
@@ -68,7 +68,15 @@ Celular para el funcionario y la ciudadanía; computador para el enlace de entid
 
 Sin fotos de personas por ahora. Donde haría falta una imagen van estelas, Lucero o el símbolo de la temática.
 
-## 9. Referentes y créditos
+## 9. El equipo: Cadence
+
+Cadence es el equipo que presenta (cuatro integrantes). Su marca va solo en la firma de presentaciones y documentos, no compite con la del proyecto.
+
+- **Símbolo:** cuatro barras de alturas distintas, una por integrante, como un compás. **Nombre:** «cadence» en Fraunces ExtraBold, todo en minúscula y del mismo peso.
+- **Color:** frambuesa `#C2417A`, ciruela `#2B1B2A` (texto), rubor `#F7DCE5` y hueso `#F6F1EC`. No usa el amarillo de la estrella.
+- **Idea:** cadencia es ritmo constante; eso propone la solución: entrenar un poco todos los días.
+
+## 10. Referentes y créditos
 
 Las interfaces toman la **forma de mostrar datos y contenido** de estos proyectos. Los colores, las letras, la estrella y los símbolos son propios; no copiamos su tipografía ni sus piezas.
 
