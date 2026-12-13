@@ -1,6 +1,6 @@
 import pg from "pg";
 
-/** true si hay una base de Confía con datos a la que conectarse (si no, los tests de integración se saltan). */
+/** true si hay una base de Estela con datos a la que conectarse (si no, los tests de integración se saltan). */
 export async function hayBase(): Promise<boolean> {
   const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgresql://confia:confia@localhost:5432/confia", connectionTimeoutMillis: 1500 });
   try {

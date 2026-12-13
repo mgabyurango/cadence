@@ -1,6 +1,6 @@
 "use client";
 
-// ¿Cambia la atención donde está Confía? Encuestas ciudadanas por mes: entidades piloto vs. control, con el
+// ¿Cambia la atención donde está Estela? Encuestas ciudadanas por mes: entidades piloto vs. control, con el
 // efecto estimado por diferencias en diferencias y su intervalo de confianza (METRICAS.md §3.1).
 
 import { useMemo, useState } from "react";
@@ -40,8 +40,8 @@ export function PilotoVsControl({ datos }: { datos: PilotoControl }) {
   ];
 
   return (
-    <Tarjeta titulo="¿Cambia la atención donde está Confía? Piloto vs. control" real tabla={tabla}
-      lectura={<>Encuestas ciudadanas reales por mes en las entidades con Confía (piloto) y en el resto (control). La línea punteada marca el arranque del piloto <b>simulado</b>: hoy la plataforma muestra cómo se leerá el efecto, no un resultado del programa.</>}>
+    <Tarjeta titulo="¿Cambia la atención donde está Estela? Piloto vs. control" real tabla={tabla}
+      lectura={<>Encuestas ciudadanas reales por mes en las entidades con Estela (piloto) y en el resto (control). La línea punteada marca el arranque del piloto <b>simulado</b>: hoy la plataforma muestra cómo se leerá el efecto, no un resultado del programa.</>}>
       <div className="mb-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Indicador">
         {(Object.keys(NOMBRE) as Metrica[]).map((k) => (
           <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => setM(k)}

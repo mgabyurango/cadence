@@ -1,6 +1,6 @@
-# Cadence · Confía
+# Cadence · Estela
 
-**Confía** acompaña a los *Cuidadores de la Confianza* (servidores y colaboradores que atienden a la ciudadanía en Bogotá) antes, durante y después de sus sesiones de entrenamiento: diagnóstico y ruta, práctica diaria con casos reales (Liga Confía), Lucero (mascota y coach con IA), QR de calificación ciudadana por servidor y un tablero para que la Secretaría General mida si el entrenamiento cambia la atención.
+**Estela** acompaña a los *Cuidadores de la Confianza* (servidores y colaboradores que atienden a la ciudadanía en Bogotá) antes, durante y después de sus sesiones de entrenamiento: diagnóstico y ruta, práctica diaria con casos reales (Liga Estela), Lucero (mascota y coach con IA), QR de calificación ciudadana por servidor y un tablero para que la Secretaría General mida si el entrenamiento cambia la atención.
 
 GovTech Hackathon 2026 · reto *Cuidadores de la Confianza* · Secretaría General de la Alcaldía Mayor de Bogotá.
 
@@ -89,7 +89,7 @@ No hay registro abierto: el equipo crea los usuarios. Hay dos perfiles principal
 
 | Perfil | Rol en la base | Ve |
 |---|---|---|
-| **Funcionario** | `servidor` | Diagnóstico, Liga Confía, Cuéntale a Lucero, Mi perfil |
+| **Funcionario** | `servidor` | Diagnóstico, Liga Estela, Cuéntale a Lucero, Mi perfil |
 | **Secretaría General** | `equipo_central` | Secretaría General, Casos por revisar (con aviso de casos nuevos), Vista entidad |
 
 También existen `enlace_entidad` (solo Vista entidad) y `admin`. El QR ciudadano (`/c/...`) es público y no aparece en ningún menú.

@@ -9,7 +9,7 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bric
 const texto = Ancizar_Sans({ subsets: ["latin"], variable: "--font-ancizar", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Confía · Cuidadores de la Confianza",
+  title: "Estela · Cuidadores de la Confianza",
   description: "Entrenamiento diario para quienes atienden a la ciudadanía en Bogotá",
 };
 

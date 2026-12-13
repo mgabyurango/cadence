@@ -1,4 +1,4 @@
-# Arquitectura técnica de Confía
+# Arquitectura técnica de Estela
 
 Cumple los requisitos técnicos de la Secretaría General: backend de código abierto en Node.js / Python, frontend React + TypeScript responsivo, PostgreSQL, Docker + Kubernetes, APIs REST y compatibilidad con Azure y Microsoft 365.
 
@@ -67,7 +67,7 @@ flowchart TB
 
 | Servicio | Tecnología | Responsabilidad |
 |---|---|---|
-| `web` | Next.js (React + TypeScript), PWA, Tailwind + shadcn/ui | App del servidor (diagnóstico, ruta, Liga Confía, Lucero, perfil), consola de la entidad, consola del equipo central, formulario ciudadano del QR (sin login) |
+| `web` | Next.js (React + TypeScript), PWA, Tailwind + shadcn/ui | App del servidor (diagnóstico, ruta, Liga Estela, Lucero, perfil), consola de la entidad, consola del equipo central, formulario ciudadano del QR (sin login) |
 | `api` | Node.js + NestJS, TypeScript, Prisma ORM | REST con OpenAPI 3.1, autorización por rol y entidad, reglas de negocio (certificación, puntos, ligas), webhooks (WhatsApp, Teams, Bookings) |
 | `ai-service` | Python + FastAPI, SDK `anthropic` | Lucero (chat), creación de casos, análisis de feedback de sesiones, resumen de calificaciones ciudadanas, borrador de newsletter, transcripción con Azure AI Speech |
 | `workers` | Node.js + BullMQ sobre Service Bus (o Redis) | Cargas programadas (Moodle, Teams, encuestas, SIGEP), envío de mensajes, cierre de ligas semanales, encuesta de recordación a 3 meses, recálculo de vistas |
@@ -101,7 +101,7 @@ La autorización se aplica en la API y además con **Row Level Security de Postg
 | Teams | Bot Framework + app de Teams (pestaña con la PWA) | Lucero en Teams: pausas, caso del día, avisos de sesión. Sin costo de mensajería |
 | Correo | Graph · `sendMail` | Certificados, recordatorios, newsletter por correo |
 | Calendario | Graph · eventos | Agregar la sesión inscrita al calendario del servidor |
-| Power BI | DirectQuery al esquema `analytics` de PostgreSQL, publicado en el workspace de la Secretaría | Mantener los tableros que el equipo ya usa, ahora alimentados por Confía |
+| Power BI | DirectQuery al esquema `analytics` de PostgreSQL, publicado en el workspace de la Secretaría | Mantener los tableros que el equipo ya usa, ahora alimentados por Estela |
 
 ### Aula del Saber Distrital (Moodle del DASCD)
 
@@ -117,7 +117,7 @@ La autorización se aplica en la API y además con **Row Level Security de Postg
 | Comunidad y conversación | **Grupos pequeños por entidad o cohorte** (≤ 100), administrados por el enlace | Un grupo de 400+ se vuelve ruido. Grupos chicos sostienen la conversación |
 | Lucero 1 a 1 (caso del día, pausas, recordatorios, OTP) | **WhatsApp Business Cloud API** (Meta) con webhook a `api` | Requiere número verificado de la Secretaría, plantillas aprobadas y **opt-in explícito** (Ley 1581 y política de Meta). Los mensajes iniciados por la plataforma tienen costo por conversación |
 
-La creación y administración automática de grupos por API tiene restricciones en la plataforma de Meta. Por eso los grupos los crean los enlaces y Confía solo genera los enlaces de invitación y las listas.
+La creación y administración automática de grupos por API tiene restricciones en la plataforma de Meta. Por eso los grupos los crean los enlaces y Estela solo genera los enlaces de invitación y las listas.
 
 ### Croma (SIGEP II)
 
@@ -135,7 +135,7 @@ Reglas: límite de 100 llamadas cada 24 horas por endpoint (la carga se hace una
 
 Llegan como exportes `.xlsx` de la herramienta de encuestas (una hoja `Reporte` por canal). El worker las carga a `encuesta_canal_respuesta` (DATOS §3). Cuando haya acceso directo, se reemplaza el archivo por la API de la herramienta.
 
-### API pública de Confía
+### API pública de Estela
 
 REST con OpenAPI 3.1 en `/api/v1`. Recursos principales:
 

@@ -1,4 +1,4 @@
-# Confía — Cuidadores de la Confianza, todos los días
+# Estela — Cuidadores de la Confianza, todos los días
 
 > Propuesta para el reto **Cuidadores de la Confianza** (GovTech Hackathon 2026, track Empleabilidad, Secretaría General de la Alcaldía Mayor de Bogotá).
 >
@@ -6,7 +6,7 @@
 
 ## La idea en una frase
 
-**Confía** es la plataforma que acompaña a cada Cuidador de la Confianza antes, durante y después de sus sesiones. Le arma una ruta según su diagnóstico y lo pone a practicar con casos reales del Distrito, al estilo Duolingo. Lo acompañan su *compicuidador* y **Lucero**, la estrella mascota. Con eso la Secretaría General puede medir si la atención a la ciudadanía cambia de verdad, y el programa ya no depende de que las 6 personas del equipo estén presentes.
+**Estela** es la plataforma que acompaña a cada Cuidador de la Confianza antes, durante y después de sus sesiones. Le arma una ruta según su diagnóstico y lo pone a practicar con casos reales del Distrito, al estilo Duolingo. Lo acompañan su *compicuidador* y **Lucero**, la estrella mascota. Con eso la Secretaría General puede medir si la atención a la ciudadanía cambia de verdad, y el programa ya no depende de que las 6 personas del equipo estén presentes.
 
 ## Documentos
 
@@ -23,9 +23,9 @@
 
 | Elemento | Propuesta | Alternativas |
 |---|---|---|
-| Plataforma | **Confía** | Cuida, Pacto, Ruta Confianza |
+| Plataforma | **Estela** | Cuida, Pacto, Ruta Confianza |
 | Mascota | **Lucero**, una estrella caricaturesca basada en la estrella de la marca Bogotá. Un *lucero* es la estrella más brillante del cielo | Estrellita, Brillo |
-| Módulo de práctica (tipo Duolingo) | **Liga Confía** | Casos Confía, Entreno diario |
+| Módulo de práctica (tipo Duolingo) | **Liga Estela** | Casos Estela, Entreno diario |
 | Compañero de programa | **Compicuidador** | Pal, Dupla |
 | Moneda de puntos | **Luces** | Estrellas, Confianzas |
 
@@ -41,12 +41,12 @@ flowchart LR
     A3 --> A4["Ruta Cultivando Confianza<br/>de 12 UA con alternativas"]
   end
   subgraph DUR["DURANTE · Sesiones"]
-    B1["Inscripción en Confía<br/>(reemplaza Bookings)"] --> B2["Cursos de la ruta /<br/>Miércoles de Confianza"]
+    B1["Inscripción en Estela<br/>(reemplaza Bookings)"] --> B2["Cursos de la ruta /<br/>Miércoles de Confianza"]
     B2 --> B3["Take-home flyer:<br/>diario + QR de feedback"]
     B3 --> B4["Diploma Cultivando<br/>Confianza (12 UA)"]
   end
   subgraph POST["POST · Día a día"]
-    C1["Liga Confía:<br/>casos de su entidad"]
+    C1["Liga Estela:<br/>casos de su entidad"]
     C2["Lucero chatbot:<br/>convierte su caso en lección"]
     C3["QR propio:<br/>la ciudadanía lo califica"]
     C4["Flashcards +<br/>pausas de Lucero"]
@@ -68,7 +68,7 @@ Reemplaza la regla actual de "3 sesiones = certificado" (Plan Anual 2026). Detal
 
 ### DURANTE: sesiones
 
-- **Inscripción dentro de Confía**, en un clic y con el calendario de sesiones. Hoy se hace por Microsoft Bookings. Al pasarla a Confía tenemos trazabilidad por persona. Bookings puede seguir funcionando como canal de entrada mientras tanto (ver ARQUITECTURA §Integraciones).
+- **Inscripción dentro de Estela**, en un clic y con el calendario de sesiones. Hoy se hace por Microsoft Bookings. Al pasarla a Estela tenemos trazabilidad por persona. Bookings puede seguir funcionando como canal de entrada mientras tanto (ver ARQUITECTURA §Integraciones).
 - **Asistencia automática**: el informe de asistencia de Teams (Miércoles de Servicio), el QR de asistencia en sesiones presenciales y la finalización de módulos en Moodle (Aula del Saber).
 - **Take-home flyer** al final de cada sesión. Es una pieza bonita, coleccionable como el recetario por entregas de los periódicos. Lleva lo esencial de la sesión, una sección de **diario** ("¿qué aprendí?, ¿con qué ciudadano lo voy a usar esta semana?") y por detrás un **QR para calificar la sesión**. El formulario de ese QR pide feedback específico ("¿qué parte vas a aplicar?, ¿qué le quitarías?").
 - **Compicuidador**: hacen las sesiones juntos y comparten casos. Ganan Luces cuando ambos confirman una actividad juntos, como una sesión o un "almuerzo de casos" (ver reglas en DATOS §Gamificación).
@@ -78,7 +78,7 @@ Reemplaza la regla actual de "3 sesiones = certificado" (Plan Anual 2026). Detal
 
 | Componente | Qué hace | Quién lo ve |
 |---|---|---|
-| **Liga Confía** | Práctica diaria de 3 a 5 minutos con casos reales de su entidad y su canal. Cada caso es un escenario con opciones, una explicación anclada al Manual y puntos. Hay ligas semanales por entidad y entre entidades. | Servidor |
+| **Liga Estela** | Práctica diaria de 3 a 5 minutos con casos reales de su entidad y su canal. Cada caso es un escenario con opciones, una explicación anclada al Manual y puntos. Hay ligas semanales por entidad y entre entidades. | Servidor |
 | **Lucero chatbot** | El servidor cuenta un caso difícil que vivió. Lucero hace preguntas de seguimiento (canal, población, qué pasó, qué hizo, qué salió bien o mal), lo anonimiza y lo convierte en un caso de práctica. El equipo central o el enlace de la entidad lo aprueba en un clic. Si se publica, el autor gana Luces y reconocimiento en el newsletter. | Servidor → equipo / enlace |
 | **QR del servidor** | Tarjeta o escarapela con un QR propio. La ciudadanía califica en 20 segundos (estrellas + texto o **nota de voz**, que la IA transcribe y resume). | Servidor (privado), entidad (agregado) |
 | **Feedback continuo** | Lucero le devuelve al servidor patrones de sus calificaciones (y en fase 2, de sus llamadas): reconoce lo que hace bien y le hace seguimiento a lo que le recomendó ("la semana pasada te sugerí confirmar la petición antes de responder, y 3 ciudadanos destacaron tu claridad"). | Servidor |
@@ -89,7 +89,7 @@ Reemplaza la regla actual de "3 sesiones = certificado" (Plan Anual 2026). Detal
 
 ## Cómo responde a cada criterio del jurado
 
-| Criterio | Peso | Qué muestra Confía |
+| Criterio | Peso | Qué muestra Estela |
 |---|---|---|
 | Impacto público | 30 % | Los cuatro indicadores se calculan solos desde la base de datos (METRICAS.md). Agregamos lo que hoy no existe: **la calificación ciudadana por servidor**. Las encuestas actuales llegan solo hasta el nivel de entidad, punto y trámite, y verificamos que no tienen identificador del servidor (DATOS §Hallazgos). |
 | Solución técnica | 25 % | Usa las encuestas reales de satisfacción (presencial, telefónico y virtual), el Plan Anual 2026, los diagnósticos 2025 y 2026, el Manual v3 y SIGEP vía Croma. Stack: React + TypeScript, Node.js / Python, PostgreSQL, Docker / AKS, Entra ID y Power BI. |

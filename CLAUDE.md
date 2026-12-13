@@ -1,10 +1,10 @@
-# Confía · reglas para Claude
+# Estela · reglas para Claude
 
 Estas reglas valen para todo el repo y para todas las del equipo. Escríbele a la usuaria en español.
 
 ## Marca: Cuidadores de la Confianza
 
-La marca que ve todo el mundo es **Cuidadores de la Confianza** (Confía es el nombre de la plataforma). El brand book completo, las reglas de las interfaces y los créditos a los referentes están en [`docs/MARCA.md`](docs/MARCA.md). El manual vivo de piezas está en la ruta **`/marca`** de la app.
+La marca que ve todo el mundo es **Cuidadores de la Confianza** (Estela es el nombre de la plataforma). El brand book completo, las reglas de las interfaces y los créditos a los referentes están en [`docs/MARCA.md`](docs/MARCA.md). El manual vivo de piezas está en la ruta **`/marca`** de la app.
 
 **Regla principal para cualquier pantalla nueva o cambio de datos:** usa las piezas de `apps/web/src/components/marca/piezas.tsx` y los colores con nombre de `globals.css`. Para mostrar un dato distinto, cambia el dato dentro de la misma pieza; no inventes cajas, tarjetas ni estilos nuevos. Si de verdad hace falta una pieza nueva, créala en `piezas.tsx` siguiendo el manual y agrégala a `/marca`.
 

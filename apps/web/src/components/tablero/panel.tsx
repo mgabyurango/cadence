@@ -595,7 +595,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                 ]} />
               </Tarjeta>
               <Tarjeta titulo="Línea base ciudadana por canal" real
-                lectura="Encuestas actuales, 1 sep – 11 dic 2026, antes de Confía. Aplican los filtros de sector, entidad y canal."
+                lectura="Encuestas actuales, 1 sep – 11 dic 2026, antes de Estela. Aplican los filtros de sector, entidad y canal."
                 tabla={[["Canal", "Respuestas", "Trato", "% trato 1–3", "% no resuelto", "% recomendaría"], ...lineaBase.porCanal.map(([c, v]) => [NOMBRE_CANAL[c] ?? c, fmt(v.n), fmt(v.nt ? v.st / v.nt : NaN, 2), `${fmt(pct(v.bajo, v.n), 1)} %`, `${fmt(pct(v.nores, v.n), 1)} %`, `${fmt(pct(v.rec, v.n), 1)} %`])]}>
                 <BarrasH anchoEtiqueta="45%" max={50}
                   items={lineaBase.porCanal.map(([c, v]) => ({

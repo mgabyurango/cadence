@@ -3,7 +3,7 @@ import "server-only";
 /**
  * Ingreso con Microsoft (Entra ID), flujo de código de autorización con PKCE.
  * Se activa solo si están las variables de entorno. Solo entran personas que el equipo ya creó
- * (se busca por entra_oid o por correo): Microsoft no crea usuarios nuevos en Confía.
+ * (se busca por entra_oid o por correo): Microsoft no crea usuarios nuevos en Estela.
  *
  * Registro de la app en Entra ID: tipo "Web", redirect URI = {APP_URL}/api/auth/microsoft/callback,
  * permiso delegado de Microsoft Graph `User.Read`.

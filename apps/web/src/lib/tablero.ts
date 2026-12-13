@@ -212,7 +212,7 @@ export type Indicadores = {
 export async function indicadores(f: Filtros): Promise<Indicadores> {
   const [r] = await rows<Indicadores>(
     `WITH ${await planta()},
-     acceso AS (   -- personas de entidades donde Confía ya está desplegado
+     acceso AS (   -- personas de entidades donde Estela ya está desplegado
        SELECT p.persona_id FROM planta p
        WHERE p.entidad_id IN (SELECT DISTINCT entidad_id FROM core.calificacion_ciudadana)),
      ultimo_mes AS (
@@ -394,7 +394,7 @@ export type FilaPilotoControl = { mes: number; grupo: "piloto" | "control"; n: n
 export type PilotoControl = { arranque: string | null; filas: FilaPilotoControl[] };
 
 /**
- * Encuestas ciudadanas reales por mes, separando entidades con Confía desplegado (piloto: tienen QR) del resto
+ * Encuestas ciudadanas reales por mes, separando entidades con Estela desplegado (piloto: tienen QR) del resto
  * (control). `arranque` = primera calificación del QR. Base del gráfico piloto vs. control (METRICAS §3.1).
  */
 export async function pilotoVsControl(anio: number): Promise<PilotoControl> {
