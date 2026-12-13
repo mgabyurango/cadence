@@ -1,7 +1,8 @@
 import { AI_URL } from "@/lib/ai";
 import { guardarCasoDeLucero, registrarActividad } from "@/lib/casos";
 import { type TurnoLucero, validarMensajes } from "@/lib/lucero";
-import { servidorActual } from "@/lib/sesion";
+import { usuarioApi } from "@/lib/auth";
+import { ROLES } from "@/lib/roles";
 
 /**
  * Un turno de la conversación con Lucero.
@@ -9,11 +10,13 @@ import { servidorActual } from "@/lib/sesion";
  * Respuesta: TurnoLucero. Cuando listo = true, el caso ya quedó guardado en revisión y trae caso_id.
  */
 export async function POST(request: Request) {
+  const persona = await usuarioApi(ROLES.funcionario);
+  if (persona instanceof Response) return persona;
+
   const body = (await request.json().catch(() => null)) as { mensajes?: unknown } | null;
   const error = validarMensajes(body?.mensajes);
   if (error) return Response.json({ error }, { status: 400 });
 
-  const persona = await servidorActual();
   const res = await fetch(`${AI_URL}/lucero/caso`, {
     method: "POST",
     headers: { "content-type": "application/json" },
