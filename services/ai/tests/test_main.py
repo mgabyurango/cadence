@@ -159,3 +159,47 @@ def test_boletin_envia_los_hechos_al_modelo(llamadas):
 
 def test_boletin_valida_la_solicitud():
     assert cliente.post("/newsletter/borrador", json={"semana_iso": "2026-W50"}).status_code == 422
+
+
+# ---------- Caso desde encuestas ciudadanas (etl/sembrar_casos.py) ----------
+ENCUESTA = {
+    "entidad": "Secretaría Distrital de Hacienda",
+    "canal": "telefonico",
+    "comentarios": ["Me remitieron a otra entidad y no me orientaron", "Me colgaron sin darme el radicado"],
+    "tramites": ["Impuesto predial"],
+}
+
+
+def test_caso_encuesta_arma_el_caso_con_los_comentarios(llamadas):
+    llamadas["respuestas"].append(_caso())
+    r = cliente.post("/lucero/caso-encuesta", json=ENCUESTA)
+    assert r.status_code == 200
+    # El canal viene de la encuesta aunque el modelo diga otro
+    assert r.json()["canal"] == "telefonico"
+    llamada = llamadas["llamadas"][0]
+    assert llamada["system"] == prompts.LUCERO_CASO_ENCUESTA
+    assert llamada["formato"] is CasoGenerado
+    texto = llamada["mensajes"][0]["content"]
+    assert "Entidad: Secretaría Distrital de Hacienda" in texto
+    assert "Trámites mencionados: Impuesto predial" in texto
+    assert "- Me colgaron sin darme el radicado" in texto
+
+
+def test_caso_encuesta_reintenta_una_vez_si_el_caso_es_invalido(llamadas):
+    llamadas["respuestas"] += [_caso(mejores=2), _caso()]
+    r = cliente.post("/lucero/caso-encuesta", json=ENCUESTA)
+    assert r.status_code == 200
+    assert len(llamadas["llamadas"]) == 2
+    assert "inválido" in llamadas["llamadas"][1]["mensajes"][0]["content"]
+
+
+def test_caso_encuesta_502_si_sigue_invalido(llamadas):
+    llamadas["respuestas"] += [_caso(n_opciones=2), _caso(n_opciones=4)]
+    r = cliente.post("/lucero/caso-encuesta", json=ENCUESTA)
+    assert r.status_code == 502
+
+
+def test_caso_encuesta_exige_comentarios(llamadas):
+    r = cliente.post("/lucero/caso-encuesta", json={**ENCUESTA, "comentarios": []})
+    assert r.status_code == 422
+    assert llamadas["llamadas"] == []

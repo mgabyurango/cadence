@@ -42,6 +42,14 @@ class SolicitudCaso(BaseModel):
     canal: Optional[Canal] = None
 
 
+class SolicitudCasoEncuesta(BaseModel):
+    """Comentarios ciudadanos ya anonimizados de una entidad y un canal (etl/sembrar_casos.py)."""
+    entidad: str
+    canal: Canal
+    comentarios: list[str] = Field(min_length=1, max_length=10)
+    tramites: list[str] = Field(default_factory=list, max_length=10)
+
+
 # ---------- Calificación ciudadana ----------
 class SolicitudResumen(BaseModel):
     comentario: str
