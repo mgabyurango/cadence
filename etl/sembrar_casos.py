@@ -101,7 +101,9 @@ def pedir_caso(fila: dict) -> dict:
         "poblacion": pistas_poblacion(fila),
     }
     req = urllib.request.Request(f"{AI}/caso/desde-encuesta", data=json.dumps(cuerpo).encode(),
-                                 headers={"Content-Type": "application/json"}, method="POST")
+                                 headers={"Content-Type": "application/json",
+                                          **({"x-confia-token": os.environ["AI_TOKEN"]} if os.environ.get("AI_TOKEN") else {})},
+                                 method="POST")
     with urllib.request.urlopen(req, timeout=180) as res:
         return json.load(res)
 

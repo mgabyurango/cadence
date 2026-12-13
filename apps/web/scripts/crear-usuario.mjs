@@ -26,6 +26,7 @@ const { values: a } = parseArgs({
     "entidad-id": { type: "string" },
     entidad: { type: "string" },
     canal: { type: "string", default: "presencial" },
+    demo: { type: "boolean", default: false }, // usuarios de demo: permite claves cortas (p. ej. igual al usuario)
   },
 });
 
@@ -38,7 +39,7 @@ if (!ROLES.includes(a.rol)) salir(`--rol debe ser uno de: ${ROLES.join(", ")}`);
 if (!CANALES.includes(a.canal)) salir(`--canal debe ser uno de: ${CANALES.join(", ")}`);
 const usuario = a.usuario.trim().toLowerCase();
 const clave = a.clave ?? randomBytes(9).toString("base64url");
-if (clave.length < 8) salir("La contraseña debe tener al menos 8 caracteres");
+if (clave.length < 8 && !a.demo) salir("La contraseña debe tener al menos 8 caracteres (usuarios de demo: --demo)");
 
 const salt = randomBytes(16);
 const hash = await scrypt(clave, salt, 64);

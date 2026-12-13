@@ -2,6 +2,7 @@
 
 // Boletín para todas las entidades: Lucero redacta, la Secretaría revisa (puede quitar reconocimientos) y envía.
 
+import { EnviarWhatsapp } from "@/components/whatsapp";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Boletin } from "@/lib/boletin";
@@ -157,6 +158,7 @@ export function EditorBoletin({
                   {enviando ? "Enviando…" : `Enviar a ${numero(entidades)} entidades`}
                 </button>
               )}
+              {b && <EnviarWhatsapp texto={boletinWhatsapp(b.contenido, b.metricas)} />}
               {b && (
                 <button type="button" onClick={copiarWhatsapp} className="rounded-full bg-arena px-5 py-2.5 font-display text-sm font-semibold text-tinta hover:bg-linea">
                   Copiar texto de WhatsApp

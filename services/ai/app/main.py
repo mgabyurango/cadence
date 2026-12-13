@@ -1,4 +1,8 @@
-from fastapi import FastAPI, HTTPException
+import hmac
+import os
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 from . import prompts
 from .cliente import MODELO, PROVEEDOR, RespuestaRechazada, estructurado
@@ -20,6 +24,17 @@ from .esquemas import (
 )
 
 app = FastAPI(title="Confía · ai-service", version="0.1.0")
+
+
+@app.middleware("http")
+async def _token(request: Request, siguiente):
+    """En un despliegue público (Vercel) se pone AI_TOKEN y solo la web, que lo conoce, puede usar la IA.
+    Sin AI_TOKEN (local, Docker) no se pide nada. /salud siempre responde."""
+    esperado = os.environ.get("AI_TOKEN")
+    if esperado and request.url.path != "/salud":
+        if not hmac.compare_digest(request.headers.get("x-confia-token", ""), esperado):
+            return JSONResponse({"detail": "No autorizado"}, status_code=401)
+    return await siguiente(request)
 
 
 @app.exception_handler(RespuestaRechazada)

@@ -2,7 +2,7 @@ import "server-only";
 
 // Agente EHS: el modelo propone la clasificación de un curso; una persona del equipo la revisa.
 // Cada ejecución queda registrada (entrada, salida, error) en academico.agente_ejecucion.
-import { AI_URL } from "@/lib/ai";
+import { AI_URL, cabecerasIA } from "@/lib/ai";
 import { rows } from "@/lib/db";
 import { FAMILIAS } from "./datos";
 import { posiblesDuplicados } from "./catalogo";
@@ -33,7 +33,7 @@ export async function proponerClasificacion(nombre: string, descripcion: string,
   // Duplicados por nombre: regla fija, no depende del modelo.
   const duplicadosRegla = posiblesDuplicados(nombre, existentes).slice(0, 5);
   try {
-    const res = await fetch(`${AI_URL}/agente/clasificar-curso`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(entrada) });
+    const res = await fetch(`${AI_URL}/agente/clasificar-curso`, { method: "POST", headers: cabecerasIA(), body: JSON.stringify(entrada) });
     const j = await res.json();
     if (!res.ok) throw new Error(typeof j.detail === "string" ? j.detail : `ai-service respondió ${res.status}`);
     const id = await registrar("clasificar_curso", { nombre, descripcion }, j, null, por);
