@@ -76,7 +76,7 @@ Mientras P1 termina la simulación (1.2), usa una persona de prueba propia con c
 | `GET /api/casos?estado=en_revision` | — | Lista con opciones, habilidades, autor y alerta de datos personales |
 | `POST /api/casos/:id/revision` | `{ decision: "publicar" \| "rechazar", motivo?, confirma_sin_datos_personales? }` | `{ ok, estado, luces_otorgadas }`. 409 si ya fue revisado; 422 si hay datos personales sin confirmar |
 
-Tipos en `apps/web/src/lib/lucero.ts`. Mientras no haya login, el servidor es `daniela@demo.confia` y quien revisa es `equipo@demo.confia` (`src/lib/sesion.ts`).
+Tipos en `apps/web/src/lib/lucero.ts`. Todas las APIs exigen sesión: `POST /api/lucero/caso` solo para funcionarios y `/api/casos` solo para la Secretaría (401 sin sesión, 403 con otro perfil). En páginas usa `requerirUsuario(ROLES.x)` y en APIs `usuarioApi(ROLES.x)` (`src/lib/auth.ts`). Perfiles y menú en `src/lib/roles.ts`.
 
 ## Puntos de integración
 

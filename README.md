@@ -50,6 +50,29 @@ docker compose exec -T db psql -U confia -d confia < db/004_casos_lucero.sql
 
 Sin Docker: cualquier PostgreSQL 15+ sirve. Aplica `db/001_schema.sql`, `db/003_analytics.sql` y `db/seed/001_catalogos.sql` (`002_vector.sql` es opcional y requiere pgvector).
 
+## Usuarios y acceso
+
+No hay registro abierto: el equipo crea los usuarios. Hay dos perfiles principales:
+
+| Perfil | Rol en la base | Ve |
+|---|---|---|
+| **Funcionario** | `servidor` | Diagnóstico, Liga Confía, Cuéntale a Lucero, Mi perfil |
+| **Secretaría General** | `equipo_central` | Secretaría General, Casos por revisar (con aviso de casos nuevos), Vista entidad |
+
+También existen `enlace_entidad` (solo Vista entidad) y `admin`. El QR ciudadano (`/c/...`) es público y no aparece en ningún menú.
+
+```bash
+cd apps/web
+npm run usuario -- --usuario daniela --nombre "Daniela Rojas" --rol servidor --entidad-id 40 --canal presencial
+npm run usuario -- --usuario secretaria --nombre "Equipo Secretaría" --rol equipo_central
+```
+
+Si no pasas `--clave`, el script genera una y la muestra una sola vez. Correr el mismo comando otra vez cambia la contraseña.
+
+**Ingreso con Microsoft (opcional):** registra una app en Entra ID (tipo Web, redirect `{APP_URL}/api/auth/microsoft/callback`, permiso `User.Read`) y llena `AZURE_AD_*` en `apps/web/.env.local`. Solo entran personas ya creadas con `--correo` igual a su correo institucional.
+
+Migración de esta función, para bases existentes: `docker compose exec -T db psql -U confia -d confia < db/005_auth.sql`
+
 ## Datos
 
 `data/raw/` no se sube al repo: las encuestas tienen comentarios ciudadanos. Se descargan con `scripts/descargar_insumos.sh` desde los enlaces públicos del reto.

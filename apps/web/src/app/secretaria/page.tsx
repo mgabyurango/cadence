@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { requerirUsuario } from "@/lib/auth";
 import { rows } from "@/lib/db";
+import { ROLES } from "@/lib/roles";
 
 // Página que lee la base en cada visita: se renderiza al pedirla.
 export const instant = false;
@@ -10,6 +12,7 @@ type Entidad = { entidad: string; canal: string; respuestas: number; trato_prom:
 
 export default async function Secretaria() {
   await connection();
+  await requerirUsuario(ROLES.secretaria);
   const [canales, peores] = await Promise.all([
     rows<Canal>(`
       SELECT canal, count(*)::int AS respuestas,
