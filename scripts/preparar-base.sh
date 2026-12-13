@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Prepara una base PostgreSQL vacía (por ejemplo la de Railway) desde tu computador:
+# migraciones, encuestas reales, usuarios con claves NUEVAS, simulación del piloto y casos sembrados.
+#
+# Uso:  scripts/preparar-base.sh "postgresql://usuario:clave@host:puerto/base"
+#   PYTHON=.venv/bin/python   intérprete con etl/requirements.txt (por defecto python3)
+#   AI_SERVICE_URL=...         ai-service para sembrar casos (por defecto el local, http://localhost:8000);
+#                              SIN_CASOS=1 para saltar ese paso.
+# Requiere psql, Node (apps/web con npm install) y los xlsx en data/raw (scripts/descargar_insumos.sh).
+set -euo pipefail
+URL="${1:?Pasa la URL de la base: scripts/preparar-base.sh "postgresql://..."}"
+PY="${PYTHON:-python3}"
+cd "$(dirname "$0")/.."
+
+sql() { psql "$URL" -v ON_ERROR_STOP=1 -q -f "$1"; echo "  ✓ $1"; }
+
+echo "1/5 Migraciones"
+sql db/001_schema.sql
+if psql "$URL" -v ON_ERROR_STOP=1 -q -f db/002_vector.sql 2>/dev/null; then
+  echo "  ✓ db/002_vector.sql"
+else
+  echo "  · db/002_vector.sql omitida: esta base no tiene pgvector (es opcional)"
+fi
+for f in db/003_analytics.sql db/004_casos_lucero.sql db/005_auth.sql db/006_informes.sql db/007_indicadores.sql \
+         db/008_sigep_feedback.sql db/seed/001_catalogos.sql db/010_boletin.sql; do
+  sql "$f"
+done
+
+echo "2/5 Encuestas ciudadanas reales"
+DATABASE_URL="$URL" "$PY" etl/cargar_encuestas.py
+
+echo "3/5 Usuarios (claves nuevas: se muestran UNA sola vez, guárdalas)"
+(
+  cd apps/web
+  export DATABASE_URL="$URL"
+  node scripts/crear-usuario.mjs --usuario daniela --nombre "Daniela (demo)" --rol servidor --correo daniela@demo.confia \
+    --entidad "Secretaría Distrital de Hacienda - SDH" --canal presencial
+  node scripts/crear-usuario.mjs --usuario secretaria --nombre "Equipo Secretaría (demo)" --rol equipo_central --correo equipo@demo.confia \
+    --entidad "Secretaría General Alcaldía Mayor de Bogotá"
+  node scripts/crear-usuario.mjs --usuario enlace --nombre "Enlace Hacienda (demo)" --rol enlace_entidad --correo enlace@demo.confia \
+    --entidad "Secretaría Distrital de Hacienda - SDH" --canal backoffice
+)
+
+echo "4/5 Simulación del piloto"
+DATABASE_URL="$URL" "$PY" etl/simular_piloto.py
+
+if [ -z "${SIN_CASOS:-}" ]; then
+  echo "5/5 Casos sembrados desde las encuestas (quedan en revisión)"
+  DATABASE_URL="$URL" "$PY" etl/sembrar_casos.py
+else
+  echo "5/5 Casos sembrados: omitido (SIN_CASOS)"
+fi
+echo "Listo."
