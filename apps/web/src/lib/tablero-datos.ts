@@ -1,5 +1,6 @@
 import "server-only";
 
+import { nivelSql } from "@/lib/academico/instalado";
 import { rows } from "@/lib/db";
 
 // Datos compactos (columnas como números/índices) para el tablero interactivo de la Secretaría.
@@ -40,6 +41,7 @@ const CANALES = ["presencial", "telefonico", "virtual", "territorial", "backoffi
 const TIPOS = ["servidor_publico", "contratista"];
 
 export async function datosTablero(anio: number): Promise<DatosTablero> {
+  const nivel = await nivelSql();
   const [ent, cur, per, sim] = await Promise.all([
     rows<{ id: number; nombre: string; sector: string | null; piloto: boolean }>(
       `SELECT e.id, e.nombre, coalesce(e.sector, 'Sin sector') AS sector,
@@ -55,7 +57,7 @@ export async function datosTablero(anio: number): Promise<DatosTablero> {
          FROM core.vinculacion v WHERE v.hasta IS NULL AND v.atiende_ciudadania
          ORDER BY v.persona_id, v.desde DESC),
        -- Avance hacia el diploma (certificación v2, db/012): 0 sin iniciar, 1 en curso, 2 a un paso, 3 cumple
-       ses AS (SELECT persona_id, n FROM academico.nivel($1::int)),
+       ses AS (${nivel}),
        ultimo_mes AS (SELECT date_trunc('month', max(en)) AS mes FROM core.actividad WHERE extract(year FROM en) = $1)
        SELECT pl.persona_id AS id, pl.entidad_id, pl.canal, pl.tipo,
               coalesce(p.fecha_inicio_atencion > make_date($1::int - 1, 12, 31) - 365, false) AS nuevo,

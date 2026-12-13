@@ -1,3 +1,5 @@
+import { AvisoInstalacion } from "@/components/academico/aviso-instalacion";
+import { academicoInstalado } from "@/lib/academico/instalado";
 import Link from "next/link";
 import { connection } from "next/server";
 import { BotonPublicar, NuevoCursoEhs } from "@/components/academico/catalogo-ehs";
@@ -17,6 +19,7 @@ const ESTADO: Record<string, string> = { vacio: "Sin oferta", sin_alternativa: "
 export default async function Page() {
   await connection();
   await requerirUsuario(ROLES.secretaria);
+  if (!(await academicoInstalado())) return <AvisoInstalacion />;
   const [todos, ejecuciones, extra] = await Promise.all([
     cursos(),
     ultimasEjecuciones(8),

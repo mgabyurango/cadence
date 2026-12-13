@@ -1,3 +1,5 @@
+import { AvisoInstalacion } from "@/components/academico/aviso-instalacion";
+import { academicoInstalado } from "@/lib/academico/instalado";
 import Link from "next/link";
 import { connection } from "next/server";
 import { DiagnosticoForm } from "@/components/academico/diagnostico-form";
@@ -14,6 +16,7 @@ export const instant = false;
 export default async function Page({ searchParams }: { searchParams: Promise<{ nuevo?: string }> }) {
   await connection();
   const u = await requerirUsuario(ROLES.funcionario);
+  if (!(await academicoInstalado())) return <AvisoInstalacion />;
   const { nuevo } = await searchParams;
   const [f, ruta] = await Promise.all([fundamentosDe(u.id), rutaVigente(u.id)]);
 

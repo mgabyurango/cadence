@@ -1,3 +1,5 @@
+import { AvisoInstalacion } from "@/components/academico/aviso-instalacion";
+import { academicoInstalado } from "@/lib/academico/instalado";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Lucero } from "@/components/lucero";
@@ -19,6 +21,7 @@ type Fila = { fila: number; celdas: Record<string, string>; familias: { familia_
 export default async function Page({ searchParams }: { searchParams: Promise<{ dim?: string }> }) {
   await connection();
   await requerirUsuario(ROLES.secretaria);
+  if (!(await academicoInstalado())) return <AvisoInstalacion />;
   const { dim } = await searchParams;
   const [filas, cobertura] = await Promise.all([
     rows<Fila>(

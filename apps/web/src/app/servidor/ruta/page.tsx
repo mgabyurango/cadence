@@ -1,3 +1,5 @@
+import { AvisoInstalacion } from "@/components/academico/aviso-instalacion";
+import { academicoInstalado } from "@/lib/academico/instalado";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -17,6 +19,7 @@ const NIVEL: Record<string, string> = { alta: "Prioridad alta", media: "Priorida
 export default async function Page() {
   await connection();
   const u = await requerirUsuario(ROLES.funcionario);
+  if (!(await academicoInstalado())) return <AvisoInstalacion />;
   const p = await progresoRuta(u.id);
   if (!p) redirect("/servidor/diagnostico");
 
