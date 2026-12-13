@@ -49,23 +49,23 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
       <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-semibold">Cultivando Confianza</h2>
-          <span className="text-sm text-[#5F5F5F]">Meta: {d.meta} Unidades de Aprendizaje (UA)</span>
+          <span className="text-sm text-[#55586B]">Meta: {d.meta} Unidades de Aprendizaje (UA)</span>
         </div>
-        <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#F5F5F2]">
-          <div className="h-full bg-[#FFCD00]" style={{ width: `${Math.min(100, (d.progreso.ua / d.meta) * 100)}%` }} />
+        <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#FAF6EE]">
+          <div className="h-full bg-[#FFC233]" style={{ width: `${Math.min(100, (d.progreso.ua / d.meta) * 100)}%` }} />
         </div>
         <p className="mt-1 text-sm">
           <b>{d.progreso.ua}</b> de {d.meta} UA aprobadas en tu ruta{aceptada ? "" : ` · tu combinación suma ${uaElegidas} UA`}
         </p>
         {d.alertas.map((a) => (
-          <p key={a} className="mt-2 rounded-lg bg-[#FFF6CC] p-2 text-xs">{a}</p>
+          <p key={a} className="mt-2 rounded-lg bg-[#FFF0C7] p-2 text-xs">{a}</p>
         ))}
       </section>
 
       {d.experiencias.length > 0 && (
         <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
           <h3 className="font-semibold">Experiencias para conectar con el servicio</h3>
-          <p className="text-xs text-[#5F5F5F]">Forman parte de tu ruta: escuchar a otras personas del servicio y reflexionar sobre ello.</p>
+          <p className="text-xs text-[#55586B]">Forman parte de tu ruta: escuchar a otras personas del servicio y reflexionar sobre ello.</p>
           <ul className="mt-2 space-y-2">
             {d.experiencias.map((x) => (
               <Fila key={x.id} nombre={x.nombre} detalle={`${FORMATO[x.formato] ?? x.formato} · ${x.ua} UA`} hecho={aprobadas.has(x.id)} puedeMarcar={aceptada && !ocupado}
@@ -77,12 +77,12 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
 
       <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
         <h3 className="font-semibold">Tus objetivos</h3>
-        <p className="text-xs text-[#5F5F5F]">{aceptada ? "Tu ruta está aceptada." : "Elige un curso por objetivo. Te sugerimos el primero; puedes cambiarlo si suma las 12 UA."}</p>
+        <p className="text-xs text-[#55586B]">{aceptada ? "Tu ruta está aceptada." : "Elige un curso por objetivo. Te sugerimos el primero; puedes cambiarlo si suma las 12 UA."}</p>
         <ol className="mt-3 space-y-4">
           {d.objetivos.map((o, i) => (
             <li key={o.familia}>
               <p className="text-sm font-medium">
-                {i + 1}. {o.nombreFamilia} <span className="text-xs font-normal text-[#5F5F5F]">· {TIPO[o.tipo]}</span>
+                {i + 1}. {o.nombreFamilia} <span className="text-xs font-normal text-[#55586B]">· {TIPO[o.tipo]}</span>
               </p>
               <ul className="mt-1 space-y-1">
                 {o.alternativas.map((a) =>
@@ -96,7 +96,7 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
                       <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E6E6E6] p-2 text-sm">
                         <input type="radio" name={o.familia} checked={eleccion[o.familia] === a.id} onChange={() => setEleccion({ ...eleccion, [o.familia]: a.id })} />
                         {a.nombre}
-                        <span className="ml-auto text-xs text-[#5F5F5F]">{FORMATO[a.formato] ?? a.formato} · {a.ua} UA{a.sintetico ? " · sintético" : ""}</span>
+                        <span className="ml-auto text-xs text-[#55586B]">{FORMATO[a.formato] ?? a.formato} · {a.ua} UA{a.sintetico ? " · sintético" : ""}</span>
                       </label>
                     </li>
                   ),
@@ -107,7 +107,7 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
         </ol>
         {!aceptada && (
           <button disabled={ocupado || uaElegidas < d.meta} onClick={() => post("/api/academico/ruta", { accion: "aceptar", eleccion }, () => "Ruta aceptada")}
-            className="mt-4 rounded-full bg-[#C8102E] px-5 py-2 text-sm font-semibold text-white disabled:opacity-40">
+            className="mt-4 rounded-full bg-[#C4472D] px-5 py-2 text-sm font-semibold text-white disabled:opacity-40">
             Aceptar mi ruta
           </button>
         )}
@@ -117,7 +117,7 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
         <section className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
           {d.progreso.certificable ? (
             <button disabled={ocupado} onClick={() => post("/api/academico/ruta", { accion: "certificar" }, (j) => `¡Diploma Cultivando Confianza n.º ${j.numero}! Código ${j.codigo}`)}
-              className="rounded-full bg-[#1D1D1B] px-5 py-2 text-sm font-semibold text-white">
+              className="rounded-full bg-[#1E2235] px-5 py-2 text-sm font-semibold text-white">
               Recibir mi diploma
             </button>
           ) : (
@@ -126,11 +126,11 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
         </section>
       )}
       {msg && (
-        <p className="flex items-center gap-3 rounded-lg bg-[#FFF6CC] p-3 text-sm">
+        <p className="flex items-center gap-3 rounded-lg bg-[#FFF0C7] p-3 text-sm">
           <Lucero expresion={msg.startsWith("¡Diploma") ? "logro" : "celebrando"} tamano={48} /> {msg}
         </p>
       )}
-      <p className="text-xs text-[#5F5F5F]">«Marcar aprobado (demo)» registra la aprobación como simulada para probar el flujo. En producción la registra la evaluación del curso.</p>
+      <p className="text-xs text-[#55586B]">«Marcar aprobado (demo)» registra la aprobación como simulada para probar el flujo. En producción la registra la evaluación del curso.</p>
     </div>
   );
 }
@@ -138,9 +138,9 @@ export function RutaPanel({ d }: { d: DatosRuta }) {
 function Fila({ nombre, detalle, hecho, puedeMarcar, onMarcar }: { nombre: string; detalle: string; hecho: boolean; puedeMarcar: boolean; onMarcar: () => void }) {
   return (
     <li className="flex flex-wrap items-center gap-2 rounded-lg border border-[#E6E6E6] p-2 text-sm">
-      <span className={`size-5 rounded-full text-center text-xs leading-5 ${hecho ? "bg-[#1D1D1B] text-white" : "border border-[#E6E6E6]"}`}>{hecho ? "✓" : ""}</span>
+      <span className={`size-5 rounded-full text-center text-xs leading-5 ${hecho ? "bg-[#1E2235] text-white" : "border border-[#E6E6E6]"}`}>{hecho ? "✓" : ""}</span>
       {nombre}
-      <span className="text-xs text-[#5F5F5F]">{detalle}</span>
+      <span className="text-xs text-[#55586B]">{detalle}</span>
       {!hecho && puedeMarcar && (
         <button onClick={onMarcar} className="ml-auto rounded-full border border-[#E6E6E6] px-3 py-1 text-xs">Marcar aprobado (demo)</button>
       )}

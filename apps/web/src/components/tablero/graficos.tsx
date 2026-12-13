@@ -279,20 +279,20 @@ export function BarrasH({
               disabled={!onClick}
               onClick={() => onClick?.(it.clave)}
               onMouseMove={(e) => it.tip && mostrar(e, it.tip)}
-              className={`grid w-full items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm transition ${onClick ? "cursor-pointer hover:bg-[#FFF6CC]" : "cursor-default"} ${it.activo ? "bg-[#FFF6CC] ring-1 ring-[#FFCD00]" : ""}`}
+              className={`grid w-full items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm transition ${onClick ? "cursor-pointer hover:bg-[#FFF0C7]" : "cursor-default"} ${it.activo ? "bg-[#FFF0C7] ring-1 ring-[#FFC233]" : ""}`}
               style={{ gridTemplateColumns: `${anchoEtiqueta} 1fr 4.5rem` }}
             >
               <span className="min-w-0">
-                <span className="block truncate text-[#1D1D1B]">{it.etiqueta}</span>
-                {it.sub && <span className="block truncate text-xs text-[#5F5F5F]">{it.sub}</span>}
+                <span className="block truncate text-[#1E2235]">{it.etiqueta}</span>
+                {it.sub && <span className="block truncate text-xs text-[#55586B]">{it.sub}</span>}
               </span>
               <span className="relative block" style={{ height: alto }}>
                 <span className="absolute inset-y-0 left-0 rounded-r-[4px]" style={{ width: `${w}%`, minWidth: it.valor > 0 ? 3 : 0, background: it.color ?? T.grisDato }} />
                 {referencia && (
-                  <span className="absolute -inset-y-1.5 border-l-[1.5px] border-dashed border-[#5F5F5F]" style={{ left: `${Math.min(100, (100 * referencia.valor) / tope)}%` }} />
+                  <span className="absolute -inset-y-1.5 border-l-[1.5px] border-dashed border-[#55586B]" style={{ left: `${Math.min(100, (100 * referencia.valor) / tope)}%` }} />
                 )}
               </span>
-              <span className="text-right font-semibold tabular-nums text-[#1D1D1B]">{it.texto}</span>
+              <span className="text-right font-semibold tabular-nums text-[#1E2235]">{it.texto}</span>
             </button>
           </li>
         );
@@ -325,7 +325,7 @@ export function MapaCalor({
         <thead>
           <tr>
             <th />
-            {meses.map((m) => <th key={m} className="text-center text-[11px] font-normal text-[#5F5F5F]">{MESES[m]}</th>)}
+            {meses.map((m) => <th key={m} className="text-center text-[11px] font-normal text-[#55586B]">{MESES[m]}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -333,7 +333,7 @@ export function MapaCalor({
             <tr key={f.clave}>
               <th className="pr-2 text-left text-xs font-normal">
                 <button type="button" onClick={() => onFila?.(f.clave)}
-                  className={`max-w-56 truncate text-left hover:text-[#C8102E] ${activa?.(f.clave) ? "font-semibold text-[#C8102E]" : "text-[#1D1D1B]"}`}>
+                  className={`max-w-56 truncate text-left hover:text-[#C4472D] ${activa?.(f.clave) ? "font-semibold text-[#C4472D]" : "text-[#1E2235]"}`}>
                   {f.etiqueta}
                 </button>
               </th>
@@ -345,7 +345,7 @@ export function MapaCalor({
           ))}
         </tbody>
       </table>
-      <div className="mt-2 flex items-center gap-2 text-[11px] text-[#5F5F5F]">
+      <div className="mt-2 flex items-center gap-2 text-[11px] text-[#55586B]">
         <span>0</span>
         <span className="flex h-2 w-40 overflow-hidden rounded-full">{T.calor.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span>
         <span>{fmt(max)} asistencias</span>
@@ -355,5 +355,5 @@ export function MapaCalor({
 }
 
 export function Vacio() {
-  return <p className="py-10 text-center text-sm text-[#5F5F5F]">No hay datos con estos filtros.</p>;
+  return <p className="py-10 text-center text-sm text-[#55586B]">No hay datos con estos filtros.</p>;
 }

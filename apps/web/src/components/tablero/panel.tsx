@@ -303,20 +303,20 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
   const sim = D.simulado;
 
   return (
-    <div className="min-h-screen bg-[#F5F5F2] text-[#1D1D1B]">
+    <div className="min-h-screen bg-[#FAF6EE] text-[#1E2235]">
       {/* ---------- Encabezado Bogotá ---------- */}
-      <header className="relative overflow-hidden bg-[#FFCD00]">
-        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-[#C8102E]" />
+      <header className="relative overflow-hidden bg-[#FFC233]">
+        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-[#C4472D]" />
         <div className="mx-auto max-w-7xl px-6 pb-8 pt-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1D1D1B]/70">Secretaría General · Alcaldía Mayor de Bogotá</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1E2235]/70">Secretaría General · Alcaldía Mayor de Bogotá</p>
               <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">Cuidadores de la Confianza</h1>
-              <p className="mt-1 text-sm text-[#1D1D1B]/80">Tablero de control del entrenamiento en habilidades para el servicio</p>
+              <p className="mt-1 text-sm text-[#1E2235]/80">Tablero de control del entrenamiento en habilidades para el servicio</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {sim && (
-                <span className="rounded-full border-2 border-dashed border-[#1D1D1B]/60 px-3 py-1 text-xs font-semibold">Datos simulados del piloto</span>
+                <span className="rounded-full border-2 border-dashed border-[#1E2235]/60 px-3 py-1 text-xs font-semibold">Datos simulados del piloto</span>
               )}
               <label className="flex items-center gap-2 rounded-full bg-white/70 py-1 pl-3 pr-1 text-sm">
                 Año
@@ -325,9 +325,9 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                   {anios.map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
               </label>
-              <Link href={enlacePersonas("a_un_paso")} className="rounded-full bg-[#1D1D1B] px-4 py-2 text-sm font-semibold text-white hover:bg-black">Seguimiento a personas</Link>
-              <Link href={`/secretaria/informes?anio=${D.anio}`} className="rounded-full bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8A0C20]"><Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Informes a entidades</Link>
-              <Link href="/secretaria/boletin" className="rounded-full bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8A0C20]"><Lucero expresion="emocionada" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Boletín</Link>
+              <Link href={enlacePersonas("a_un_paso")} className="rounded-full bg-[#1E2235] px-4 py-2 text-sm font-semibold text-white hover:bg-black">Seguimiento a personas</Link>
+              <Link href={`/secretaria/informes?anio=${D.anio}`} className="rounded-full bg-[#C4472D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9C3520]"><Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Informes a entidades</Link>
+              <Link href="/secretaria/boletin" className="rounded-full bg-[#C4472D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9C3520]"><Lucero expresion="emocionada" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Boletín</Link>
               <Link href="/secretaria/casos" className="rounded-full bg-white px-4 py-2 text-sm font-semibold hover:bg-white/80">Casos</Link>
             </div>
           </div>
@@ -338,7 +338,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
       <div className="sticky top-0 z-30 border-b border-[#E6E6E6] bg-white/95 backdrop-blur">
         <div className="mx-auto max-w-7xl px-6 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-bold uppercase tracking-wider text-[#5F5F5F]">Personas</span>
+            <span className="mr-1 text-xs font-bold uppercase tracking-wider text-[#55586B]">Personas</span>
             <MultiSelect etiqueta="Sector" sel={f.sectores} onChange={(v) => set({ sectores: v as string[] })} buscar
               opciones={[...new Set(D.entidades.map((e) => e.sector))].sort().map((s) => ({ valor: s, texto: s }))} />
             <MultiSelect etiqueta="Entidad" sel={f.entidades} onChange={(v) => set({ entidades: v as number[] })} buscar ancho="w-96"
@@ -350,7 +350,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
             <MultiSelect etiqueta="Experiencia" sel={f.experiencia} onChange={(v) => set({ experiencia: v as number[] })}
               opciones={[{ valor: 1, texto: "Nuevos (< 1 año atendiendo)" }, { valor: 0, texto: "Con experiencia" }]} />
             <span className="mx-1 h-6 w-px bg-[#E6E6E6]" />
-            <span className="mr-1 text-xs font-bold uppercase tracking-wider text-[#5F5F5F]">Sesiones</span>
+            <span className="mr-1 text-xs font-bold uppercase tracking-wider text-[#55586B]">Sesiones</span>
             <MultiSelect etiqueta="Modalidad" sel={f.modalidades} onChange={(v) => set({ modalidades: v as number[] })}
               opciones={NOMBRE_MODALIDAD.map((m, i) => ({ valor: i, texto: m }))} />
             <MultiSelect etiqueta="Ciclo" sel={f.ciclos} onChange={(v) => set({ ciclos: v as number[] })}
@@ -358,7 +358,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
             <MultiSelect etiqueta="Temática" sel={f.cursos} onChange={(v) => set({ cursos: v as number[] })} buscar ancho="w-96"
               opciones={D.cursos.map((c, i) => ({ valor: i, texto: c.nombre }))} />
             <div className="flex items-center gap-1 rounded-full border border-[#D9D9D6] bg-white px-3 py-1 text-sm">
-              <span className="text-[#5F5F5F]">Meses:</span>
+              <span className="text-[#55586B]">Meses:</span>
               <select aria-label="Desde" value={f.meses[0]} onChange={(e) => set({ meses: [Number(e.target.value), Math.max(Number(e.target.value), f.meses[1])] })} className="bg-transparent font-medium outline-none">
                 {MESES.map((m, i) => <option key={m} value={i}>{m}</option>)}
               </select>
@@ -372,12 +372,12 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {chips.map((c) => (
                 <button key={c.texto} type="button" onClick={c.quitar}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#FFF6CC] px-2.5 py-1 text-xs font-medium ring-1 ring-[#FFCD00] hover:bg-[#FFCD00]">
+                  className="inline-flex items-center gap-1 rounded-full bg-[#FFF0C7] px-2.5 py-1 text-xs font-medium ring-1 ring-[#FFC233] hover:bg-[#FFC233]">
                   {c.texto} <span aria-hidden>×</span><span className="sr-only">quitar filtro</span>
                 </button>
               ))}
-              <button type="button" onClick={() => setF(structuredClone(VACIO))} className="ml-1 text-xs font-semibold text-[#C8102E] hover:underline">Limpiar todo</button>
-              <span className="ml-auto text-xs text-[#5F5F5F]">
+              <button type="button" onClick={() => setF(structuredClone(VACIO))} className="ml-1 text-xs font-semibold text-[#C4472D] hover:underline">Limpiar todo</button>
+              <span className="ml-auto text-xs text-[#55586B]">
                 {fmt(k.planta)} de {fmt(D.personas.length)} personas
                 {filtroSesion && " · modalidad, ciclo, temática y meses filtran las asistencias, no la certificación"}
               </span>
@@ -389,14 +389,14 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
       <main className="mx-auto max-w-7xl px-6 pb-16">
         {/* ---------- Cifras clave ---------- */}
         <section className="-mt-px grid gap-4 pt-6 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div className="rounded-3xl bg-[#1D1D1B] p-6 text-white">
+          <div className="rounded-3xl bg-[#1E2235] p-6 text-white">
             <p className="text-sm text-white/70">Servidores certificados en {D.anio}</p>
             <p className="mt-1 text-6xl font-black tracking-tight">{fmt(k.cert)}</p>
             <p className="mt-2 text-sm text-white/80">
-              Cubren <b className="text-[#FFCD00]">{fmt(A.cubiertos)} de {fmt(A.meta)}</b> cupos de la meta (10 % en cada entidad)
+              Cubren <b className="text-[#FFC233]">{fmt(A.cubiertos)} de {fmt(A.meta)}</b> cupos de la meta (10 % en cada entidad)
             </p>
             <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/15" role="meter" aria-valuenow={A.cubiertos} aria-valuemax={A.meta} aria-label="Meta cubierta">
-              <div className="h-full rounded-full bg-[#FFCD00]" style={{ width: `${Math.min(100, pct(A.cubiertos, A.meta) || 0)}%` }} />
+              <div className="h-full rounded-full bg-[#FFC233]" style={{ width: `${Math.min(100, pct(A.cubiertos, A.meta) || 0)}%` }} />
             </div>
             <p className="mt-2 text-xs text-white/70">
               {fmt(pct(A.cubiertos, A.meta))} % cubierto · faltan {fmt(faltan)} · lo que una entidad certifica de más no cubre a otra
@@ -405,8 +405,8 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
           <Kpi etiqueta="A un paso" valor={k.dos} detalle="les falta 1 curso de Fundamentos, la evaluación integradora o 2 UA" href={enlacePersonas("a_un_paso")} accion="Ver a quién invitar" acento />
           <Kpi etiqueta="Listos sin diploma" valor={k.listos} detalle="cumplen los requisitos; el diploma se emite solo, así que debería ser 0" href={enlacePersonas("listos")} accion="Ver quiénes son" />
           <div className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
-            <p className="text-sm text-[#5F5F5F]">Entidades que cumplen el 10 %</p>
-            <p className="mt-1 text-4xl font-black">{conteoEstado("cumple")}<span className="text-xl font-semibold text-[#5F5F5F]"> de {A.filas.length}</span></p>
+            <p className="text-sm text-[#55586B]">Entidades que cumplen el 10 %</p>
+            <p className="mt-1 text-4xl font-black">{conteoEstado("cumple")}<span className="text-xl font-semibold text-[#55586B]"> de {A.filas.length}</span></p>
             <div className="mt-3 space-y-1">
               {(["cerca", "riesgo", "critico"] as const).map((s) => (
                 <button key={s} type="button" onClick={() => setTab("entidades")} className="flex w-full items-center justify-between text-sm hover:underline">
@@ -426,7 +426,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
             ["ciudadania", "Metas e indicadores"],
           ] as [Pestana, string][]).map(([id, t]) => (
             <button key={id} role="tab" aria-selected={tab === id} type="button" onClick={() => setTab(id)}
-              className={`-mb-px border-b-[3px] px-4 py-2.5 text-sm font-semibold transition ${tab === id ? "border-[#C8102E] text-[#1D1D1B]" : "border-transparent text-[#5F5F5F] hover:text-[#1D1D1B]"}`}>
+              className={`-mb-px border-b-[3px] px-4 py-2.5 text-sm font-semibold transition ${tab === id ? "border-[#C4472D] text-[#1E2235]" : "border-transparent text-[#55586B] hover:text-[#1E2235]"}`}>
               {t}
             </button>
           ))}
@@ -442,7 +442,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                     clave: e.etapa, etiqueta: e.etapa, valor: e.n, texto: fmt(e.n), color: T.embudo[i],
                     tip: <><b>{e.etapa}</b>: {fmt(e.n)}<br />{fmt(pct(e.n, k.planta), 1)} % de la planta{i ? ` · ${fmt(pct(e.n, arr[i - 1].n))} % de la etapa anterior` : ""}</>,
                   }))} max={k.planta} />
-                <p className="mt-3 text-xs text-[#5F5F5F]">{fmt(k.una)} de {fmt(k.entrenados)} van en curso, lejos de su diploma: recordarles su ruta por WhatsApp es la acción más barata.</p>
+                <p className="mt-3 text-xs text-[#55586B]">{fmt(k.una)} de {fmt(k.entrenados)} van en curso, lejos de su diploma: recordarles su ruta por WhatsApp es la acción más barata.</p>
               </Tarjeta>
               <Tarjeta titulo="Certificados acumulados" lectura={`${fmt(A.filas.length - conteoEstado("cumple"))} entidades siguen por debajo del 10 %. Faltan ${fmt(faltan)} certificados donde sí cuentan.`} sim={sim}
                 tabla={[["Semana", "Certificados acumulados"], ...D.semanas.slice(0, hoySemana + 1).map((s, i) => [s, fmt(acumulado[i])])]}>
@@ -465,13 +465,13 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                 <ol className="divide-y divide-[#E6E6E6]">
                   {A.filas.filter((x) => x.estado !== "cumple").sort((a, b) => Math.min(b.faltan, b.a_un_paso + b.listos_sin_emitir) - Math.min(a.faltan, a.a_un_paso + a.listos_sin_emitir)).slice(0, 9).map((x, n) => (
                     <li key={x.id} className="flex items-start gap-3 py-2.5">
-                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#FFCD00] text-xs font-black">{n + 1}</span>
+                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#FFC233] text-xs font-black">{n + 1}</span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <Link href={`/entidad/${x.id}?anio=${D.anio}`} className="truncate text-sm font-semibold hover:text-[#C8102E]">{x.nombre}</Link>
+                          <Link href={`/entidad/${x.id}?anio=${D.anio}`} className="truncate text-sm font-semibold hover:text-[#C4472D]">{x.nombre}</Link>
                           <Estado estado={x.estado} />
                         </div>
-                        <p className="text-xs text-[#5F5F5F]">Faltan {fmt(x.faltan)} · {x.accion}</p>
+                        <p className="text-xs text-[#55586B]">Faltan {fmt(x.faltan)} · {x.accion}</p>
                       </div>
                     </li>
                   ))}
@@ -501,7 +501,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
               tabla={[["Temática", "Ciclo", "Asistencias", "Satisfacción", "Utilidad", "Recuerda a 3 meses"], ...porCurso.map((c) => [c.nombre, String(c.ciclo), fmt(c.asis), fmt(c.sat, 2), fmt(c.util, 2), `${fmt(c.recuerda)} %`])]}>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-left text-xs text-[#5F5F5F]">
+                  <thead className="text-left text-xs text-[#55586B]">
                     <tr>
                       <th className="py-2 pr-3 font-medium">Temática</th>
                       <th className="py-2 pr-3 font-medium">Ciclo</th>
@@ -516,14 +516,14 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                       const activo = f.cursos.includes(c.i);
                       return (
                         <tr key={c.id} onClick={() => set({ cursos: alternar(f.cursos, c.i) })}
-                          className={`cursor-pointer border-t border-[#E6E6E6] hover:bg-[#FFF6CC] ${activo ? "bg-[#FFF6CC]" : ""}`}>
+                          className={`cursor-pointer border-t border-[#E6E6E6] hover:bg-[#FFF0C7] ${activo ? "bg-[#FFF0C7]" : ""}`}>
                           <td className="py-2 pr-3 font-medium">{c.nombre}</td>
-                          <td className="py-2 pr-3"><span className="rounded-full bg-[#F5F5F2] px-2 py-0.5 text-xs">{c.ciclo}</span></td>
+                          <td className="py-2 pr-3"><span className="rounded-full bg-[#FAF6EE] px-2 py-0.5 text-xs">{c.ciclo}</span></td>
                           <td className="py-2 pr-3 text-right tabular-nums">{fmt(c.asis)}</td>
-                          <td className={`py-2 pr-3 text-right tabular-nums ${c.nfb < 10 ? "text-[#5F5F5F]" : ""}`}>{fmt(c.nfb)}</td>
+                          <td className={`py-2 pr-3 text-right tabular-nums ${c.nfb < 10 ? "text-[#55586B]" : ""}`}>{fmt(c.nfb)}</td>
                           <td className={`py-2 pr-3 ${c.nfb < 10 ? "opacity-50" : ""}`}>
                             <div className="flex items-center gap-2">
-                              <div className="h-2.5 flex-1 rounded-r-[4px] bg-[#F5F5F2]">
+                              <div className="h-2.5 flex-1 rounded-r-[4px] bg-[#FAF6EE]">
                                 <div className="h-full rounded-r-[4px]" style={{ width: `${Math.max(0, ((c.sat || 1) - 1) / 4) * 100}%`, background: n === 0 || activo ? T.rojo : T.apagado }} />
                               </div>
                               <span className="w-9 text-right tabular-nums">{fmt(c.sat, 2)}</span>
@@ -571,13 +571,13 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
             <Tarjeta titulo={`Metas del piloto: real vs. meta · ${D.anio}`} sim={sim} tabla={metas ? filasMetas(metas) : undefined}
               lectura="Todo el Distrito; no aplica los filtros de arriba. Pasa el mouse por una fila para ver cómo se calcula.">
               {metas ? <TablaMetas metas={metas} tendencias={tendencias} /> : (
-                <p className="rounded-2xl border border-dashed border-[#C8102E] p-4 text-sm">
+                <p className="rounded-2xl border border-dashed border-[#C4472D] p-4 text-sm">
                   Falta la migración de indicadores. Corre <code className="font-mono">docker compose exec -T db psql -U confia -d confia &lt; db/007_indicadores.sql</code> y recarga.
                 </p>
               )}
             </Tarjeta>
             <PilotoVsControl datos={pilotoControl} />
-            <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-[#5F5F5F]">Con los filtros de arriba</p>
+            <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-[#55586B]">Con los filtros de arriba</p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Indicador titulo="Uso activo mensual" valor={pct(k.activos, k.acceso)} meta={45} detalle={`${fmt(k.activos)} de ${fmt(k.acceso)} con acceso (entidades piloto)`} />
               <Indicador titulo="Recuerdan lo aprendido a 3 meses" valor={recordacion.pct} meta={70} detalle={`${fmt(recordacion.n)} respuestas`} />
@@ -603,7 +603,7 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                     valor: pct(v.nores, v.n), texto: `${fmt(pct(v.nores, v.n), 1)} %`, color: T.grisDato,
                     tip: <>{NOMBRE_CANAL[c]}: {fmt(pct(v.nores, v.n), 1)} % no resuelto · {fmt(pct(v.bajo, v.n), 1)} % trato 1–3 · {fmt(pct(v.rec, v.n), 1)} % recomendaría</>,
                   }))} />
-                <p className="mt-1 text-xs text-[#5F5F5F]">% no resuelto. El trato presencial casi no tiene margen (efecto techo): el cambio se ve en lo no resuelto y en las colas.</p>
+                <p className="mt-1 text-xs text-[#55586B]">% no resuelto. El trato presencial casi no tiene margen (efecto techo): el cambio se ve en lo no resuelto y en las colas.</p>
                 <h4 className="mt-5 text-sm font-semibold">Dónde más se queda sin resolver (≥ 30 respuestas)</h4>
                 <BarrasH anchoEtiqueta="55%"
                   items={lineaBase.peores.map((p, i) => ({
@@ -631,18 +631,18 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                       {lineaBase.razonPorEntidad.slice(0, 12).map((x) => (
                         <li key={x.nombre} className="py-2">
                           <p className="font-medium leading-snug">{x.nombre}</p>
-                          <p className="text-xs text-[#5F5F5F]">{x.razon} · {fmt(x.pct, 0)} % de {fmt(x.total)}</p>
+                          <p className="text-xs text-[#55586B]">{x.razon} · {fmt(x.pct, 0)} % de {fmt(x.total)}</p>
                         </li>
                       ))}
                     </ul>
-                  ) : <p className="text-sm text-[#5F5F5F]">Ninguna entidad con 10 o más respuestas en esta selección.</p>}
+                  ) : <p className="text-sm text-[#55586B]">Ninguna entidad con 10 o más respuestas en esta selección.</p>}
                 </div>
               </div>
             </Tarjeta>
           </div>
         )}
 
-        <p className="mt-10 text-xs text-[#5F5F5F]">
+        <p className="mt-10 text-xs text-[#55586B]">
           Actualizado el {fechaHora(D.actualizado)}.
           {sim && " Entrenamiento, QR y uso: datos simulados para la demostración (etl/simular_piloto.py)."} Línea base ciudadana: encuestas reales de la Secretaría General.
         </p>
@@ -665,11 +665,11 @@ function embudo(k: { planta: number; entrenados: number; una: number; tres: numb
 
 function Kpi({ etiqueta, valor, detalle, href, accion, acento }: { etiqueta: string; valor: number; detalle: string; href: string; accion: string; acento?: boolean }) {
   return (
-    <Link href={href} className={`group flex flex-col rounded-3xl border p-5 transition hover:-translate-y-0.5 hover:shadow-lg ${acento ? "border-[#FFCD00] bg-[#FFF6CC]" : "border-[#E6E6E6] bg-white"}`}>
-      <p className="text-sm text-[#5F5F5F]">{etiqueta}</p>
+    <Link href={href} className={`group flex flex-col rounded-3xl border p-5 transition hover:-translate-y-0.5 hover:shadow-lg ${acento ? "border-[#FFC233] bg-[#FFF0C7]" : "border-[#E6E6E6] bg-white"}`}>
+      <p className="text-sm text-[#55586B]">{etiqueta}</p>
       <p className="mt-1 text-4xl font-black">{fmt(valor)}</p>
-      <p className="mt-1 text-sm text-[#5F5F5F]">{detalle}</p>
-      <p className="mt-auto pt-3 text-sm font-semibold text-[#C8102E] group-hover:underline">{accion} →</p>
+      <p className="mt-1 text-sm text-[#55586B]">{detalle}</p>
+      <p className="mt-auto pt-3 text-sm font-semibold text-[#C4472D] group-hover:underline">{accion} →</p>
     </Link>
   );
 }
@@ -684,7 +684,7 @@ const ESTADOS: Record<EstadoMeta, { color: string; texto: string; icono: string 
 export function Estado({ estado }: { estado: EstadoMeta }) {
   const e = ESTADOS[estado];
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#1D1D1B]">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#1E2235]">
       <svg viewBox="0 0 12 12" className="size-3.5 shrink-0" aria-hidden>
         <circle cx="6" cy="6" r="6" fill={e.color} />
         <path d={e.icono} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
@@ -701,7 +701,7 @@ function Leyenda({ sel, onClick }: { sel: number[]; onClick: (m: number) => void
         const on = !sel.length || sel.includes(i);
         return (
           <button key={m} type="button" onClick={() => onClick(i)} aria-pressed={sel.includes(i)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${on ? "border-[#E6E6E6] text-[#1D1D1B]" : "border-transparent text-[#5F5F5F] line-through opacity-60"} hover:border-[#1D1D1B]`}>
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${on ? "border-[#E6E6E6] text-[#1E2235]" : "border-transparent text-[#55586B] line-through opacity-60"} hover:border-[#1E2235]`}>
             <span className="inline-block size-2.5 rounded-sm" style={{ background: T.modalidad[i] }} />
             {m}
           </button>
@@ -715,19 +715,19 @@ function Indicador({ titulo, valor, meta, detalle, invertido }: { titulo: string
   const llega = meta !== undefined && Number.isFinite(valor) && valor >= meta;
   return (
     <div className="rounded-3xl border border-[#E6E6E6] bg-white p-5">
-      <p className="text-sm text-[#5F5F5F]">{titulo}</p>
+      <p className="text-sm text-[#55586B]">{titulo}</p>
       <p className="mt-1 text-4xl font-black">{fmt(valor, 1)} %</p>
-      <p className="mt-1 text-xs text-[#5F5F5F]">{detalle}</p>
+      <p className="mt-1 text-xs text-[#55586B]">{detalle}</p>
       {meta !== undefined && (
         <>
-          <div className="relative mt-3 h-2 rounded-full bg-[#F5F5F2]">
+          <div className="relative mt-3 h-2 rounded-full bg-[#FAF6EE]">
             <div className="h-full rounded-full" style={{ width: `${Math.min(100, valor || 0)}%`, background: T.rojo }} />
-            <div className="absolute -inset-y-1 border-l-[1.5px] border-dashed border-[#5F5F5F]" style={{ left: `${meta}%` }} />
+            <div className="absolute -inset-y-1 border-l-[1.5px] border-dashed border-[#55586B]" style={{ left: `${meta}%` }} />
           </div>
-          <p className="mt-1.5 text-xs">{llega ? <Estado estado="cumple" /> : <span className="text-[#5F5F5F]">Meta del piloto: {meta} %</span>}</p>
+          <p className="mt-1.5 text-xs">{llega ? <Estado estado="cumple" /> : <span className="text-[#55586B]">Meta del piloto: {meta} %</span>}</p>
         </>
       )}
-      {invertido && <p className="mt-3 text-xs text-[#5F5F5F]">Menos es mejor. Meta: −20 % frente a puntos de control.</p>}
+      {invertido && <p className="mt-3 text-xs text-[#55586B]">Menos es mejor. Meta: −20 % frente a puntos de control.</p>}
     </div>
   );
 }
@@ -753,7 +753,7 @@ function TablaEntidades({ filas, anio, seleccion, onFiltrar, sim }: { filas: Fil
   const maxPct = Math.max(20, ...filas.map((x) => x.pct || 0));
   const th = (col: keyof FilaEnt, children: React.ReactNode, derecha?: boolean) => (
     <th key={col} className={`py-2 pr-3 font-medium ${derecha ? "text-right" : ""}`}>
-      <button type="button" onClick={() => setOrden((o) => ({ col, asc: o.col === col ? !o.asc : true }))} className="inline-flex items-center gap-1 hover:text-[#1D1D1B]">
+      <button type="button" onClick={() => setOrden((o) => ({ col, asc: o.col === col ? !o.asc : true }))} className="inline-flex items-center gap-1 hover:text-[#1E2235]">
         {children}{orden.col === col && <span aria-hidden>{orden.asc ? "↑" : "↓"}</span>}
       </button>
     </th>
@@ -763,19 +763,19 @@ function TablaEntidades({ filas, anio, seleccion, onFiltrar, sim }: { filas: Fil
     <section className="mt-6 rounded-3xl border border-[#E6E6E6] bg-white p-5">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <h3 className="mr-auto text-base font-bold">Avance de cada entidad hacia el 10 %</h3>
-        {sim && <span className="rounded-full border border-dashed border-[#5F5F5F] px-2 py-0.5 text-[11px] text-[#5F5F5F]">simulado</span>}
+        {sim && <span className="rounded-full border border-dashed border-[#55586B] px-2 py-0.5 text-[11px] text-[#55586B]">simulado</span>}
         {(Object.keys(ESTADOS) as EstadoMeta[]).map((s) => (
           <button key={s} type="button" onClick={() => setEstados((e) => alternar(e, s))} aria-pressed={estados.includes(s)}
-            className={`rounded-full border px-2.5 py-1 ${estados.includes(s) ? "border-[#1D1D1B] bg-[#FFF6CC]" : "border-[#E6E6E6]"}`}>
-            <Estado estado={s} /> <span className="text-xs text-[#5F5F5F]">{filas.filter((x) => x.estado === s).length}</span>
+            className={`rounded-full border px-2.5 py-1 ${estados.includes(s) ? "border-[#1E2235] bg-[#FFF0C7]" : "border-[#E6E6E6]"}`}>
+            <Estado estado={s} /> <span className="text-xs text-[#55586B]">{filas.filter((x) => x.estado === s).length}</span>
           </button>
         ))}
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar entidad o sector…" aria-label="Buscar entidad"
-          className="w-60 rounded-full border border-[#E6E6E6] px-3 py-1.5 text-sm outline-none focus:border-[#1D1D1B]" />
+          className="w-60 rounded-full border border-[#E6E6E6] px-3 py-1.5 text-sm outline-none focus:border-[#1E2235]" />
       </div>
       <div className="overflow-x-auto" onMouseLeave={ocultar}>
         <table className="w-full text-sm">
-          <thead className="text-left text-xs text-[#5F5F5F]">
+          <thead className="text-left text-xs text-[#55586B]">
             <tr>
               {th("nombre", "Entidad")}
               {th("pct", "% certificado (meta 10 %)")}
@@ -790,17 +790,17 @@ function TablaEntidades({ filas, anio, seleccion, onFiltrar, sim }: { filas: Fil
             {visibles.map((x) => {
               const activo = seleccion.includes(x.id);
               return (
-                <tr key={x.id} className={`border-t border-[#E6E6E6] align-middle hover:bg-[#FFFBE6] ${activo ? "bg-[#FFF6CC]" : ""}`}>
+                <tr key={x.id} className={`border-t border-[#E6E6E6] align-middle hover:bg-[#FFFBE6] ${activo ? "bg-[#FFF0C7]" : ""}`}>
                   <td className="max-w-72 py-2.5 pr-3">
-                    <Link href={`/entidad/${x.id}?anio=${anio}`} className="font-medium hover:text-[#C8102E] hover:underline">{x.nombre}</Link>
-                    <p className="text-xs text-[#5F5F5F]">{x.sector} · {fmt(x.planta)} atienden</p>
+                    <Link href={`/entidad/${x.id}?anio=${anio}`} className="font-medium hover:text-[#C4472D] hover:underline">{x.nombre}</Link>
+                    <p className="text-xs text-[#55586B]">{x.sector} · {fmt(x.planta)} atienden</p>
                   </td>
                   <td className="w-56 py-2.5 pr-3">
                     <div className="flex items-center gap-2"
                       onMouseMove={(e) => mostrar(e, <><b>{x.nombre}</b><br />{fmt(x.certificados)} certificados de {fmt(x.planta)} ({fmt(x.pct, 1)} %)<br />Meta: {fmt(x.meta)} · faltan {fmt(x.faltan)}</>)}>
-                      <div className="relative h-2.5 flex-1 rounded-r-[4px] bg-[#F5F5F2]">
+                      <div className="relative h-2.5 flex-1 rounded-r-[4px] bg-[#FAF6EE]">
                         <div className="absolute inset-y-0 left-0 rounded-r-[4px]" style={{ width: `${Math.min(100, ((x.pct || 0) / maxPct) * 100)}%`, minWidth: x.pct > 0 ? 3 : 0, background: x.estado === "cumple" ? T.grisDato : T.rojo }} />
-                        <div className="absolute -inset-y-1 border-l-[1.5px] border-dashed border-[#5F5F5F]" style={{ left: `${(10 / maxPct) * 100}%` }} />
+                        <div className="absolute -inset-y-1 border-l-[1.5px] border-dashed border-[#55586B]" style={{ left: `${(10 / maxPct) * 100}%` }} />
                       </div>
                       <span className="w-12 text-right tabular-nums">{fmt(x.pct, 1)} %</span>
                     </div>
@@ -810,8 +810,8 @@ function TablaEntidades({ filas, anio, seleccion, onFiltrar, sim }: { filas: Fil
                   <td className="py-2.5 pr-3 text-right tabular-nums">{fmt(x.a_un_paso)}</td>
                   <td className="py-2.5 pr-3"><Estado estado={x.estado} /></td>
                   <td className="py-2.5 text-xs">
-                    <span className="text-[#1D1D1B]">{x.accion}</span>
-                    <button type="button" onClick={() => onFiltrar(x.id)} className="ml-2 font-semibold text-[#C8102E] hover:underline">
+                    <span className="text-[#1E2235]">{x.accion}</span>
+                    <button type="button" onClick={() => onFiltrar(x.id)} className="ml-2 font-semibold text-[#C4472D] hover:underline">
                       {activo ? "quitar filtro" : "filtrar"}
                     </button>
                   </td>
@@ -820,7 +820,7 @@ function TablaEntidades({ filas, anio, seleccion, onFiltrar, sim }: { filas: Fil
             })}
           </tbody>
         </table>
-        {visibles.length === 0 && <p className="py-8 text-center text-sm text-[#5F5F5F]">Ninguna entidad coincide.</p>}
+        {visibles.length === 0 && <p className="py-8 text-center text-sm text-[#55586B]">Ninguna entidad coincide.</p>}
       </div>
     </section>
   );

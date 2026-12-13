@@ -1,5 +1,5 @@
 // Piezas del tablero que no necesitan JavaScript en el navegador.
-// Colores: tinta #1D1D1B, secundario #5F5F5F, grilla #E6E6E6, rampa azul secuencial, estados reservados.
+// Colores: tinta #1E2235, secundario #55586B, grilla #E6E6E6, rampa azul secuencial, estados reservados.
 
 import Link from "next/link";
 import { numero } from "@/lib/formato";
@@ -11,7 +11,7 @@ export const pct = (a: number, b: number) => (b > 0 ? (100 * a) / b : 0);
 
 export function EtiquetaSimulado() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#5F5F5F] px-2 py-0.5 text-[11px] font-medium text-[#5F5F5F]">
+    <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#55586B] px-2 py-0.5 text-[11px] font-medium text-[#55586B]">
       <svg viewBox="0 0 12 12" className="size-3" aria-hidden><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" strokeDasharray="2 1.5" /></svg>
       datos simulados del piloto
     </span>
@@ -49,16 +49,16 @@ export function Figura({
     <figure className={`rounded-3xl border border-[#E6E6E6] bg-white p-5 ${className}`}>
       <figcaption className="mb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-[#1D1D1B]">{titulo}</h3>
+          <h3 className="text-base font-semibold text-[#1E2235]">{titulo}</h3>
           {simulado && <EtiquetaSimulado />}
           {real && <EtiquetaReal />}
         </div>
-        {lectura && <p className="mt-1 text-sm text-[#5F5F5F]">{lectura}</p>}
+        {lectura && <p className="mt-1 text-sm text-[#55586B]">{lectura}</p>}
       </figcaption>
       {children}
       {tabla && (
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer select-none text-[#5F5F5F] hover:text-[#1D1D1B]">Ver como tabla</summary>
+          <summary className="cursor-pointer select-none text-[#55586B] hover:text-[#1E2235]">Ver como tabla</summary>
           <div className="mt-2 max-h-80 overflow-auto">{tabla}</div>
         </details>
       )}
@@ -69,7 +69,7 @@ export function Figura({
 export function Tabla({ cabeza, filas, numericas = [] }: { cabeza: string[]; filas: React.ReactNode[][]; numericas?: number[] }) {
   return (
     <table className="w-full text-sm">
-      <thead className="sticky top-0 bg-white text-left text-xs text-[#5F5F5F]">
+      <thead className="sticky top-0 bg-white text-left text-xs text-[#55586B]">
         <tr>
           {cabeza.map((c, i) => (
             <th key={c} className={`py-1.5 pr-3 font-medium ${numericas.includes(i) ? "text-right" : ""}`}>{c}</th>
@@ -107,13 +107,13 @@ export function Cifra({
 }) {
   const cuerpo = (
     <>
-      <p className="text-sm text-[#5F5F5F]">{etiqueta}</p>
-      <p className={`${hero ? "text-5xl" : "text-3xl"} mt-1 font-semibold tracking-tight text-[#1D1D1B]`}>{valor}</p>
-      {detalle && <p className="mt-1 text-sm text-[#5F5F5F]">{detalle}</p>}
+      <p className="text-sm text-[#55586B]">{etiqueta}</p>
+      <p className={`${hero ? "text-5xl" : "text-3xl"} mt-1 font-semibold tracking-tight text-[#1E2235]`}>{valor}</p>
+      {detalle && <p className="mt-1 text-sm text-[#55586B]">{detalle}</p>}
       {children}
     </>
   );
-  const clase = `block rounded-3xl border border-[#E6E6E6] bg-white p-5 ${href ? "transition hover:border-[#C8102E]" : ""}`;
+  const clase = `block rounded-3xl border border-[#E6E6E6] bg-white p-5 ${href ? "transition hover:border-[#C4472D]" : ""}`;
   return href ? <Link href={href} className={clase}>{cuerpo}</Link> : <div className={clase}>{cuerpo}</div>;
 }
 
@@ -123,9 +123,9 @@ export function Medidor({ valor, meta, etiqueta }: { valor: number; meta: number
   return (
     <div className="mt-3">
       <div className="h-2 rounded-full bg-[#E6E6E6]" role="meter" aria-valuemin={0} aria-valuemax={meta} aria-valuenow={valor} aria-label={etiqueta}>
-        <div className="h-2 rounded-full bg-[#C8102E]" style={{ width: `${p}%` }} />
+        <div className="h-2 rounded-full bg-[#C4472D]" style={{ width: `${p}%` }} />
       </div>
-      {etiqueta && <p className="mt-1 text-xs text-[#5F5F5F]">{etiqueta}</p>}
+      {etiqueta && <p className="mt-1 text-xs text-[#55586B]">{etiqueta}</p>}
     </div>
   );
 }
@@ -141,7 +141,7 @@ const ESTADOS = {
 export function Estado({ estado }: { estado: EstadoMeta }) {
   const e = ESTADOS[estado];
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-[#1D1D1B]">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-[#1E2235]">
       <svg viewBox="0 0 12 12" className="size-3.5" aria-hidden>
         <circle cx="6" cy="6" r="6" fill={e.color} />
         <path d={e.icono} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
@@ -158,7 +158,7 @@ export function Estado({ estado }: { estado: EstadoMeta }) {
 export function BarraH({
   valor,
   max,
-  color = "#C8102E",
+  color = "#C4472D",
   tooltip,
   referencia,
   alto = 12,
@@ -177,13 +177,13 @@ export function BarraH({
         <div className="absolute inset-y-0 left-0 rounded-r" style={{ width: `${ancho}%`, background: color, minWidth: valor > 0 ? 2 : 0 }} />
         {referencia !== undefined && (
           <div
-            className="absolute -inset-y-1 border-l-[1.5px] border-dashed border-[#5F5F5F]"
+            className="absolute -inset-y-1 border-l-[1.5px] border-dashed border-[#55586B]"
             style={{ left: `${Math.min(100, pct(referencia, max))}%` }}
           />
         )}
       </div>
       {tooltip && (
-        <div className="pointer-events-none absolute left-1/2 top-full z-10 mt-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-[#E6E6E6] bg-white px-3 py-2 text-xs text-[#1D1D1B] shadow-md group-hover:block">
+        <div className="pointer-events-none absolute left-1/2 top-full z-10 mt-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-[#E6E6E6] bg-white px-3 py-2 text-xs text-[#1E2235] shadow-md group-hover:block">
           {tooltip}
         </div>
       )}

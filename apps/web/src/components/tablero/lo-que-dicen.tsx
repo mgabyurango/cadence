@@ -14,9 +14,9 @@ import { Lucero } from "@/components/lucero";
 const MIN_COMENTARIOS = 10;
 
 const PRIORIDAD: Record<Accion["prioridad"], { texto: string; clase: string }> = {
-  alta: { texto: "Prioridad alta", clase: "bg-[#C8102E] text-white" },
-  media: { texto: "Prioridad media", clase: "bg-[#FFCD00] text-[#1D1D1B]" },
-  baja: { texto: "Prioridad baja", clase: "bg-[#E6E6E6] text-[#1D1D1B]" },
+  alta: { texto: "Prioridad alta", clase: "bg-[#C4472D] text-white" },
+  media: { texto: "Prioridad media", clase: "bg-[#FFC233] text-[#1E2235]" },
+  baja: { texto: "Prioridad baja", clase: "bg-[#E6E6E6] text-[#1E2235]" },
 };
 
 const PASOS = ["Juntando los comentarios…", "Lucero está leyendo…", "Agrupando en temas…", "Pensando acciones…"];
@@ -67,8 +67,8 @@ export function LoQueDicen({ anio }: { anio: number }) {
     }
   }, [sel, anio]);
 
-  if (cursos === null) return <p className="py-8 text-center text-sm text-[#5F5F5F]">Cargando comentarios…</p>;
-  if (!cursos.length) return <p className="py-8 text-center text-sm text-[#5F5F5F]">{error ?? `No hay comentarios de sesiones en ${anio}.`}</p>;
+  if (cursos === null) return <p className="py-8 text-center text-sm text-[#55586B]">Cargando comentarios…</p>;
+  if (!cursos.length) return <p className="py-8 text-center text-sm text-[#55586B]">{error ?? `No hay comentarios de sesiones en ${anio}.`}</p>;
 
   const c = cursos.find((x) => x.curso_id === sel) ?? cursos[0];
   const a = c.analisis;
@@ -78,7 +78,7 @@ export function LoQueDicen({ anio }: { anio: number }) {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,18rem)_1fr]">
       {/* Cursos */}
       <div>
-        <label htmlFor="curso-feedback" className="text-xs font-semibold uppercase tracking-wide text-[#5F5F5F]">Temática</label>
+        <label htmlFor="curso-feedback" className="text-xs font-semibold uppercase tracking-wide text-[#55586B]">Temática</label>
         <select id="curso-feedback" value={c.curso_id} onChange={(e) => { setSel(Number(e.target.value)); setError(null); }}
           className="mt-1 w-full rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-sm lg:hidden">
           {cursos.map((x) => <option key={x.curso_id} value={x.curso_id}>{x.curso} ({x.n_comentarios})</option>)}
@@ -87,9 +87,9 @@ export function LoQueDicen({ anio }: { anio: number }) {
           {cursos.map((x) => (
             <li key={x.curso_id}>
               <button type="button" onClick={() => { setSel(x.curso_id); setError(null); }} aria-pressed={x.curso_id === c.curso_id}
-                className={`w-full rounded-lg px-3 py-2 text-left text-sm transition ${x.curso_id === c.curso_id ? "bg-[#FFF6CC] ring-1 ring-[#FFCD00]" : "hover:bg-[#F5F5F2]"}`}>
+                className={`w-full rounded-lg px-3 py-2 text-left text-sm transition ${x.curso_id === c.curso_id ? "bg-[#FFF0C7] ring-1 ring-[#FFC233]" : "hover:bg-[#FAF6EE]"}`}>
                 <span className="block font-medium leading-snug">{x.curso}</span>
-                <span className="text-xs text-[#5F5F5F]">
+                <span className="text-xs text-[#55586B]">
                   {numero(x.n_comentarios)} comentarios · {numero(x.n_sesiones)} sesiones{x.analisis ? " · ✓ analizado" : ""}
                 </span>
               </button>
@@ -103,30 +103,30 @@ export function LoQueDicen({ anio }: { anio: number }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h4 className="text-lg font-bold leading-tight">{c.curso}</h4>
-            <p className="text-sm text-[#5F5F5F]">
+            <p className="text-sm text-[#55586B]">
               Ciclo {c.ciclo} · {numero(c.n_comentarios)} comentarios de {numero(c.n_sesiones)} sesiones
               {c.satisfaccion !== null && <> · satisfacción {numero(c.satisfaccion, 2)}/5</>}
               {a && <> · analizado el {fechaCorta(a.creado_en)} con {numero(a.n_comentarios)} comentarios</>}
             </p>
           </div>
           <button type="button" onClick={analizar} disabled={cargando || pocos}
-            className="rounded-full bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#8A0C20] disabled:cursor-not-allowed disabled:opacity-50">
+            className="rounded-full bg-[#C4472D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#9C3520] disabled:cursor-not-allowed disabled:opacity-50">
             {cargando ? PASOS[paso] : a ? "↻ Volver a analizar" : <><Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Analizar con Lucero</>}
           </button>
         </div>
 
-        {error && <p role="alert" className="mt-3 rounded-xl border border-[#C8102E] bg-[#FFF5F6] p-3 text-sm">{error}</p>}
-        {pocos && <p className="mt-3 text-sm text-[#5F5F5F]">Con menos de {MIN_COMENTARIOS} comentarios no hay temas confiables.</p>}
+        {error && <p role="alert" className="mt-3 rounded-xl border border-[#C4472D] bg-[#FFF5F6] p-3 text-sm">{error}</p>}
+        {pocos && <p className="mt-3 text-sm text-[#55586B]">Con menos de {MIN_COMENTARIOS} comentarios no hay temas confiables.</p>}
 
         {!a && !pocos && !cargando && (
-          <div className="mt-4 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#BDBDBD] p-6 text-center text-sm text-[#5F5F5F]">
+          <div className="mt-4 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#BDBDBD] p-6 text-center text-sm text-[#55586B]">
             <Lucero expresion="estudiando" tamano={72} />
             <p>Lucero lee lo que escribieron en <b>«¿qué mejorarías?»</b> y <b>«¿qué vas a aplicar?»</b>, lo agrupa en temas y
             propone acciones para las próximas sesiones. No ve nombres.</p>
           </div>
         )}
         {cargando && !a && (
-          <div className="mt-4 flex h-40 items-center justify-center rounded-2xl bg-[#F5F5F2]">
+          <div className="mt-4 flex h-40 items-center justify-center rounded-2xl bg-[#FAF6EE]">
             <Lucero expresion="concentrada" tamano={88} className="motion-safe:animate-pulse" />
           </div>
         )}
@@ -135,14 +135,14 @@ export function LoQueDicen({ anio }: { anio: number }) {
           <div className={`mt-4 grid gap-5 xl:grid-cols-2 ${cargando ? "opacity-50" : ""}`}>
             <section>
               <h5 className="text-sm font-semibold">Temas que más se repiten</h5>
-              <p className="mb-1 text-xs text-[#5F5F5F]">Comentarios por tema, contados por la IA: tómalos como aproximados.</p>
+              <p className="mb-1 text-xs text-[#55586B]">Comentarios por tema, contados por la IA: tómalos como aproximados.</p>
               <BarrasH anchoEtiqueta="58%" items={a.resultado.temas.map((t, i) => ({
                 clave: i, etiqueta: t.tema, valor: t.frecuencia, texto: `≈ ${numero(t.frecuencia)}`, color: i === 0 ? T.rojo : T.grisDato,
                 tip: <><b>{t.tema}</b><br />≈ {numero(t.frecuencia)} de {numero(a.n_comentarios)} comentarios<br />«{t.ejemplo}»</>,
               }))} />
               <ul className="mt-3 space-y-2">
                 {a.resultado.temas.slice(0, 3).map((t, i) => (
-                  <li key={i} className="border-l-[3px] border-[#FFCD00] pl-3 text-sm italic text-[#5F5F5F]">«{t.ejemplo}»</li>
+                  <li key={i} className="border-l-[3px] border-[#FFC233] pl-3 text-sm italic text-[#55586B]">«{t.ejemplo}»</li>
                 ))}
               </ul>
             </section>
@@ -153,7 +153,7 @@ export function LoQueDicen({ anio }: { anio: number }) {
                   <li key={i} className="rounded-2xl border border-[#E6E6E6] p-3">
                     <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${PRIORIDAD[x.prioridad].clase}`}>{PRIORIDAD[x.prioridad].texto}</span>
                     <p className="mt-1.5 text-sm font-semibold leading-snug">{x.accion}</p>
-                    <p className="mt-0.5 text-xs text-[#5F5F5F]">{x.justificacion}</p>
+                    <p className="mt-0.5 text-xs text-[#55586B]">{x.justificacion}</p>
                   </li>
                 ))}
               </ol>

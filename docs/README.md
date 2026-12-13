@@ -13,6 +13,7 @@
 | Documento | Qué contiene |
 |---|---|
 | [README.md](README.md) | Este resumen: marca, journey, componentes y su relación con los criterios del jurado |
+| [MARCA.md](MARCA.md) | Marca Cuidadores de la Confianza: brand book, Lucero, piezas de interfaz (manual vivo en `/marca`) y créditos a los referentes (Brand Estonia, PNUD, Nu) |
 | [ARQUITECTURA.md](ARQUITECTURA.md) | Arquitectura técnica, servicios, integraciones (M365, WhatsApp, Moodle, Power BI, Croma), IA, seguridad y despliegue |
 | [DATOS.md](DATOS.md) | Fuentes de datos reales (con lo que encontramos en ellas), modelo de base de datos en PostgreSQL, cargas y vistas por usuario |
 | [METRICAS.md](METRICAS.md) | Los cuatro indicadores del reto, cómo se calculan (SQL) y el diseño de evaluación antes/después y con/sin certificado |

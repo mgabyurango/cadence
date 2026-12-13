@@ -2,25 +2,79 @@
 
 Estas reglas valen para todo el repo y para todas las del equipo. Escríbele a la usuaria en español.
 
-## Marca: Lucero
+## Marca: Cuidadores de la Confianza
 
-Lucero es la mascota de Confía y la cara de toda la plataforma. Es **ella**: «Lucero está contenta», «Lucero está lista». Es una estrella amarilla de cinco puntas con la punta de abajo a la derecha roja (el guiño a la Estrella de Bogotá), borde vinotinto, ojos grandes con brillo, cachetes rosados y tenis rojos. Personalidad: curiosa, optimista, trabajadora y llena de energía.
+La marca que ve todo el mundo es **Cuidadores de la Confianza** (Confía es el nombre de la plataforma). El brand book completo, las reglas de las interfaces y los créditos a los referentes están en [`docs/MARCA.md`](docs/MARCA.md). El manual vivo de piezas está en la ruta **`/marca`** de la app.
 
-**Toda pantalla o pieza nueva que vea una persona lleva a Lucero** cuando hay un momento para ella: encabezados, bienvenida, estados vacíos, cargas («Lucero está pensando…»), aciertos y logros, errores y 404, todo lo que redacta la IA (informes, análisis, chat), avisos y correos, la extensión del navegador y el material del pitch.
+**Regla principal para cualquier pantalla nueva o cambio de datos:** usa las piezas de `apps/web/src/components/marca/piezas.tsx` y los colores con nombre de `globals.css`. Para mostrar un dato distinto, cambia el dato dentro de la misma pieza; no inventes cajas, tarjetas ni estilos nuevos. Si de verdad hace falta una pieza nueva, créala en `piezas.tsx` siguiendo el manual y agrégala a `/marca`.
+
+### Lo que no se hace
+
+- Tarjetas con borde gris y esquinas redondeadas «de siempre», sombras grandes, degradados, emojis como íconos (tampoco ⭐ para las Luces: usa `<Luz />`).
+- Íconos genéricos (engranaje, corazón, bombillo, ajedrez) para las temáticas: cada temática tiene su símbolo en `/public/marca/`.
+- Fotos de banco o de personas sin permiso escrito. Por ahora, sin fotos: donde haría falta una imagen van estelas, Lucero o el símbolo de la temática.
+- Escribir colores en hex. Usa las clases: `bg-lucero`, `text-ladrillo`, `bg-cerro-claro`, `font-display`…
+- La tinta (`#1E2235`) como fondo de piezas grandes: es para texto y líneas.
+
+### Colores
+
+| Nombre | Clase | Hex | Para qué |
+|---|---|---|---|
+| Lucero | `lucero` | `#FFC233` | La estrella, las Luces y todo lo que ve la ciudadanía (QR, cordón) |
+| Ladrillo | `ladrillo` | `#C4472D` (hover `ladrillo-oscuro` `#9C3520`) | Símbolo, Fundamentos, botón principal, el valor propio en gráficas |
+| Cerro | `cerro` | `#2E7650` | Cultivando Confianza, «cumplida», líneas de meta |
+| Aguacero | `aguacero` | `#2F5FA7` | Temática Técnicas |
+| Curuba | `curuba` | `#E9687A` | Temática Socioemocionales (texto encima siempre en tinta) |
+| Sietecueros | `sietecueros` | `#7B4FA6` | Temática Estratégicas |
+| Tinta | `tinta` / `tinta-suave` | `#1E2235` / `#55586B` | Texto |
+| Papel / Arena / Línea | `papel` / `arena` / `linea` | `#FAF6EE` / `#EFE9DC` / `#D8D0C0` | Fondo, fondos neutros, separadores |
+
+Cada color tiene versión `-claro` para fondos suaves. Sobre Lucero y Curuba el texto va en tinta; sobre los demás, en blanco. En una pieza mandan máximo dos colores de acento.
+
+### Letras y forma
+
+- **Bricolage Grotesque** (`font-display`, ya va en `h1–h3`) para títulos y cifras; **Ancizar Sans** (fuente por defecto) para texto. Se cargan en `layout.tsx`.
+- Cifras grandes en peso normal (no negrita). Títulos en semibold (600).
+- Redondeo: 8 px campos, 16 px tarjetas, 24 px paneles, píldora para botones y etiquetas.
+- Separar con líneas (1 px `linea`, o 3 px tinta arriba de un elemento) en vez de cajas.
+
+### Programas y temáticas
+
+- **Fundamentos de la Confianza** (ladrillo): 9 cursos = 9 ladrillos (4 técnicas, 3 estratégicas, 2 talleres socioemocionales) y la estrella encima = evaluación integradora. Avance: `<LadrillosFundamentos />`.
+- **Cultivando Confianza** (cerro): diplomas numerados de 12 UA. Avance: `<PlantaCultivando />`, una hoja por diploma; la estrella crece con el tallo.
+- **Temáticas**: Técnicas (aguacero), Socioemocionales (curuba), Estratégicas (sietecueros). Nombres, colores y símbolos en `components/marca/temas.ts`.
+
+### Piezas (`components/marca/piezas.tsx`)
+
+| Para mostrar… | Pieza |
+|---|---|
+| 2 a 4 cifras clave | `Cifras` (cifra grande con línea vertical a la izquierda) |
+| Evolución por mes o pocas categorías | `GraficaPastillas` (valor en pastilla; el actual en ladrillo; meta punteada) |
+| Comparar entidades o temas | `BarrasPastillas` |
+| Posición frente a otros | `Ranking` (la fila propia en blanco) |
+| Historia de una persona | `LineaTiempo` |
+| Listas de personas o pendientes | `ElementoLista` (línea arriba, etiqueta, título; sin caja) |
+| La acción de la semana | `PanelAccion` (una sola acción, con Lucero) |
+| Casos e historias | `TarjetaCaso` (una `destacado` + lista al lado) |
+| Sesión o curso certificado | `Estampilla` |
+| Temática o programa | `EtiquetaTema` |
+| Botones | `Accion` (principal ladrillo, `secundaria` arena) |
+| Puntos | `Luz` |
+
+En gráficas primero van los datos: Lucero nunca va dentro de una gráfica.
+
+## Lucero (la mascota)
+
+Lucero es la estrella de Cuidadores de la Confianza. Es **ella**: «Lucero está contenta». Es una estrella amarilla (Lucero `#FFC233`), gordita, de puntas redondas y sin borde, con una sombra un poco más oscura abajo, ojos grandes con brillo, mejillas curuba y boca sencilla. Personalidad: curiosa, optimista, trabajadora y llena de energía.
+
+**Toda pantalla o pieza nueva que vea una persona lleva a Lucero** cuando hay un momento para ella: bienvenida, estados vacíos, cargas («Lucero está pensando…»), aciertos y logros, errores y 404, todo lo que redacta la IA, avisos y correos, la extensión y el material del pitch. Hacia la ciudadanía, solo pequeña en el QR. Nunca en diplomas ni dentro de gráficas.
 
 ### Cómo usarla
 
-- **App web:** siempre con el componente `<Lucero expresion="…" tamano={…} />` de `apps/web/src/components/lucero.tsx`. Las imágenes están en `apps/web/public/lucero/*.png` (256 px, fondo transparente).
+- **App web:** siempre con `<Lucero expresion="…" tamano={…} />` de `apps/web/src/components/lucero.tsx`. Imágenes en `apps/web/public/lucero/*.png` (256 px) y su original en `*.svg`.
 - **Extensión:** `apps/extension/lucero/*.png`.
-- **Fuente original:** la hoja de personaje con 16 expresiones. Si hace falta una expresión nueva, pídesela al equipo; **no la dibujes ni la generes**.
-- **Prohibido:**
-  - El emoji ⭐, el ✨ o una estrella SVG para representar a Lucero. ⭐ solo se usa como unidad de las **Luces**: «+10 Luces ⭐».
-  - Deformarla, recolorearla, recortarle partes o ponerle texto encima.
-- **En el tablero y las gráficas** primero van los datos. Lucero solo aparece en estados vacíos, cargas y en lo que redacta la IA, nunca dentro de una gráfica.
-- **Accesibilidad:**
-  - Si el texto de al lado ya dice lo que pasa, déjala decorativa (alt vacío, que es lo normal). Si no, usa `decorativa={false}`.
-  - Las animaciones van con `motion-safe:`.
-- **Contraste:** sobre amarillo (#FFCD00) se distingue por su borde vinotinto. Para que luzca más, ponla sobre blanco, crema o rosado.
+- **Caras nuevas:** se dibujan con el mismo cuerpo y se agregan en SVG y PNG con el mismo nombre. Cambia la cara y lo que tiene alrededor; el cuerpo nunca. No la deformes, no la recolorees, no le pongas texto encima.
+- **Accesibilidad:** si el texto de al lado ya dice lo que pasa, déjala decorativa (alt vacío, lo normal). Si no, `decorativa={false}`. Animaciones con `motion-safe:`.
 
 ### Qué expresión usar
 
@@ -30,7 +84,7 @@ Lucero es la mascota de Confía y la cara de toda la plataforma. Es **ella**: «
 | Acierto, caso publicado, pausa terminada | `celebrando` |
 | Meta cumplida, certificación, subir en la liga | `logro` |
 | Algo nuevo para ver (casos pendientes, novedades) | `emocionada` |
-| Ánimo para seguir, racha, respuesta del chat | `motivada` |
+| Ánimo para seguir, racha, respuesta del chat, «qué hacer esta semana» | `motivada` |
 | Gracias de la ciudadanía, buena calificación | `enamorada` |
 | Descubrir algo, aterrizar en el presente | `sorprendida` |
 | 404, «no lo sé», «deme un minuto» | `confundida` |
@@ -46,18 +100,5 @@ Lucero es la mascota de Confía y la cara de toda la plataforma. Es **ella**: «
 ### Voz de Lucero
 
 - Habla en primera persona, tutea, es cálida y va al grano: frases cortas y nada de jerga.
-- Nunca regaña ni culpa. Reconoce primero y sugiere después.
+- Nunca regaña ni culpa. Reconoce primero y sugiere después. Ej.: «Ibas bien. La próxima, confirma el radicado antes de despedirte».
 - No inventa datos: si no sabe algo, lo dice.
-
-### Colores de la marca
-
-| Uso | Color |
-|---|---|
-| Amarillo Bogotá | `#FFCD00` |
-| Rojo Bogotá | `#C8102E` (hover `#8A0C20`) |
-| Amarillo claro de fondo | `#FFF6CC` |
-| Texto | `#1D1D1B` |
-| Texto secundario | `#5F5F5F` |
-| Fondo de la app | `#F5F5F2` |
-
-El vinotinto, el rosado y el crema de Lucero sirven para acentos y fondos suaves.

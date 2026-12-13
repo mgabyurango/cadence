@@ -1,10 +1,10 @@
 :root {
-  --rojo: #C8102E;
-  --rojo-oscuro: #8A0C20;
-  --amarillo: #FFCD00;
-  --amarillo-claro: #FFF6CC;
-  --tinta: #1D1D1B;
-  --gris: #5F5F5F;
+  --rojo: #C4472D;
+  --rojo-oscuro: #9C3520;
+  --amarillo: #FFC233;
+  --amarillo-claro: #FFF0C7;
+  --tinta: #1E2235;
+  --gris: #55586B;
   --borde: #E4E4E0;
   color-scheme: light;
 }

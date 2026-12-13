@@ -143,10 +143,10 @@ export function boletinHtml(c: BoletinContenido, h: HechosBoletin, appUrl: strin
     .map(
       (s) => `<tr><td style="padding:12px 0;border-bottom:1px solid #E6E6E6">
   <p style="margin:0;font-weight:bold">${esc(s.curso)}</p>
-  <p style="margin:2px 0 0;font-size:13px;color:#5F5F5F">${esc(lineaSesion(s))}</p>
+  <p style="margin:2px 0 0;font-size:13px;color:#55586B">${esc(lineaSesion(s))}</p>
 </td><td align="right" style="padding:12px 0 12px 12px;border-bottom:1px solid #E6E6E6">${
         s.inscripcion_url
-          ? `<a href="${esc(s.inscripcion_url)}" style="display:inline-block;background:#C8102E;color:#fff;text-decoration:none;font-weight:bold;font-size:13px;padding:8px 14px;border-radius:999px">Inscribirme</a>`
+          ? `<a href="${esc(s.inscripcion_url)}" style="display:inline-block;background:#C4472D;color:#fff;text-decoration:none;font-weight:bold;font-size:13px;padding:8px 14px;border-radius:999px">Inscribirme</a>`
           : ""
       }</td></tr>`,
     )
@@ -158,10 +158,10 @@ export function boletinHtml(c: BoletinContenido, h: HechosBoletin, appUrl: strin
       .map((r) => `<p style="margin:0 0 12px">👏 <b>${esc(nombreDe(h, tipo, r.ref))}:</b> ${esc(r.motivo)}</p>`)
       .join("")}`;
   }).join("");
-  return `<!doctype html><html lang="es"><body style="margin:0;background:#F5F5F2;font-family:Arial,Helvetica,sans-serif;color:#1D1D1B">
+  return `<!doctype html><html lang="es"><body style="margin:0;background:#FAF6EE;font-family:Arial,Helvetica,sans-serif;color:#1E2235">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#FFCD00;padding:24px 32px;border-bottom:6px solid #C8102E">
+<tr><td style="background:#FFC233;padding:24px 32px;border-bottom:6px solid #C4472D">
   <table role="presentation" width="100%"><tr>
     <td width="88" valign="middle"><img src="${esc(appUrl)}/lucero/emocionada.png" width="80" height="80" alt="Lucero" style="display:block"></td>
     <td valign="middle">
@@ -171,7 +171,7 @@ export function boletinHtml(c: BoletinContenido, h: HechosBoletin, appUrl: strin
   </tr></table>
 </td></tr>
 <tr><td style="padding:28px 32px;font-size:15px;line-height:1.55">
-  ${h.datos_simulados ? `<p style="margin:0 0 16px;padding:8px 12px;border:1px dashed #5F5F5F;border-radius:8px;font-size:12px;color:#5F5F5F">Boletín de demostración con datos simulados.</p>` : ""}
+  ${h.datos_simulados ? `<p style="margin:0 0 16px;padding:8px 12px;border:1px dashed #55586B;border-radius:8px;font-size:12px;color:#55586B">Boletín de demostración con datos simulados.</p>` : ""}
   <p style="margin:0">${esc(c.introduccion)}</p>
   ${
     h.proximas_sesiones.length
@@ -180,11 +180,11 @@ export function boletinHtml(c: BoletinContenido, h: HechosBoletin, appUrl: strin
       : ""
   }
   ${reconocimientos}
-  <table role="presentation" width="100%" style="margin:24px 0;background:#FFF6CC;border-left:5px solid #FFCD00;border-radius:8px"><tr><td style="padding:14px 18px">
+  <table role="presentation" width="100%" style="margin:24px 0;background:#FFF0C7;border-left:5px solid #FFC233;border-radius:8px"><tr><td style="padding:14px 18px">
     <p style="margin:0;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:1px">El tip de Lucero</p>
     <p style="margin:4px 0 0">${esc(c.tip_lucero)}</p>
   </td></tr></table>
   <p style="margin:0">${esc(c.cierre)}</p>
-  <p style="margin:24px 0 0;font-size:13px;color:#5F5F5F">Lucero y el equipo de Cuidadores de la Confianza<br>Secretaría General · Alcaldía Mayor de Bogotá</p>
+  <p style="margin:24px 0 0;font-size:13px;color:#55586B">Lucero y el equipo de Cuidadores de la Confianza<br>Secretaría General · Alcaldía Mayor de Bogotá</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
