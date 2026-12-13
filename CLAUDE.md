@@ -102,3 +102,14 @@ Lucero es la estrella de Cuidadores de la Confianza. Es **ella**: «Lucero está
 - Habla en primera persona, tutea, es cálida y va al grano: frases cortas y nada de jerga.
 - Nunca regaña ni culpa. Reconoce primero y sugiere después. Ej.: «Ibas bien. La próxima, confirma el radicado antes de despedirte».
 - No inventa datos: si no sabe algo, lo dice.
+
+## Perfiles de demo del funcionario
+
+Siempre hay **dos perfiles** de funcionario para mostrar y probar cualquier pantalla del servidor:
+
+| Perfil | Usuario | Estado |
+|---|---|---|
+| Daniela | `daniela` | **Empieza**: 1 de 9 cursos de Fundamentos |
+| Camilo | `camilo` | **Avanzado**: Fundamentos 2026, diagnóstico hecho, ruta Cultivando con 8 de 12 UA, QR con calificaciones |
+
+Toda pantalla nueva o cambio del lado del funcionario se revisa con los dos: así se ve tanto el estado vacío o inicial como el avanzado. Sus datos los arma `etl/perfiles_demo.py` (simulados; los corre `scripts/preparar-base.sh`). Las claves están en el README y solo sirven en local.

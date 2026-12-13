@@ -37,22 +37,22 @@ export default async function Personas({ searchParams }: { searchParams: Promise
   };
 
   return (
-    <main className="min-h-screen bg-[#FAF6EE] text-[#1E2235]">
-      <div className="mx-auto max-w-7xl px-6 py-8">
-        <Link href={`/secretaria?anio=${anio}${f.sector ? `&sector=${encodeURIComponent(f.sector)}` : ""}`} className="text-sm text-[#55586B] hover:text-[#1E2235]">← Tablero</Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-semibold">Seguimiento a personas{entidad[0] ? ` · ${entidad[0].nombre}` : ""}</h1>
+    <main className="min-h-screen bg-papel text-tinta">
+      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+        <Link href={`/secretaria?anio=${anio}${f.sector ? `&sector=${encodeURIComponent(f.sector)}` : ""}`} className="text-sm font-bold text-ladrillo hover:underline">← Tablero</Link>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
+          <h1 className="text-4xl leading-tight font-semibold">Seguimiento a personas{entidad[0] ? ` · ${entidad[0].nombre}` : ""}</h1>
           {r.simulado && <EtiquetaSimulado />}
         </div>
-        <p className="text-sm text-[#55586B]">Quién va en qué punto de su ruta hacia la certificación de {anio}. Haz clic en un nombre para ver su trayectoria.</p>
+        <p className="mt-2 max-w-2xl text-[17px] leading-relaxed text-tinta-suave">Quién va en qué punto de su ruta hacia la certificación de {anio}. Haz clic en un nombre para ver su trayectoria.</p>
 
         <FiltrosTablero anios={listaAnios} sectores={listaSectores} anio={anio} sector={f.sector} extra={<BuscarPersona q={q ?? ""} />} />
         <FiltroEstado estado={estado} conteos={conteos} />
 
-        <section className="mt-4 rounded-3xl border border-[#E6E6E6] bg-white p-5">
-          <p className="mb-2 text-sm text-[#55586B]">
+        <section className="mt-8 border-t-[3px] border-tinta pt-3.5">
+          <p className="mb-3 text-sm text-tinta-suave">
             {estado ? NOMBRE_ESTADO[estado] : "Todas las personas"} · {fmt(estado ? conteos[estado] : r.planta)} en total
-            {entidadId && <> · <Link className="text-[#C4472D]" href={`/secretaria/personas?anio=${anio}${estado ? `&estado=${estado}` : ""}`}>quitar filtro de entidad</Link></>}
+            {entidadId && <> · <Link className="font-bold text-ladrillo hover:underline" href={`/secretaria/personas?anio=${anio}${estado ? `&estado=${estado}` : ""}`}>quitar filtro de entidad</Link></>}
           </p>
           <ListaPersonas personas={lista} anio={anio} />
         </section>

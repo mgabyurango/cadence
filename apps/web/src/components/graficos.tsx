@@ -1,22 +1,15 @@
 "use client";
 
+import { COLOR } from "./graficos-colores";
+export { COLOR };
+
 // Gráficos SVG sin dependencias. Reglas (skill dataviz): marcas delgadas, punta redondeada 4px,
 // separación 2px, grilla tenue, un solo eje, tooltip al pasar el mouse y tabla equivalente aparte.
 
 import { useState } from "react";
 import { numero } from "@/lib/formato";
 
-export const COLOR = {
-  ink: "#1E2235",
-  secundario: "#55586B",
-  grilla: "#E6E6E6",
-  base: "#c2c2c2",
-  superficie: "#ffffff",
-  // categórica validada (light): presencial, virtual sincrónica, virtual asincrónica
-  serie: ["#C4472D", "#E8A300", "#2E6DA4"],
-  azul: "#C4472D",
-  azulOscuro: "#9C3520",
-};
+// Colores con nombre de la marca (globals.css) como variables CSS: sirven en fill/stroke de SVG.
 
 const fmt = (n: number) => numero(n);
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -30,7 +23,7 @@ function Tooltip({ pct, children }: { pct: number; children: React.ReactNode }) 
   const izquierda = pct > 65;
   return (
     <div
-      className="pointer-events-none absolute top-4 z-10 whitespace-nowrap rounded-md border border-[#E6E6E6] bg-white px-3 py-2 text-xs text-[#1E2235] shadow-md"
+      className="pointer-events-none absolute top-4 z-10 whitespace-nowrap rounded-lg bg-tinta px-3 py-2 text-xs leading-relaxed text-white"
       style={izquierda ? { right: `calc(${100 - pct}% + 12px)` } : { left: `calc(${pct}% + 12px)` }}
     >
       {children}
@@ -127,7 +120,7 @@ export function BarrasApiladasSemana({
               {s.nombre}: <span className="font-medium">{fmt(Number(datos[activo][s.clave] ?? 0))}</span>
             </p>
           ))}
-          <p className="mt-1 border-t border-[#E6E6E6] pt-1">Total: <span className="font-medium">{fmt(totales[activo])}</span></p>
+          <p className="mt-1 border-t border-white/20 pt-1">Total: <span className="font-medium">{fmt(totales[activo])}</span></p>
         </Tooltip>
       )}
     </div>
@@ -171,8 +164,8 @@ export function LineaMeta({ datos, meta }: { datos: { semana: string; certificad
           mesesVistos.add(mes);
           return <text key={d.semana} x={x(i)} y={H - 8} fontSize={11} fill={COLOR.secundario}>{MESES[Number(mes.slice(5)) - 1]}</text>;
         })}
-        <line x1={M.l} x2={W - M.r} y1={y(meta)} y2={y(meta)} stroke={COLOR.secundario} strokeWidth={1.5} strokeDasharray="6 4" />
-        <text x={M.l + 6} y={y(meta) - 6} fontSize={11} fill={COLOR.secundario}>Meta 10 % por entidad · {fmt(meta)}</text>
+        <line x1={M.l} x2={W - M.r} y1={y(meta)} y2={y(meta)} stroke={COLOR.meta} strokeWidth={2} strokeDasharray="6 4" />
+        <text x={M.l + 6} y={y(meta) - 6} fontSize={11} fontWeight={700} fill="var(--color-cerro-oscuro)">Meta 10 % por entidad · {fmt(meta)}</text>
         <path d={area} fill={COLOR.azul} opacity={0.1} />
         <path d={camino} fill="none" stroke={COLOR.azul} strokeWidth={2} strokeLinejoin="round" />
         {ultimo && (
@@ -194,7 +187,7 @@ export function LineaMeta({ datos, meta }: { datos: { semana: string; certificad
         <Tooltip pct={(x(activo) / W) * 100}>
           <p className="font-semibold">Semana del {fechaCorta(datos[activo].semana)}</p>
           <p>Certificados: <span className="font-medium">{fmt(datos[activo].certificados)}</span></p>
-          <p className="text-[#55586B]">{Math.round((100 * datos[activo].certificados) / Math.max(meta, 1))} % de la meta</p>
+          <p className="text-white/70">{Math.round((100 * datos[activo].certificados) / Math.max(meta, 1))} % de la meta</p>
         </Tooltip>
       )}
     </div>

@@ -115,11 +115,12 @@ cd apps/web && npm run usuarios:demo     # después de cargar las encuestas (usa
 
 | Perfil | Usuario | Contraseña |
 |---|---|---|
-| Funcionario (Secretaría Distrital de Hacienda, presencial) | `daniela` | `vjH8DbA3Y0Bz` |
+| Funcionaria que **empieza** la ruta (Hacienda, presencial: 1 de 9 cursos de Fundamentos) | `daniela` | `vjH8DbA3Y0Bz` |
+| Funcionario **avanzado** (Hacienda, telefónico: Fundamentos 2026 y ruta Cultivando 8/12 UA) | `camilo` | `Tz6Wc9Ln3Rb8` |
 | Secretaría General | `secretaria` | `CDdLllI63DZh` |
 | Enlace de entidad (Hacienda) | `enlace` | `Ql7Rk2Vw9Hn4` |
 
-> ⚠️ Estas claves son públicas: sirven solo para la demo en local. Si la app se publica en internet, borra estos usuarios o cámbiales la contraseña (`npm run usuario -- --usuario daniela --nombre "..." --rol servidor` genera una nueva).
+> ⚠️ Estas claves son públicas: sirven solo para la demo en local. Los avances de Daniela y Camilo son simulados (`etl/perfiles_demo.py`). Si la app se publica en internet, borra estos usuarios o cámbiales la contraseña (`npm run usuario -- --usuario daniela --nombre "..." --rol servidor` genera una nueva).
 
 ### Crear más usuarios
 

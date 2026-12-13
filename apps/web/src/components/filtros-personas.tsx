@@ -27,15 +27,15 @@ function useCambioParam() {
 export function FiltroEstado({ estado, conteos }: { estado: Estado | null; conteos: Record<Estado, number> }) {
   const cambiar = useCambioParam();
   return (
-    <div className="mt-3 flex flex-wrap gap-2" role="tablist">
+    <div className="mt-4 flex flex-wrap gap-2" role="tablist">
       <button role="tab" aria-selected={!estado} onClick={() => cambiar("estado", null)}
-        className={`rounded-full border px-3 py-1.5 text-sm ${!estado ? "border-[#1E2235] bg-[#1E2235] text-white" : "border-[#E6E6E6] bg-white"}`}>
+        className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${!estado ? "bg-tinta text-white" : "bg-arena text-tinta hover:bg-linea"}`}>
         Todas
       </button>
       {ORDEN.map((o) => (
         <button key={o.clave} role="tab" aria-selected={estado === o.clave} onClick={() => cambiar("estado", o.clave)}
-          className={`rounded-full border px-3 py-1.5 text-sm ${estado === o.clave ? "border-[#1E2235] bg-[#1E2235] text-white" : "border-[#E6E6E6] bg-white"}`}>
-          {o.nombre} <span className="opacity-70">{fmt(conteos[o.clave])}</span>
+          className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${estado === o.clave ? "bg-tinta text-white" : "bg-arena text-tinta hover:bg-linea"}`}>
+          {o.nombre} <span className="font-normal opacity-70">{fmt(conteos[o.clave])}</span>
         </button>
       ))}
     </div>
@@ -53,7 +53,7 @@ export function BuscarPersona({ q }: { q: string }) {
       }}
     >
       <input name="q" defaultValue={q} placeholder="Buscar por nombre…" aria-label="Buscar por nombre"
-        className="w-56 rounded-lg border border-[#E6E6E6] px-3 py-2 text-sm" />
+        className="w-56 rounded-lg border border-linea bg-white px-3 py-2 text-sm outline-none focus:border-tinta" />
     </form>
   );
 }

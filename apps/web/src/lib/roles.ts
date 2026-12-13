@@ -24,6 +24,7 @@ export type Seccion = { href: string; titulo: string; desc: string; roles: Rol[]
 /** Menú principal. El QR ciudadano no aparece: lo abre la ciudadanía desde el QR, sin login. */
 export const SECCIONES: Seccion[] = [
   { href: "/servidor/diagnostico", titulo: "Diagnóstico", desc: "Fundamentos, diagnóstico y tu ruta Cultivando Confianza", roles: ROLES.funcionario },
+  { href: "/servidor/cursos", titulo: "Cursos", desc: "Oferta de cursos y sesiones abiertas para inscribirte", roles: ROLES.funcionario },
   { href: "/servidor/practica", titulo: "Práctica", desc: "Lecciones y casos reales para practicar hoy", roles: ROLES.funcionario },
   { href: "/servidor/lucero", titulo: "Cuéntale a Lucero", desc: "Convierte tu caso en una lección", roles: ROLES.funcionario },
   { href: "/servidor/perfil", titulo: "Mi perfil", desc: "Trayectoria, Puntos de Confianza y calificaciones", roles: ROLES.funcionario },

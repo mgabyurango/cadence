@@ -21,7 +21,7 @@ export function ProveedorTip({ children }: { children: React.ReactNode }) {
       {tip && (
         <div
           role="tooltip"
-          className="pointer-events-none fixed z-50 max-w-xs rounded-lg bg-[#1E2235] px-3 py-2 text-xs leading-relaxed text-white shadow-xl"
+          className="pointer-events-none fixed z-50 max-w-xs rounded-lg bg-tinta px-3 py-2 text-xs leading-relaxed text-white"
           style={{ top: tip.y + 14, ...(izquierda ? { right: window.innerWidth - tip.x + 14 } : { left: tip.x + 14 }) }}
         >
           {tip.contenido}

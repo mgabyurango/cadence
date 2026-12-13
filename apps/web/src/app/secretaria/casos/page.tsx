@@ -13,9 +13,9 @@ export default async function Page() {
   await requerirUsuario(ROLES.secretaria);
   const casos = await listarCasos("en_revision");
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <Link href="/secretaria" className="text-sm text-amber-700">← Secretaría</Link>
-      <h1 className="mt-4 mb-4 text-2xl font-semibold">Casos por revisar ({casos.length})</h1>
+    <main className="mx-auto max-w-3xl space-y-6 px-5 py-8 sm:px-8">
+      <Link href="/secretaria" className="text-sm font-bold text-ladrillo hover:underline">← Secretaría</Link>
+      <h1 className="text-4xl leading-tight font-semibold">Casos por revisar ({casos.length})</h1>
       <RevisionCasos casos={casos} />
     </main>
   );
