@@ -70,7 +70,7 @@ Mientras P1 termina la simulación (1.2), usa una persona de prueba propia con c
 | 3.4 | **Voz en el QR ciudadano**: grabar y transcribir (para la demo: Web Speech API del navegador; en producción: Azure AI Speech, ya documentado) → `POST /calificacion/resumen` → guardar `ia_resumen` | `apps/web/src/app/c/` (con P2), `services/ai/` | Una nota de voz queda como resumen en el perfil del servidor | P1 |
 | 3.5 | **Newsletter**: botón en `/secretaria` que arma el borrador de la semana desde las vistas de P1 (`POST /newsletter/borrador`) con vista previa del texto de WhatsApp | `apps/web/src/app/secretaria/newsletter/` | Se genera en el video | P1 |
 | 3.6 | **Pitch**: guion (`docs/DEMO.md`), dibujo de Lucero, take-home flyer y una flashcard de muestra (PDF o imagen), grabación del video de 90 s, post de LinkedIn | `docs/pitch/` | Video listo antes de la entrega | P0 desde la mitad del tiempo |
-| 3.7 | ✅ (extensión real, no maqueta; Lucero es un SVG provisional hasta el dibujo de la 3.6) Pausas de Lucero: maqueta de la extensión de navegador (una imagen o un popup HTML simple) | `apps/extension/` | Aparece 5 segundos en el video | P2 |
+| 3.7 | ✅ (extensión real, no maqueta, con las expresiones oficiales de Lucero) Pausas de Lucero: maqueta de la extensión de navegador (una imagen o un popup HTML simple) | `apps/extension/` | Aparece 5 segundos en el video | P2 |
 
 ---
 
