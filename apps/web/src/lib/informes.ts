@@ -156,18 +156,48 @@ export async function hechosEntidad(entidadId: number, anio: number) {
   return { entidad: e.entidad, hechos };
 }
 
+/** Pide la redacción al ai-service. Los errores salen con un mensaje que explica qué hacer. */
+export async function redactar(entidad: string, anio: number, hechos: Record<string, unknown>, url = AI_URL): Promise<InformeContenido> {
+  let res: Response;
+  try {
+    res = await fetch(`${url}/entidad/informe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entidad, anio, metricas: hechos }),
+      signal: AbortSignal.timeout(180_000),
+    });
+  } catch (e) {
+    const tiempo = e instanceof Error && e.name === "TimeoutError";
+    throw new Error(tiempo ? "La IA tardó demasiado. Intenta de nuevo." : `No hay conexión con el servicio de IA en ${url}. ¿Está corriendo?`);
+  }
+  if (res.status === 404) throw new Error("El servicio de IA no tiene /entidad/informe: reinícialo para que cargue el código nuevo.");
+  if (!res.ok) throw new Error(`El servicio de IA respondió ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const c = (await res.json()) as InformeContenido;
+  const falta = validarContenido(c);
+  if (falta) throw new Error(`La IA devolvió un informe incompleto (${falta}). Intenta de nuevo.`);
+  return c;
+}
+
+/** Revisa que el informe tenga todo lo que la pantalla y el correo necesitan. Devuelve qué falta, o null. */
+export function validarContenido(c: unknown): string | null {
+  if (!c || typeof c !== "object") return "sin contenido";
+  const x = c as Partial<InformeContenido>;
+  for (const k of ["asunto", "titular", "saludo", "proximo_paso", "cierre", "texto_whatsapp"] as const) {
+    if (typeof x[k] !== "string" || !x[k]!.trim()) return k;
+  }
+  if (!x.dato_destacado?.cifra || !x.dato_destacado?.texto) return "dato_destacado";
+  if (!Array.isArray(x.logros) || x.logros.length === 0) return "logros";
+  if (!Array.isArray(x.oportunidades) || x.oportunidades.length === 0) return "oportunidades";
+  if (x.oportunidades.some((o) => !o?.accion)) return "acción de una oportunidad";
+  return null;
+}
+
 /** Genera (IA) y guarda un informe. Lanza Error con mensaje legible si algo falla. */
 export async function generarInforme(entidadId: number, anio: number, autorId: string): Promise<Informe> {
+  if (!(await tablaInformesExiste())) throw new Error("Falta aplicar la migración db/006_informes.sql en la base.");
   const h = await hechosEntidad(entidadId, anio);
   if (!h) throw new Error("La entidad no tiene nómina de atención cargada.");
-  const res = await fetch(`${AI_URL}/entidad/informe`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ entidad: h.entidad, anio, metricas: h.hechos }),
-    signal: AbortSignal.timeout(180_000),
-  });
-  if (!res.ok) throw new Error(`El servicio de IA respondió ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const contenido = (await res.json()) as InformeContenido;
+  const contenido = await redactar(h.entidad, anio, h.hechos);
   const [fila] = await rows<{ id: number }>(
     `INSERT INTO core.informe_entidad (entidad_id, anio, contenido, metricas, simulado, creado_por)
      VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
@@ -186,8 +216,15 @@ export async function obtenerInforme(id: number) {
   return i ?? null;
 }
 
+/** Falta la migración db/006_informes.sql en esta base. */
+export async function tablaInformesExiste() {
+  const [r] = await rows<{ ok: boolean }>(`SELECT to_regclass('core.informe_entidad') IS NOT NULL AS ok`);
+  return r.ok;
+}
+
 /** Último informe de cada entidad (o de las indicadas). */
 export async function ultimosInformes(entidadIds?: number[]) {
+  if (!(await tablaInformesExiste())) return [];
   return rows<Informe>(
     `SELECT * FROM (${SELECT_INFORME}) x
      WHERE id IN (SELECT DISTINCT ON (entidad_id) id FROM core.informe_entidad ORDER BY entidad_id, creado_en DESC)

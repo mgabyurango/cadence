@@ -4,7 +4,7 @@ import { requerirUsuario } from "@/lib/auth";
 import { correoHabilitado } from "@/lib/correo";
 import { rows } from "@/lib/db";
 import { diagnosticoEntidad } from "@/lib/diagnostico";
-import { ultimosInformes } from "@/lib/informes";
+import { tablaInformesExiste, ultimosInformes } from "@/lib/informes";
 import { ROLES } from "@/lib/roles";
 import { anios, porEntidad } from "@/lib/tablero";
 
@@ -37,5 +37,5 @@ export default async function Informes({ searchParams }: { searchParams: Promise
       informe: porEnt.get(e.entidad_id) ?? null,
     }))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-  return <EnvioMasivo anio={anio} filas={filas} correoReal={correoHabilitado()} />;
+  return <EnvioMasivo anio={anio} filas={filas} correoReal={correoHabilitado()} migracionPendiente={!(await tablaInformesExiste())} />;
 }

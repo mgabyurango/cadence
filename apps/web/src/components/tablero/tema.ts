@@ -1,3 +1,5 @@
+import { numero } from "@/lib/formato";
+
 // Paleta inspirada en la marca Bogotá (rojo, amarillo, grises). Validada con scripts/validate_palette.js (skill dataviz).
 
 export const T = {
@@ -36,8 +38,5 @@ export const NOMBRE_CANAL: Record<string, string> = {
 };
 export const NOMBRE_TIPO: Record<string, string> = { servidor_publico: "Servidor/a público/a", contratista: "Contratista" };
 
-export const fmt = (n: number | null | undefined, dec = 0) =>
-  n === null || n === undefined || !Number.isFinite(n)
-    ? "—"
-    : n.toLocaleString("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+export const fmt = numero;
 export const pct = (a: number, b: number) => (b > 0 ? (100 * a) / b : NaN);
