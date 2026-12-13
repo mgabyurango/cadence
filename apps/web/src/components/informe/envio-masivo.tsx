@@ -10,6 +10,7 @@ import { fechaCorta, numero } from "@/lib/formato";
 import { Estado } from "@/components/tablero/panel";
 import { leerJson } from "./leer-json";
 import { VistaInforme } from "./vista";
+import { Lucero } from "@/components/lucero";
 
 export type FilaInforme = {
   id: number;
@@ -188,7 +189,7 @@ export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { a
           )}
           <button type="button" disabled={!sel.size || ocupado} onClick={redactar}
             className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#C8102E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#8A0C20] disabled:opacity-40">
-            <span aria-hidden>✨</span> Redactar {sel.size || ""} informe{sel.size === 1 ? "" : "s"}
+            <Lucero expresion="feliz" tamano={22} className="-my-1 mr-1 inline-block align-middle" />Redactar {sel.size || ""} informe{sel.size === 1 ? "" : "s"}
           </button>
           <button type="button" disabled={!enviables.length || ocupado} onClick={enviar}
             className="rounded-full bg-[#1D1D1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-black disabled:opacity-40">
@@ -217,7 +218,7 @@ const fecha = fechaCorta;
 function EstadoProgreso({ p, error }: { p: Progreso; error?: string }) {
   const t: Record<Progreso, string> = {
     esperando: "En espera…",
-    redactando: "✨ Lucero está redactando…",
+    redactando: "Lucero está redactando…",
     listo: "Listo",
     enviando: "Enviando…",
     enviado: "✓ Enviado",

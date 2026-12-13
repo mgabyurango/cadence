@@ -1,11 +1,12 @@
 "use client";
 
-// Chat funcional con Lucero. Sin diseño final: el branding llega después.
+// Chat con Lucero: el servidor cuenta un caso y Lucero lo convierte en caso de práctica.
 import { useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { MensajeLucero, TurnoLucero } from "@/lib/lucero";
+import { Lucero, type ExpresionLucero } from "@/components/lucero";
 
-const SALUDO = "¡Hola! Soy Lucero ⭐ Cuéntame un caso que hayas vivido atendiendo a alguien: difícil, bonito o en el que no supiste qué hacer.";
+const SALUDO = "¡Hola! Soy Lucero. Cuéntame un caso que hayas vivido atendiendo a alguien: difícil, bonito o en el que no supiste qué hacer.";
 
 export function ChatLucero() {
   const [mensajes, setMensajes] = useState<MensajeLucero[]>([]);
@@ -67,14 +68,15 @@ export function ChatLucero() {
 
   return (
     <div className="space-y-3">
-      <p className="rounded bg-white p-3">⭐ {SALUDO}</p>
-      {mensajes.map((m, i) => (
-        <p key={i} className={m.rol === "servidor" ? "ml-12 rounded bg-amber-100 p-3" : "rounded bg-white p-3"}>
-          {m.rol === "lucero" && "⭐ "}
-          {m.texto}
-        </p>
-      ))}
-      {cargando && <p className="text-sm text-zinc-500">Lucero está pensando…</p>}
+      <DiceLucero expresion="feliz">{SALUDO}</DiceLucero>
+      {mensajes.map((m, i) =>
+        m.rol === "lucero" ? (
+          <DiceLucero key={i} expresion={final && i === mensajes.length - 1 ? "celebrando" : "motivada"}>{m.texto}</DiceLucero>
+        ) : (
+          <p key={i} className="ml-12 rounded bg-amber-100 p-3">{m.texto}</p>
+        ),
+      )}
+      {cargando && <DiceLucero expresion="pensativa" tenue>Lucero está pensando…</DiceLucero>}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {final?.caso ? (
@@ -115,6 +117,15 @@ export function ChatLucero() {
           </button>
         </form>
       )}
+    </div>
+  );
+}
+
+function DiceLucero({ expresion, tenue = false, children }: { expresion: ExpresionLucero; tenue?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="flex items-end gap-2">
+      <Lucero expresion={expresion} tamano={44} className="shrink-0" />
+      <p className={`rounded bg-white p-3 ${tenue ? "text-sm text-zinc-500" : ""}`}>{children}</p>
     </div>
   );
 }

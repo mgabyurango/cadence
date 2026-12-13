@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { usuarioActual } from "@/lib/auth";
 import { microsoftHabilitado } from "@/lib/microsoft";
 import { FormularioLogin } from "./formulario";
+import { Lucero } from "@/components/lucero";
 
 export const instant = false;
 
@@ -15,7 +16,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const { error } = await searchParams;
   return (
     <main className="mx-auto max-w-sm p-8">
-      <p className="text-4xl">⭐</p>
+      <Lucero expresion="feliz" tamano={96} prioridad />
       <h1 className="mt-2 text-2xl font-semibold">Entrar a Confía</h1>
       <div className="mt-6">
         <FormularioLogin />

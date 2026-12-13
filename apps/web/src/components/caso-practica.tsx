@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Lucero } from "@/components/lucero";
 
 export type Opcion = { id: number; texto: string; es_mejor: boolean; explicacion: string };
 export type Caso = { id: number; titulo: string; situacion: string; canal: string | null; referencia_manual: string | null; opciones: Opcion[] };
@@ -29,10 +30,13 @@ export function CasoPractica({ caso }: { caso: Caso }) {
         ))}
       </div>
       {opcion && (
-        <div className="mt-4 rounded-lg bg-amber-50 p-3 text-sm">
-          <p className="font-medium">{opcion.es_mejor ? "⭐ ¡Bien! +10 Luces" : "Casi. Mira por qué:"}</p>
-          <p className="mt-1">{opcion.explicacion}</p>
-          {caso.referencia_manual && <p className="mt-2 text-xs text-zinc-500">{caso.referencia_manual}</p>}
+        <div className="mt-4 flex items-start gap-3 rounded-lg bg-amber-50 p-3 text-sm">
+          <Lucero expresion={opcion.es_mejor ? "celebrando" : "pensativa"} tamano={56} className="shrink-0" />
+          <div>
+            <p className="font-medium">{opcion.es_mejor ? "¡Bien! +10 Luces ⭐" : "Casi. Mira por qué:"}</p>
+            <p className="mt-1">{opcion.explicacion}</p>
+            {caso.referencia_manual && <p className="mt-2 text-xs text-zinc-500">{caso.referencia_manual}</p>}
+          </div>
         </div>
       )}
     </article>
