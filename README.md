@@ -61,10 +61,27 @@ No hay registro abierto: el equipo crea los usuarios. Hay dos perfiles principal
 
 También existen `enlace_entidad` (solo Vista entidad) y `admin`. El QR ciudadano (`/c/...`) es público y no aparece en ningún menú.
 
+### Usuarios de demo (públicos)
+
+Para el hackathon todas usamos los mismos usuarios de prueba. Créalos en tu base con:
+
+```bash
+cd apps/web && npm run usuarios:demo     # después de cargar las encuestas (usa sus entidades)
+```
+
+| Perfil | Usuario | Contraseña |
+|---|---|---|
+| Funcionario (Secretaría Distrital de Hacienda, presencial) | `daniela` | `vjH8DbA3Y0Bz` |
+| Secretaría General | `secretaria` | `CDdLllI63DZh` |
+
+> ⚠️ Estas claves son públicas: sirven solo para la demo en local. Si la app se publica en internet, borra estos usuarios o cámbiales la contraseña (`npm run usuario -- --usuario daniela --nombre "..." --rol servidor` genera una nueva).
+
+### Crear más usuarios
+
 ```bash
 cd apps/web
-npm run usuario -- --usuario daniela --nombre "Daniela Rojas" --rol servidor --entidad-id 40 --canal presencial
-npm run usuario -- --usuario secretaria --nombre "Equipo Secretaría" --rol equipo_central
+npm run usuario -- --usuario ana --nombre "Ana Pérez" --rol servidor --entidad "Secretaría Distrital de Hacienda - SDH" --canal presencial
+npm run usuario -- --usuario jorge --nombre "Jorge Díaz" --rol equipo_central
 ```
 
 Si no pasas `--clave`, el script genera una y la muestra una sola vez. Correr el mismo comando otra vez cambia la contraseña.

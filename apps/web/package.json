@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "usuario": "node scripts/crear-usuario.mjs"
+    "usuario": "node scripts/crear-usuario.mjs",
+    "usuarios:demo": "node scripts/crear-usuario.mjs --usuario daniela --clave vjH8DbA3Y0Bz --nombre \"Daniela (demo)\" --rol servidor --correo daniela@demo.confia --entidad \"Secretaría Distrital de Hacienda - SDH\" --canal presencial && node scripts/crear-usuario.mjs --usuario secretaria --clave CDdLllI63DZh --nombre \"Equipo Secretaría (demo)\" --rol equipo_central --correo equipo@demo.confia --entidad \"Secretaría General Alcaldía Mayor de Bogotá\""
   },
   "dependencies": {
     "next": "16.5.1",
