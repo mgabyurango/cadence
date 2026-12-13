@@ -235,10 +235,11 @@ describe("Fundamentos de la Confianza", () => {
     expect(sesionValidaParaFundamental("F-SOC-01", "virtual_sincronica", 90).ok).toBe(false);
     expect(sesionValidaParaFundamental("F-SOC-02", "presencial", 90).ok).toBe(true);
   });
-  it("completo solo con los 9 cursos y la integradora ≥ 80 % sin errores críticos", () => {
+  it("completo solo con los 9 cursos y la integradora ≥ 80 % (las opciones graves no bloquean, D-20)", () => {
     const todos = ["F-TEC-01", "F-TEC-02", "F-TEC-03", "F-TEC-04", "F-EST-01", "F-EST-02", "F-EST-03", "F-SOC-01", "F-SOC-02"];
     expect(estadoFundamentos({ aprobados: todos, integradora: { puntaje: 0.8, erroresCriticos: 0 } }).completo).toBe(true);
-    expect(estadoFundamentos({ aprobados: todos, integradora: { puntaje: 0.9, erroresCriticos: 1 } }).completo).toBe(false);
+    expect(estadoFundamentos({ aprobados: todos, integradora: { puntaje: 0.9, erroresCriticos: 1 } }).completo).toBe(true);
+    expect(estadoFundamentos({ aprobados: todos, integradora: { puntaje: 0.79 } }).completo).toBe(false);
     expect(estadoFundamentos({ aprobados: todos.slice(1), integradora: { puntaje: 1, erroresCriticos: 0 } }).siguiente).toBe("F-TEC-01");
   });
 });

@@ -1,7 +1,8 @@
 import { pool, rows } from "@/lib/db";
 import type { CasoGenerado } from "@/lib/lucero";
 
-export const LUCES_CASO_PUBLICADO = 150;
+// Tabla oficial v2 (motor.ts PUNTOS.caso_comunitario_publicado): 100, no 150 (D-38).
+export const LUCES_CASO_PUBLICADO = 100;
 
 /** Guarda un caso creado con Lucero en estado en_revision. Devuelve su id. */
 export async function guardarCasoDeLucero(autorId: string, caso: CasoGenerado): Promise<number> {
@@ -81,7 +82,7 @@ export type ResultadoRevision =
   | { ok: false; error: string; status: number };
 
 /**
- * Publica o rechaza un caso en revisión. Al publicar, el autor gana Luces una sola vez
+ * Publica o rechaza un caso en revisión. Al publicar, el autor gana Puntos de Confianza una sola vez
  * (core.evento_luces tiene UNIQUE (persona_id, motivo, referencia)).
  */
 export async function revisarCaso(

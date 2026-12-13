@@ -24,7 +24,7 @@ export function RevisionCasos({ casos: iniciales }: { casos: CasoEnRevision[] })
     if (!res.ok) return setMensaje(data.error);
     setCasos(casos.filter((x) => x.id !== c.id));
     router.refresh(); // actualiza el contador de casos pendientes del encabezado
-    setMensaje(decision === "publicar" ? (c.autor ? `Caso #${c.id} publicado · +${data.luces_otorgadas} Luces para ${c.autor}` : `Caso #${c.id} publicado`) : `Caso #${c.id} rechazado`);
+    setMensaje(decision === "publicar" ? (c.autor ? `Caso #${c.id} publicado · +${data.luces_otorgadas} Puntos de Confianza para ${c.autor}` : `Caso #${c.id} publicado`) : `Caso #${c.id} rechazado`);
   }
 
   return (

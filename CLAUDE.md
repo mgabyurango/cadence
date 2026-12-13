@@ -10,7 +10,7 @@ La marca que ve todo el mundo es **Cuidadores de la Confianza** (Confía es el n
 
 ### Lo que no se hace
 
-- Tarjetas con borde gris y esquinas redondeadas «de siempre», sombras grandes, degradados, emojis como íconos (tampoco ⭐ para las Luces: usa `<Luz />`).
+- Tarjetas con borde gris y esquinas redondeadas «de siempre», sombras grandes, degradados, emojis como íconos (tampoco ⭐ para los Puntos de Confianza: usa `<Luz />`).
 - Íconos genéricos (engranaje, corazón, bombillo, ajedrez) para las temáticas: cada temática tiene su símbolo en `/public/marca/`.
 - Fotos de banco o de personas sin permiso escrito. Por ahora, sin fotos: donde haría falta una imagen van estelas, Lucero o el símbolo de la temática.
 - Escribir colores en hex. Usa las clases: `bg-lucero`, `text-ladrillo`, `bg-cerro-claro`, `font-display`…
@@ -20,7 +20,7 @@ La marca que ve todo el mundo es **Cuidadores de la Confianza** (Confía es el n
 
 | Nombre | Clase | Hex | Para qué |
 |---|---|---|---|
-| Lucero | `lucero` | `#FFC233` | La estrella, las Luces y todo lo que ve la ciudadanía (QR, cordón) |
+| Lucero | `lucero` | `#FFC233` | La estrella, los Puntos de Confianza y todo lo que ve la ciudadanía (QR, cordón) |
 | Ladrillo | `ladrillo` | `#C4472D` (hover `ladrillo-oscuro` `#9C3520`) | Símbolo, Fundamentos, botón principal, el valor propio en gráficas |
 | Cerro | `cerro` | `#2E7650` | Cultivando Confianza, «cumplida», líneas de meta |
 | Aguacero | `aguacero` | `#2F5FA7` | Temática Técnicas |
@@ -82,7 +82,7 @@ Lucero es la estrella de Cuidadores de la Confianza. Es **ella**: «Lucero está
 |---|---|
 | Bienvenida, saludo, logo, ícono | `feliz` |
 | Acierto, caso publicado, pausa terminada | `celebrando` |
-| Meta cumplida, certificación, subir en la liga | `logro` |
+| Meta cumplida, certificación, clave afianzada | `logro` |
 | Algo nuevo para ver (casos pendientes, novedades) | `emocionada` |
 | Ánimo para seguir, racha, respuesta del chat, «qué hacer esta semana» | `motivada` |
 | Gracias de la ciudadanía, buena calificación | `enamorada` |

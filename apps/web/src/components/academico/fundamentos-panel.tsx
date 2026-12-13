@@ -33,7 +33,7 @@ export function FundamentosPanel({ cursos, aprobados, integradora, diploma }: { 
     setOcupado(false);
     setMsg(
       res.ok
-        ? { ok: true, texto: j.diplomaFundamentos ? `¡Diploma Fundamentos emitido! Código ${j.diplomaFundamentos}` : j.puntos ? `+${j.puntos} Luces` : "Registrado" }
+        ? { ok: true, texto: j.diplomaFundamentos ? `¡Diploma Fundamentos emitido! Código ${j.diplomaFundamentos}` : j.puntos ? `+${j.puntos} Puntos de Confianza` : "Registrado" }
         : { ok: false, texto: j.error },
     );
     router.refresh();
@@ -56,7 +56,7 @@ export function FundamentosPanel({ cursos, aprobados, integradora, diploma }: { 
           </p>
           <p className="text-[15px] leading-relaxed">
             Un ladrillo por curso. Empieza por <b>Conoce tu Distrito</b>; después, el orden es libre. Los dos talleres son presenciales (90 min). Con los 9 y la
-            evaluación integradora aprobada (80 % sin errores críticos) se enciende la estrella, recibes tu diploma y se activa el diagnóstico.
+            evaluación integradora aprobada (80 %) se enciende la estrella, recibes tu diploma y se activa el diagnóstico.
           </p>
         </div>
       </div>
@@ -86,7 +86,7 @@ export function FundamentosPanel({ cursos, aprobados, integradora, diploma }: { 
       <div>
         <p className="border-t-[3px] border-tinta pt-3 text-xs font-bold tracking-wider text-tinta-suave uppercase">La estrella</p>
         <ul>
-          <Fila hecho={integradoraOk} nombre="Evaluación integradora" detalle="Las tres temáticas · 80 % sin errores críticos">
+          <Fila hecho={integradoraOk} nombre="Evaluación integradora" detalle="Las tres temáticas · 80 %">
             {!integradoraOk && <BotonDemo disabled={ocupado} onClick={() => enviar({ integradora: { puntaje: 0.9, erroresCriticos: 0 } })} texto="Marcar aprobada (demo)" />}
           </Fila>
         </ul>
@@ -109,7 +109,7 @@ export function FundamentosPanel({ cursos, aprobados, integradora, diploma }: { 
         <p className="flex items-center gap-3 text-[15px]">
           <Lucero expresion={msg.ok ? (msg.texto.startsWith("¡Diploma") ? "logro" : "celebrando") : "confundida"} tamano={48} />
           {msg.texto}
-          {msg.ok && msg.texto.includes("Luces") && <Luz />}
+          {msg.ok && msg.texto.includes("Puntos de Confianza") && <Luz />}
         </p>
       )}
       <p className="text-xs text-tinta-suave">Las aprobaciones de demo quedan guardadas como «simulado». En producción las registra la evaluación o el equipo EHS.</p>

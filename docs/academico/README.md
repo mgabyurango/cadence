@@ -6,7 +6,7 @@ Implementación de `prompt_maestro_confianza_v2.md` con el banco de `diagnostico
 
 | Flujo | Dónde | Estado |
 |---|---|---|
-| Fundamentos de la Confianza: 9 cursos (F-TEC-01 primero), talleres solo presenciales de 90 min, digitales con 80 %, evaluación integradora sin errores críticos, diploma único | `/servidor/diagnostico` (antes del diagnóstico) | Funciona. En la demo las aprobaciones se marcan como `simulado` |
+| Fundamentos de la Confianza: 9 cursos (F-TEC-01 primero), talleres solo presenciales de 90 min, digitales con 80 %, evaluación integradora con 80 % (las opciones graves no bloquean), diploma único | `/servidor/diagnostico` (antes del diagnóstico) | Funciona. En la demo las aprobaciones se marcan como `simulado` |
 | Diagnóstico de 50 preguntas (A01–A05, Q01–Q19, R01–R19, D01–D02, M01–M05), guarda avance, opciones en orden aleatorio estable, "No estoy seguro" y "No aplica" | `/servidor/diagnostico` | Funciona |
 | Puntaje por familia K/R/C, prioridades P, motivación M y ruta de 12 UA con alternativas | `src/lib/academico/motor.ts` | Funciona, sin LLM, reproducible |
 | Ruta Cultivando Confianza: objetivos, alternativas, experiencias inspiradoras, aceptar otra combinación si suma 12 UA | `/servidor/ruta` | Funciona |

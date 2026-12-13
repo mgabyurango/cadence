@@ -121,7 +121,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       {esFuncionario && (
         <Cifras
           items={[
-            { valor: numero(luces), texto: "Luces ganadas practicando, compartiendo casos y formándote." },
+            { valor: numero(luces), texto: "Puntos de Confianza ganados practicando, compartiendo casos y formándote." },
             ...(paso?.tipo === "fundamentos" ? [{ valor: `${paso.hechos} / ${paso.total}`, texto: "cursos de Fundamentos aprobados." }] : []),
             ...(paso?.tipo === "ruta" ? [{ valor: `${paso.ua} / ${paso.meta}`, texto: "unidades de aprendizaje en tu ruta Cultivando." }] : []),
           ]}
@@ -141,7 +141,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
 
       {esFuncionario && (
         <p className="flex items-center gap-2 text-sm text-tinta-suave">
-          <Luz /> Las Luces no dependen de la nota que te ponga la ciudadanía.
+          <Luz /> Los Puntos de Confianza no dependen de la nota que te ponga la ciudadanía.
         </p>
       )}
     </main>

@@ -21,7 +21,7 @@ import {
 export const metadata = { title: "Manual de piezas · Cuidadores de la Confianza" };
 
 const COLORES = [
-  ["Lucero", "bg-lucero", "#FFC233", "La estrella, las Luces y todo lo que ve la ciudadanía"],
+  ["Lucero", "bg-lucero", "#FFC233", "La estrella, los Puntos de Confianza y todo lo que ve la ciudadanía"],
   ["Ladrillo", "bg-ladrillo", "#C4472D", "Símbolo, Fundamentos y botón principal"],
   ["Cerro", "bg-cerro", "#2E7650", "Cultivando Confianza y «cumplida»"],
   ["Aguacero", "bg-aguacero", "#2F5FA7", "Técnicas"],
@@ -116,7 +116,7 @@ export default function Marca() {
       </section>
 
       <section className="space-y-5">
-        <TituloSeccion titulo="Estampillas, etiquetas y Luces" detalle="Una estampilla por curso o sesión certificada. El color dice la temática." />
+        <TituloSeccion titulo="Estampillas, etiquetas y Puntos de Confianza" detalle="Una estampilla por curso o sesión certificada. El color dice la temática." />
         <div className="flex flex-wrap items-end gap-5">
           <Estampilla tema="tecnica" titulo="Conoce tu Distrito" fecha="14 nov 2026" />
           <Estampilla tema="socioemocional" titulo="Cuidarme para cuidar" fecha="28 nov 2026" />
@@ -126,7 +126,7 @@ export default function Marca() {
         <div className="flex flex-wrap items-center gap-3">
           <EtiquetaTema tema="tecnica" /><EtiquetaTema tema="socioemocional" /><EtiquetaTema tema="estrategica" />
           <EtiquetaTema programa="fundamentos" /><EtiquetaTema programa="cultivando" />
-          <span className="font-bold">+10 Luces <Luz /></span>
+          <span className="font-bold">+10 Puntos de Confianza <Luz /></span>
           <Accion href="/marca">Acción principal</Accion>
           <Accion href="/marca" secundaria>Secundaria</Accion>
         </div>
