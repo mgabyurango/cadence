@@ -42,7 +42,40 @@ def lucero_caso(sol: SolicitudCaso):
     # La salida estructurada no admite turnos de assistant como último mensaje: la conversación termina en user.
     if not mensajes or mensajes[-1]["role"] != "user":
         raise HTTPException(400, "El último mensaje debe ser del servidor.")
-    return estructurado(prompts.LUCERO_CASO, mensajes, TurnoLucero)
+    respuestas_servidor = sum(1 for m in mensajes if m["role"] == "user")
+    if respuestas_servidor >= MAX_RESPUESTAS:
+        mensajes[-1]["content"] += "\n\n[Nota para Lucero: ya hay suficiente información. Arma el caso ahora (listo = true).]"
+
+    turno = estructurado(prompts.LUCERO_CASO, mensajes, TurnoLucero)
+    problema = _problema_caso(turno)
+    if problema:
+        # Un reintento con la corrección explícita; si vuelve a fallar, el servidor recibe un error claro.
+        mensajes[-1]["content"] += f"\n\n[Nota para Lucero: el caso anterior era inválido ({problema}). Corrígelo.]"
+        turno = estructurado(prompts.LUCERO_CASO, mensajes, TurnoLucero)
+        problema = _problema_caso(turno)
+        if problema:
+            raise HTTPException(502, f"Lucero armó un caso inválido: {problema}")
+    if not turno.listo:
+        turno.caso = None
+    return turno
+
+
+MAX_RESPUESTAS = 5
+
+
+def _problema_caso(turno: TurnoLucero) -> str | None:
+    """Reglas que el esquema JSON no puede garantizar por sí solo."""
+    if not turno.listo:
+        return None
+    if turno.caso is None:
+        return "listo = true pero sin caso"
+    opciones = turno.caso.opciones
+    if len(opciones) != 3:
+        return f"tiene {len(opciones)} opciones y deben ser 3"
+    mejores = sum(o.es_mejor for o in opciones)
+    if mejores != 1:
+        return f"tiene {mejores} opciones marcadas como mejores y debe ser 1"
+    return None
 
 
 @app.post("/calificacion/resumen", response_model=ResumenCalificacion)

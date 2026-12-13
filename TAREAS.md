@@ -58,8 +58,8 @@ Mientras P1 termina la simulación (1.2), usa una persona de prueba propia con c
 
 | # | Tarea | Archivos | Listo cuando… | Prioridad |
 |---|---|---|---|---|
-| 3.1 | **Chat con Lucero** (`/servidor/lucero`): conversación contra `POST /api/lucero/caso` (ya existe el proxy). Cuando `listo = true`, vista previa del caso y guardado en `core.caso` + `core.caso_opcion` con estado `en_revision` | `apps/web/src/app/servidor/lucero/`, `src/app/api/casos/` | El caso de la demo (adulto mayor y el predial) sale de punta a punta | P0 |
-| 3.2 | **Aprobación de casos**: lista `en_revision` → publicar (+150 Luces al autor, `core.evento_luces`) | `apps/web/src/app/secretaria/casos/` | Un caso aprobado aparece en la Liga Confía | P0 |
+| 3.1 | ✅ backend · 🎨 falta diseño — **Chat con Lucero** (`/servidor/lucero`): conversación contra `POST /api/lucero/caso` (ya existe el proxy). Cuando `listo = true`, vista previa del caso y guardado en `core.caso` + `core.caso_opcion` con estado `en_revision` | `apps/web/src/app/servidor/lucero/`, `src/app/api/casos/` | El caso de la demo (adulto mayor y el predial) sale de punta a punta | P0 |
+| 3.2 | ✅ backend · 🎨 falta diseño — **Aprobación de casos** (`/secretaria/casos`): lista `en_revision` → publicar (+150 Luces al autor, `core.evento_luces`) | `apps/web/src/app/secretaria/casos/` | Un caso aprobado aparece en la Liga Confía | P0 |
 | 3.3 | **Sembrar casos reales**: script que toma razones de "no resuelto" y observaciones de `staging.encuesta_canal_respuesta`, las pasa por el ai-service y deja 10–15 casos `en_revision` (revisar a mano antes de publicar; nada con nombres ni números de radicado) | `etl/sembrar_casos.py` | ≥ 10 casos publicados de entidades distintas | P0 |
 | 3.4 | **Voz en el QR ciudadano**: grabar y transcribir (para la demo: Web Speech API del navegador; en producción: Azure AI Speech, ya documentado) → `POST /calificacion/resumen` → guardar `ia_resumen` | `apps/web/src/app/c/` (con P2), `services/ai/` | Una nota de voz queda como resumen en el perfil del servidor | P1 |
 | 3.5 | **Newsletter**: botón en `/secretaria` que arma el borrador de la semana desde las vistas de P1 (`POST /newsletter/borrador`) con vista previa del texto de WhatsApp | `apps/web/src/app/secretaria/newsletter/` | Se genera en el video | P1 |
@@ -67,6 +67,16 @@ Mientras P1 termina la simulación (1.2), usa una persona de prueba propia con c
 | 3.7 | Pausas de Lucero: maqueta de la extensión de navegador (una imagen o un popup HTML simple) | `apps/extension/` | Aparece 5 segundos en el video | P2 |
 
 ---
+
+### API de casos (lista para el diseño)
+
+| Endpoint | Body | Respuesta |
+|---|---|---|
+| `POST /api/lucero/caso` | `{ mensajes: [{ rol: "servidor" \| "lucero", texto }] }` (máx. 12, el último del servidor) | `{ listo, respuesta_a_servidor, caso, caso_id? }`. Con `listo = true` el caso ya quedó guardado `en_revision` |
+| `GET /api/casos?estado=en_revision` | — | Lista con opciones, habilidades, autor y alerta de datos personales |
+| `POST /api/casos/:id/revision` | `{ decision: "publicar" \| "rechazar", motivo?, confirma_sin_datos_personales? }` | `{ ok, estado, luces_otorgadas }`. 409 si ya fue revisado; 422 si hay datos personales sin confirmar |
+
+Tipos en `apps/web/src/lib/lucero.ts`. Mientras no haya login, el servidor es `daniela@demo.confia` y quien revisa es `equipo@demo.confia` (`src/lib/sesion.ts`).
 
 ## Puntos de integración
 
