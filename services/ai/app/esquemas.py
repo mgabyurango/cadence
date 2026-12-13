@@ -82,16 +82,27 @@ class AnalisisFeedback(BaseModel):
     acciones_sugeridas: list[Accion]
 
 
-# ---------- Newsletter ----------
+# ---------- Newsletter (boletín para todas las entidades) ----------
 class SolicitudNewsletter(BaseModel):
     semana_iso: str
-    metricas: dict = Field(description="Salida de las vistas de analytics: casos publicados, autores, ligas, sesiones…")
+    metricas: dict = Field(description="Hechos calculados por la plataforma: próximas sesiones, entidades, personas y compis candidatos, totales")
+
+
+class Reconocimiento(BaseModel):
+    ref: str = Field(description="El campo 'ref' exacto del candidato en los datos (ej. 'entidad:12', 'persona:3', 'pareja:7')")
+    motivo: str = Field(description="1-2 frases: qué hicieron y por qué importa para la ciudadanía. Una cifra como máximo. Sin nombres")
 
 
 class Newsletter(BaseModel):
-    titulo: str
-    cuerpo_markdown: str
-    texto_whatsapp: str = Field(description="Versión corta, máximo 700 caracteres, con emojis moderados")
+    asunto: str = Field(description="Asunto del correo, cálido, máximo 70 caracteres")
+    titulo: str = Field(description="Titular del boletín, corto")
+    introduccion: str = Field(description="2-3 frases de Lucero, en primera persona, sobre lo que pasó en el periodo")
+    invitacion: str = Field(description="1-2 frases que invitan a inscribirse a las próximas sesiones. Sin fechas, horas ni enlaces: la plataforma los agrega")
+    reconocimientos_entidades: list[Reconocimiento] = Field(description="Hasta 3 entidades de 'entidades_candidatas'")
+    reconocimientos_personas: list[Reconocimiento] = Field(description="Hasta 3 personas de 'personas_candidatas'")
+    reconocimientos_compis: list[Reconocimiento] = Field(description="Hasta 3 parejas de 'compis_candidatos'")
+    tip_lucero: str = Field(description="Un consejo de autocuidado concreto y corto, en primera persona")
+    cierre: str = Field(description="1-2 frases de cierre")
 
 
 # ---------- Informe motivacional por entidad ----------

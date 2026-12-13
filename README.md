@@ -111,6 +111,7 @@ docker compose exec -T db psql -U confia -d confia < db/005_auth.sql
 docker compose exec -T db psql -U confia -d confia < db/006_informes.sql   # informes para entidades
 docker compose exec -T db psql -U confia -d confia < db/007_indicadores.sql   # indicadores del reto
 docker compose exec -T db psql -U confia -d confia < db/008_sigep_feedback.sql   # SIGEP y lo que dicen los servidores
+docker compose exec -T db psql -U confia -d confia < db/010_boletin.sql   # boletín: inscripción a sesiones y borradores
 ```
 
 ### SIGEP (Croma): tamaño de la planta de cada entidad
@@ -128,6 +129,14 @@ Llena `core.entidad.planta_sigep_servidores`, `planta_sigep_contratistas` y `pla
 ### Pausas de Lucero (extensión de navegador)
 
 `apps/extension/` es una extensión Manifest V3 para Chrome y Edge, sin build ni dependencias. Para probarla: `chrome://extensions` (o `edge://extensions`) → activar **Modo de desarrollador** → **Cargar descomprimida** → escoger `apps/extension`. Ver [`apps/extension/README.md`](apps/extension/README.md).
+
+### Boletín para todas las entidades
+
+En `/secretaria` → **Boletín**, Lucero (ai-service, `/newsletter/borrador`) redacta el boletín con los datos de la plataforma:
+- **Sesiones de los próximos 60 días**, cada una con su botón de inscripción (`core.sesion.inscripcion_url`, la página de Microsoft Bookings).
+- **Reconocimientos** a entidades (certificaciones nuevas en 30 días), a quienes compartieron casos con Lucero (90 días) y a los compis del cuidado más activos.
+
+Las fechas, los enlaces y los nombres los pone la plataforma, nunca la IA: Lucero solo escoge entre los candidatos (por `ref`) y escribe el motivo. Antes de enviar, la Secretaría puede **quitar** a quien no quiera aparecer. Se envía un correo por entidad a sus enlaces (o queda en cola sin buzón de Microsoft 365) y el texto de WhatsApp queda listo para el canal. En la demo, las sesiones de enero de 2027 y los compis son **simulados** (`etl/simular_piloto.py`).
 
 ### Lo que dicen los servidores
 

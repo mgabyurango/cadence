@@ -10,6 +10,9 @@ Secretaría no es público). Este script crea, de forma determinista (semilla fi
   recordación a 3 meses, actividad en Confía y calificaciones del QR ciudadano
   en 5 entidades piloto desde el 1 de octubre de 2026.
 - Historia para Daniela (daniela@demo.confia): certificada en 2025, 2 sesiones en 2026.
+- Próximas sesiones de enero de 2027 con enlace de inscripción de ejemplo (Bookings) e
+  inscripciones, y parejas de compis del cuidado con sus actividades (para el boletín).
+  Usan su propia semilla, así que no cambian el resto de los datos.
 
 Todo lo simulado se borra y se vuelve a crear en cada corrida.  En pantalla se muestra
 la etiqueta "datos simulados".
@@ -120,6 +123,9 @@ def borrar(cur):
         cur.execute(f"DELETE FROM core.{tabla} WHERE persona_id IN {demo}")
     for tabla in ["recordacion_respuesta", "feedback_sesion", "asistencia", "inscripcion"]:
         cur.execute(f"DELETE FROM core.{tabla} WHERE sesion_id IN (SELECT id FROM sim_s) OR persona_id IN (SELECT id FROM sim_p)")
+    cur.execute("DELETE FROM core.compi_actividad WHERE pareja_id IN (SELECT id FROM core.compi_pareja "
+                "WHERE persona_a IN (SELECT id FROM sim_p) OR persona_b IN (SELECT id FROM sim_p))")
+    cur.execute("DELETE FROM core.compi_pareja WHERE persona_a IN (SELECT id FROM sim_p) OR persona_b IN (SELECT id FROM sim_p)")
     # mensaje_saliente: informes enviados (o en cola) a los enlaces simulados
     for tabla in ["rol_usuario", "vinculacion", "evento_luces", "practica_intento", "ruta_item", "mensaje_saliente"]:
         cur.execute(f"DELETE FROM core.{tabla} WHERE persona_id IN (SELECT id FROM sim_p)")
@@ -164,6 +170,61 @@ def crear_sesiones(cur, cursos, entidades_grandes):
     for s, (sid,) in zip(sesiones, cur.fetchall()):
         s["id"] = sid
     return sesiones
+
+
+RB = random.Random(2028)  # semilla aparte: lo del boletín no altera el resto de la simulación
+TIPOS_COMPI = ["sesion_juntos", "almuerzo_de_casos", "caso_compartido", "reto_semanal"]
+
+
+def crear_proximas(cur, cursos, entidades_grandes, perfiles):
+    """Oferta de enero de 2027 (después de vacaciones) con enlace de inscripción de ejemplo e inscripciones."""
+    proximas = []
+    for semana in range(3):
+        lunes = date(2027, 1, 12) + timedelta(days=7 * semana)
+        for curso in RB.sample(cursos, 3):
+            modalidad = RB.choices(["presencial", "virtual_sincronica", "virtual_asincronica"], [45, 45, 10])[0]
+            dia = lunes + timedelta(days=RB.choice([0, 1, 2, 2, 3]))
+            proximas.append((curso[0], modalidad, ts(dia, RB.choice([8, 9, 10, 14])),
+                             120 if modalidad != "virtual_asincronica" else 240,
+                             RB.choice(entidades_grandes) if modalidad == "presencial" else None,
+                             RB.choice(["Equipo SG", "DASCD"]) + " (simulado)",
+                             RB.choice([30, 35, 40]) if modalidad == "presencial" else RB.choice([80, 100, None])))
+    ids = []
+    for f in proximas:
+        cur.execute("INSERT INTO core.sesion (curso_id, modalidad, inicio, duracion_min, entidad_anfitriona_id, facilitador, cupo) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id", f)
+        sid = cur.fetchone()[0]
+        cur.execute("UPDATE core.sesion SET inscripcion_url = %s WHERE id = %s", (f"https://bookings.demo.confia/sesion/{sid}", sid))
+        ids.append((sid, f[6]))
+    inscripciones = []
+    for sid, cupo in ids:
+        for p in RB.sample(perfiles, RB.randint(8, int((cupo or 60) * 0.8))):
+            inscripciones.append((sid, p["id"], "bookings", ts(date(2026, 12, RB.randint(1, 12)), RB.randint(7, 18))))
+    copiar(cur, "inscripcion", ["sesion_id", "persona_id", "fuente", "en"], inscripciones)
+    return len(proximas), len(inscripciones)
+
+
+def crear_compis(cur, perfiles, piloto_ids, historial):
+    """Parejas de compis del cuidado en las entidades piloto (misma entidad) desde octubre de 2026."""
+    por_entidad = {}
+    for pf in perfiles:
+        if pf["entidad"] in piloto_ids and 2026 in historial.get(pf["id"], {}):
+            por_entidad.setdefault(pf["entidad"], []).append(pf["id"])
+    parejas = []
+    for gente in por_entidad.values():
+        RB.shuffle(gente)
+        for a, b in zip(gente[0:60:2], gente[1:60:2]):
+            parejas.append((min(a, b), max(a, b), date(2026, 10, 1) + timedelta(days=RB.randint(0, 45))))
+    copiar(cur, "compi_pareja", ["persona_a", "persona_b", "desde"], parejas)
+    cur.execute("SELECT id, desde FROM core.compi_pareja WHERE persona_a IN (SELECT id FROM core.persona WHERE correo LIKE 'sim-%%@demo.confia')")
+    actividades = []
+    for pid, desde in cur.fetchall():
+        dias = (date(2026, 12, 11) - desde).days
+        for _ in range(int(RB.expovariate(1 / 2.5))):
+            ambos = RB.random() < 0.8
+            actividades.append((pid, RB.choice(TIPOS_COMPI), True, ambos, desde + timedelta(days=RB.randint(0, max(0, dias)))))
+    copiar(cur, "compi_actividad", ["pareja_id", "tipo", "confirmado_a", "confirmado_b", "fecha"], actividades)
+    return len(parejas), len(actividades)
 
 
 def main():
@@ -370,6 +431,10 @@ def main():
         copiar(cur, "calificacion_ciudadana", ["persona_id", "entidad_id", "canal", "trato", "claridad", "tiempo", "resuelto",
                                                "recomendaria", "servidor_certificado", "en"], calificaciones)
 
+        # ---------- boletín: próximas sesiones y compis (semilla aparte) ----------
+        n_prox, n_insc = crear_proximas(cur, cursos, grandes, perfiles)
+        n_parejas, n_act = crear_compis(cur, perfiles, piloto_ids, historial)
+
         cur.execute("REFRESH MATERIALIZED VIEW analytics.mv_entidad_avance")
         cur.execute("REFRESH MATERIALIZED VIEW analytics.mv_entidad_calificacion_mes")
         con.commit()
@@ -378,7 +443,8 @@ def main():
         print(f"Simulado: {len(personas):,} personas en {len(entidades)} entidades · {len(sesiones)} sesiones · "
               f"{len(asistencias):,} asistencias · {len(certificados):,} certificaciones · {listos:,} con ≥3 sesiones en 2026 · "
               f"{len(feedback):,} feedback · {len(recordacion):,} recordación · {len(actividad):,} actividad · "
-              f"{len(calificaciones):,} calificaciones QR")
+              f"{len(calificaciones):,} calificaciones QR · {n_prox} sesiones de enero 2027 ({n_insc} inscripciones) · "
+              f"{n_parejas} parejas de compis ({n_act} actividades)")
 
 
 if __name__ == "__main__":

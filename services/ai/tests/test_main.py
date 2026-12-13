@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from app import main, prompts
 from app.cliente import RespuestaRechazada
-from app.esquemas import CasoGenerado, InformeEntidad, OpcionCaso, TurnoLucero
+from app.esquemas import CasoGenerado, InformeEntidad, Newsletter, OpcionCaso, TurnoLucero
 
 cliente = TestClient(main.app)
 
@@ -131,3 +131,31 @@ def test_lucero_fuerza_el_cierre_tras_5_respuestas(llamadas):
     mensajes = mensajes[:-1]
     cliente.post("/lucero/caso", json={"mensajes": mensajes})
     assert "suficiente información" in llamadas["llamadas"][0]["mensajes"][-1]["content"]
+
+
+# ---------- Boletín ----------
+BOLETIN = Newsletter(
+    asunto="Lo que viene en enero",
+    titulo="¡Arrancamos el año!",
+    introduccion="Estoy feliz.",
+    invitacion="Inscríbete.",
+    reconocimientos_entidades=[{"ref": "entidad:12", "motivo": "Certificaron a 40 personas."}],
+    reconocimientos_personas=[],
+    reconocimientos_compis=[{"ref": "pareja:7", "motivo": "Practicaron juntas."}],
+    tip_lucero="Respira.",
+    cierre="Gracias.",
+)
+
+
+def test_boletin_envia_los_hechos_al_modelo(llamadas):
+    llamadas["respuestas"].append(BOLETIN)
+    r = cliente.post("/newsletter/borrador", json={"semana_iso": "2026-W50", "metricas": {"proximas_sesiones": [{"curso": "Lenguaje claro"}]}})
+    assert r.status_code == 200
+    assert r.json()["reconocimientos_entidades"][0]["ref"] == "entidad:12"
+    llamada = llamadas["llamadas"][0]
+    assert llamada["system"] == prompts.NEWSLETTER and llamada["formato"] is Newsletter
+    assert "2026-W50" in llamada["mensajes"][0]["content"] and "Lenguaje claro" in llamada["mensajes"][0]["content"]
+
+
+def test_boletin_valida_la_solicitud():
+    assert cliente.post("/newsletter/borrador", json={"semana_iso": "2026-W50"}).status_code == 422
