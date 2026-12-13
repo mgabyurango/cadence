@@ -76,7 +76,8 @@ def borrar(cur):
         cur.execute(f"DELETE FROM core.{tabla} WHERE persona_id IN {demo}")
     for tabla in ["recordacion_respuesta", "feedback_sesion", "asistencia", "inscripcion"]:
         cur.execute(f"DELETE FROM core.{tabla} WHERE sesion_id IN (SELECT id FROM sim_s) OR persona_id IN (SELECT id FROM sim_p)")
-    for tabla in ["rol_usuario", "vinculacion", "evento_luces", "practica_intento", "ruta_item"]:
+    # mensaje_saliente: informes enviados (o en cola) a los enlaces simulados
+    for tabla in ["rol_usuario", "vinculacion", "evento_luces", "practica_intento", "ruta_item", "mensaje_saliente"]:
         cur.execute(f"DELETE FROM core.{tabla} WHERE persona_id IN (SELECT id FROM sim_p)")
     cur.execute("DELETE FROM core.persona WHERE id IN (SELECT id FROM sim_p)")
     cur.execute("DELETE FROM core.sesion WHERE id IN (SELECT id FROM sim_s)")
