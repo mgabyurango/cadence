@@ -1,7 +1,8 @@
 "use client";
 
 // Chat funcional con Lucero. Sin diseño final: el branding llega después.
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { MensajeLucero, TurnoLucero } from "@/lib/lucero";
 
 const SALUDO = "¡Hola! Soy Lucero ⭐ Cuéntame un caso que hayas vivido atendiendo a alguien: difícil, bonito o en el que no supiste qué hacer.";
@@ -12,6 +13,26 @@ export function ChatLucero() {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [final, setFinal] = useState<TurnoLucero | null>(null);
+  const router = useRouter();
+
+  function nuevoChat() {
+    setMensajes([]);
+    setTexto("");
+    setError(null);
+    setFinal(null);
+  }
+
+  // Next.js conserva el estado de la página al navegar (Activity). Si la conversación ya terminó,
+  // al salir de la página se limpia para que la próxima vez empiece un chat nuevo.
+  // Una conversación a medias sí se conserva, para no perder lo que estaba escribiendo.
+  const terminado = final !== null;
+  useLayoutEffect(() => {
+    if (!terminado) return;
+    return () => {
+      setMensajes([]);
+      setFinal(null);
+    };
+  }, [terminado]);
 
   async function enviar() {
     const t = texto.trim();
@@ -31,7 +52,10 @@ export function ChatLucero() {
       if (!res.ok) throw new Error(data.error ?? "Error");
       const turno = data as TurnoLucero;
       setMensajes([...nuevos, { rol: "lucero", texto: turno.respuesta_a_servidor }]);
-      if (turno.listo) setFinal(turno);
+      if (turno.listo) {
+        setFinal(turno);
+        router.refresh(); // actualiza "Mis casos"
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error");
       setMensajes(mensajes); // devuelve el texto para reintentar
@@ -66,6 +90,9 @@ export function ChatLucero() {
             ))}
           </ol>
           <p className="mt-2 text-sm text-zinc-500">Si lo publican, ganas 150 Luces ⭐</p>
+          <button onClick={nuevoChat} className="mt-3 rounded border px-3 py-1">
+            Contar otro caso
+          </button>
         </div>
       ) : (
         <form

@@ -141,3 +141,20 @@ async function fallar(db: { query: (sql: string) => Promise<unknown> }, error: s
 export function registrarActividad(personaId: string, tipo: string, canal = "pwa") {
   return rows(`INSERT INTO core.actividad (persona_id, tipo, canal) VALUES ($1, $2, $3)`, [personaId, tipo, canal]);
 }
+
+/** Casos que esperan revisión (aviso para la Secretaría). */
+export async function contarCasosPendientes(): Promise<number> {
+  const [r] = await rows<{ n: number }>(`SELECT count(*)::int AS n FROM core.caso WHERE estado = 'en_revision'`);
+  return r.n;
+}
+
+export type MiCaso = { id: number; titulo: string; estado: string; creado_en: string; motivo_rechazo: string | null };
+
+/** Casos que una persona ha creado con Lucero, del más reciente al más antiguo. */
+export function casosDe(personaId: string) {
+  return rows<MiCaso>(
+    `SELECT id, titulo, estado, creado_en, motivo_rechazo FROM core.caso
+     WHERE autor_id = $1 ORDER BY creado_en DESC LIMIT 20`,
+    [personaId],
+  );
+}
