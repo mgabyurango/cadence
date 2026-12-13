@@ -292,6 +292,7 @@ function Panel({ datos: D, anios, inicial }: { datos: DatosTablero; anios: numbe
                 </select>
               </label>
               <Link href={enlacePersonas("a_un_paso")} className="rounded-full bg-[#1D1D1B] px-4 py-2 text-sm font-semibold text-white hover:bg-black">Seguimiento a personas</Link>
+              <Link href={`/secretaria/informes?anio=${D.anio}`} className="rounded-full bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8A0C20]">✨ Informes a entidades</Link>
               <Link href="/secretaria/casos" className="rounded-full bg-white px-4 py-2 text-sm font-semibold hover:bg-white/80">Casos</Link>
             </div>
           </div>

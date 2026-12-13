@@ -4,10 +4,12 @@ from . import prompts
 from .cliente import MODELO, PROVEEDOR, RespuestaRechazada, estructurado
 from .esquemas import (
     AnalisisFeedback,
+    InformeEntidad,
     Newsletter,
     ResumenCalificacion,
     SolicitudCaso,
     SolicitudFeedbackSesion,
+    SolicitudInforme,
     SolicitudNewsletter,
     SolicitudResumen,
     TurnoLucero,
@@ -97,3 +99,12 @@ def newsletter(sol: SolicitudNewsletter):
 
     texto = f"Semana {sol.semana_iso}. Datos:\n{json.dumps(sol.metricas, ensure_ascii=False, indent=2)}"
     return estructurado(prompts.NEWSLETTER, [{"role": "user", "content": texto}], Newsletter)
+
+
+@app.post("/entidad/informe", response_model=InformeEntidad)
+def informe_entidad(sol: SolicitudInforme):
+    """Informe motivacional para una entidad: logros, oportunidades y un próximo paso."""
+    import json
+
+    texto = f"Entidad: {sol.entidad}\nAño: {sol.anio}\nHechos:\n{json.dumps(sol.metricas, ensure_ascii=False, indent=2)}"
+    return estructurado(prompts.INFORME_ENTIDAD, [{"role": "user", "content": texto}], InformeEntidad)

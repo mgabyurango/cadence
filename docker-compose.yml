@@ -15,6 +15,7 @@ services:
       - ./db/003_analytics.sql:/docker-entrypoint-initdb.d/003_analytics.sql:ro
       - ./db/004_casos_lucero.sql:/docker-entrypoint-initdb.d/004_casos_lucero.sql:ro
       - ./db/005_auth.sql:/docker-entrypoint-initdb.d/005_auth.sql:ro
+      - ./db/006_informes.sql:/docker-entrypoint-initdb.d/006_informes.sql:ro
       - ./db/seed/001_catalogos.sql:/docker-entrypoint-initdb.d/010_seed_catalogos.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U confia"]
