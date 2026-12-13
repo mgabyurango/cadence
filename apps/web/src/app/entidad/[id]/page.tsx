@@ -1,22 +1,151 @@
-import { PorConstruir } from "@/components/por-construir";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
+import { FiltrosTablero } from "@/components/filtros-tablero";
+import { BarrasApiladasSemana } from "@/components/graficos";
+import { ListaPersonas } from "@/components/lista-personas";
+import { BarraH, Cifra, Estado, Figura, fmt, Medidor, pct, Tabla } from "@/components/tablero-ui";
 import { requerirUsuario } from "@/lib/auth";
+import { rows } from "@/lib/db";
 import { ROLES } from "@/lib/roles";
+import { anios, asistenciaSemanal, diagnosticoEntidad, porEntidad, personas } from "@/lib/tablero";
 
 // Página que lee la base en cada visita: se renderiza al pedirla.
 export const instant = false;
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  await requerirUsuario(ROLES.entidad);
-  const { id } = await params;
+const MODALIDADES = [
+  { clave: "presencial", nombre: "Presencial" },
+  { clave: "virtual_sincronica", nombre: "Virtual en vivo (Teams)" },
+  { clave: "virtual_asincronica", nombre: "Virtual a su ritmo (Moodle)" },
+];
+
+type Calificacion = { mes: string; n: number; trato_prom: number; pct_trato_bajo: number; pct_no_resuelto: number };
+
+export default async function Entidad({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  await connection();
+  const usuario = await requerirUsuario(ROLES.entidad);
+  const id = Number((await params).id);
+  if (!Number.isInteger(id)) notFound();
+  // El enlace solo ve su entidad.
+  if (usuario.rol === "enlace_entidad" && usuario.entidadId !== id) redirect(`/entidad/${usuario.entidadId}`);
+
+  const sp = await searchParams;
+  const listaAnios = await anios();
+  const anio = Number(sp.anio) || listaAnios[0];
+
+  // El ranking se calcula sobre todas las entidades; luego tomamos esta.
+  const todas = await porEntidad({ anio, sector: null, entidadId: null });
+  const e = todas.find((x) => x.entidad_id === id);
+  if (!e) {
+    const [existe] = await rows<{ nombre: string }>(`SELECT nombre FROM core.entidad WHERE id = $1`, [id]);
+    if (!existe) notFound();
+    return (
+      <main className="mx-auto max-w-3xl p-8">
+        <h1 className="text-2xl font-semibold">{existe.nombre}</h1>
+        <p className="mt-2 text-[#666666]">Esta entidad aún no ha cargado su nómina de atención a la ciudadanía.</p>
+      </main>
+    );
+  }
+  const d = diagnosticoEntidad(e);
+  const puesto = [...todas].sort((a, b) => b.pct - a.pct).findIndex((x) => x.entidad_id === id) + 1;
+  const f = { anio, sector: null, entidadId: id };
+  const [semanas, aUnPaso, listos, calif, simulado] = await Promise.all([
+    asistenciaSemanal(f),
+    personas(f, "a_un_paso", null),
+    personas(f, "listos", null),
+    rows<Calificacion>(
+      `SELECT to_char(mes, 'YYYY-MM') AS mes, sum(n)::int AS n,
+              round(sum(trato_prom * n) / sum(n), 2)::float AS trato_prom,
+              round(sum(pct_trato_bajo * n) / sum(n), 1)::float AS pct_trato_bajo,
+              round(sum(pct_no_resuelto * n) / sum(n), 1)::float AS pct_no_resuelto
+       FROM analytics.mv_entidad_calificacion_mes WHERE entidad_id = $1 GROUP BY mes ORDER BY mes`,
+      [id],
+    ),
+    rows<{ s: boolean }>(`SELECT EXISTS (SELECT 1 FROM core.vinculacion WHERE entidad_id = $1 AND fuente = 'simulado') AS s`, [id]).then((r) => r[0].s),
+  ]);
+
   return (
-    <PorConstruir
-      titulo={`Vista de entidad #${id}`}
-      persona="Persona 1"
-      items={[
-        "analytics.mv_entidad_avance: % de la planta certificado y meta del 10 %",
-        "analytics.mv_entidad_calificacion_mes (n ≥ 5)",
-        "Posición en analytics.v_ranking_entidades",
-      ]}
-    />
+    <main className="min-h-screen bg-[#f9f9f9] text-[#191919]">
+      <div className="mx-auto max-w-6xl px-6 py-8">
+        <Link href={usuario.rol === "enlace_entidad" ? "/" : `/secretaria?anio=${anio}#entidades`} className="text-sm text-[#666666] hover:text-[#191919]">← Volver</Link>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold">{e.entidad}</h1>
+            <p className="text-sm text-[#666666]">{e.sector} · {fmt(e.planta)} personas atienden a la ciudadanía · puesto {puesto} de {todas.length} en avance</p>
+          </div>
+          <Estado estado={d.estado} />
+        </div>
+
+        <FiltrosTablero anios={listaAnios} anio={anio} />
+
+        <section className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <Cifra hero etiqueta={`Certificados en ${anio}`} valor={fmt(e.certificados)} detalle={<>meta del 10 %: <b className="text-[#191919]">{fmt(e.meta)}</b>{d.faltan ? ` · faltan ${fmt(d.faltan)}` : " · cumplida"}</>}>
+            <Medidor valor={e.certificados} meta={e.meta} etiqueta={`${fmt(e.pct, 1)} % de quienes atienden (meta 10 %)`} />
+          </Cifra>
+          <Cifra etiqueta="Entrenados" valor={fmt(e.entrenados)} detalle={`${fmt(pct(e.entrenados, e.planta), 1)} % de la planta`} />
+          <Cifra etiqueta="A un paso" valor={fmt(e.a_un_paso)} detalle="2 sesiones: falta 1" />
+          <Cifra etiqueta="Listos sin emitir" valor={fmt(e.listos_sin_emitir)} detalle="3 sesiones válidas" />
+        </section>
+
+        <p className="mt-4 rounded-2xl border border-[#e7e7e7] bg-white px-5 py-4 text-sm">
+          <b>Qué hacer esta semana:</b> {d.accion}.
+        </p>
+
+        <section className="mt-4 grid gap-4 lg:grid-cols-2">
+          <Figura titulo="Personas a un paso de certificarse" lectura="Invítalas a la próxima sesión: con una más, cuentan para la meta." simulado={simulado}>
+            <ListaPersonas personas={aUnPaso} anio={anio} verEntidad={false} />
+          </Figura>
+          <Figura titulo="Listas para certificar" lectura="Ya cumplen 3 sesiones válidas: solo falta emitir el certificado." simulado={simulado}>
+            <ListaPersonas personas={listos} anio={anio} verEntidad={false} />
+          </Figura>
+        </section>
+
+        <section className="mt-4">
+          <Figura
+            titulo="Asistencias válidas por semana"
+            simulado={simulado}
+            tabla={<Tabla cabeza={["Semana", ...MODALIDADES.map((m) => m.nombre)]} numericas={[1, 2, 3]} filas={semanas.map((s) => [s.semana, fmt(s.presencial), fmt(s.virtual_sincronica), fmt(s.virtual_asincronica)])} />}
+          >
+            <div className="mb-2 flex flex-wrap gap-4 text-xs">
+              {MODALIDADES.map((m, i) => (
+                <span key={m.clave} className="inline-flex items-center gap-1.5">
+                  <span className="inline-block size-2.5 rounded-sm" style={{ background: ["#257de0", "#f47230", "#00b894"][i] }} />
+                  {m.nombre}
+                </span>
+              ))}
+            </div>
+            <BarrasApiladasSemana datos={semanas} series={MODALIDADES} />
+          </Figura>
+        </section>
+
+        {calif.length > 0 && (
+          <section className="mt-4">
+            <Figura
+              titulo="Calificación ciudadana (QR por servidor)"
+              lectura="Agregada por mes; solo se muestran meses con 5 o más calificaciones. Las calificaciones individuales son privadas de cada servidor."
+              simulado={simulado}
+              tabla={<Tabla cabeza={["Mes", "Calificaciones", "Trato", "% trato 1–3", "% no resuelto"]} numericas={[1, 2, 3, 4]} filas={calif.map((c) => [c.mes, fmt(c.n), fmt(c.trato_prom, 2), `${fmt(c.pct_trato_bajo, 1)} %`, `${fmt(c.pct_no_resuelto, 1)} %`])} />}
+            >
+              <ul className="space-y-2">
+                {calif.map((c) => (
+                  <li key={c.mes} className="grid grid-cols-[5rem_1fr_auto] items-center gap-3 text-sm">
+                    <span className="text-[#666666]">{c.mes}</span>
+                    <BarraH valor={c.pct_trato_bajo} max={Math.max(10, ...calif.map((x) => x.pct_trato_bajo))}
+                      tooltip={<>{c.mes}: {fmt(c.pct_trato_bajo, 1)} % con trato 1–3 · {fmt(c.pct_no_resuelto, 1)} % no resuelto · {fmt(c.n)} calificaciones</>} />
+                    <span className="w-28 text-right tabular-nums">{fmt(c.pct_trato_bajo, 1)} % trato 1–3</span>
+                  </li>
+                ))}
+              </ul>
+            </Figura>
+          </section>
+        )}
+      </div>
+    </main>
   );
 }
