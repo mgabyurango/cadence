@@ -9,7 +9,7 @@ export function Tarjeta({ titulo, lectura, sim, real, tabla, children }: {
 }) {
   const [verTabla, setVerTabla] = useState(false);
   return (
-    <section className="border-t-[3px] border-tinta pt-3.5">
+    <section className="min-w-0 border-t-[3px] border-tinta pt-3.5">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <h3 className="text-xl font-semibold">{titulo}</h3>

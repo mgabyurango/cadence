@@ -466,8 +466,8 @@ function Panel({ datos: D, metas, pilotoControl, tendencias, anios, inicial }: P
                     <li key={x.id} className="flex items-start gap-3 py-2.5">
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-arena font-display text-sm">{n + 1}</span>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <Link href={`/entidad/${x.id}?anio=${D.anio}`} className="truncate text-sm font-bold hover:text-ladrillo hover:underline">{x.nombre}</Link>
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                          <Link href={`/entidad/${x.id}?anio=${D.anio}`} className="min-w-0 text-sm font-bold hover:text-ladrillo hover:underline sm:truncate">{x.nombre}</Link>
                           <Estado estado={x.estado} />
                         </div>
                         <p className="text-xs text-tinta-suave">Faltan {fmt(x.faltan)} · {x.accion}</p>

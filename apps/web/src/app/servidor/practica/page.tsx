@@ -47,7 +47,7 @@ export default async function Practica({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-5 py-8 sm:px-8">
       <Link href="/" className="text-sm font-bold text-ladrillo hover:underline">← Inicio</Link>
-      <header className="flex items-end justify-between gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-xl space-y-3">
           <p className="text-xs font-bold tracking-wider text-tinta-suave uppercase">Práctica</p>
           <h1 className="text-4xl leading-tight font-semibold sm:text-5xl">Practica un poco cada día</h1>
