@@ -1,5 +1,6 @@
 import "server-only";
 
+import { academicoInstalado, nivelSql } from "@/lib/academico/instalado";
 import { rows } from "@/lib/db";
 
 // Consultas del tablero de control (Secretaría General y vista de entidad).
@@ -14,7 +15,7 @@ export const META_ENTIDAD = 0.1;
 export type Filtros = { anio: number; sector: string | null; entidadId: number | null };
 
 /** Personas vigentes que atienden a la ciudadanía, con su entidad (respeta los filtros). Usa $1 año, $2 sector, $3 entidad. */
-const PLANTA = `
+const plantaSql = (nivel: string) => `
   planta AS (
     SELECT DISTINCT ON (v.persona_id) v.persona_id, v.entidad_id, e.nombre AS entidad, e.sector
     FROM core.vinculacion v JOIN core.entidad e ON e.id = v.entidad_id
@@ -29,11 +30,14 @@ const PLANTA = `
     GROUP BY 1),
   ses AS (
     SELECT coalesce(nv.persona_id, u.persona_id) AS persona_id, coalesce(nv.n, 0) AS n, u.ultima
-    FROM academico.nivel($1::int) nv FULL JOIN ult u ON u.persona_id = nv.persona_id),
+    FROM (${nivel}) nv FULL JOIN ult u ON u.persona_id = nv.persona_id),
   cert AS (SELECT DISTINCT persona_id FROM core.certificacion WHERE anio = $1),
   base AS (
     SELECT p.*, coalesce(s.n, 0) AS n, s.ultima, (c.persona_id IS NOT NULL) AS certificado
     FROM planta p LEFT JOIN ses s USING (persona_id) LEFT JOIN cert c USING (persona_id))`;
+
+/** CTE de la planta con su avance (v2 si la base lo tiene; si no, la regla anterior de sesiones). */
+const planta = async () => plantaSql(await nivelSql());
 
 const params = (f: Filtros) => [f.anio, f.sector, f.entidadId];
 
@@ -55,7 +59,7 @@ export type Resumen = {
 
 export async function resumen(f: Filtros): Promise<Resumen> {
   const [r] = await rows<Resumen>(
-    `WITH ${PLANTA},
+    `WITH ${await planta()},
      por_entidad AS (
        SELECT entidad_id, count(*) AS planta, count(*) FILTER (WHERE certificado) AS cert
        FROM base GROUP BY 1)
@@ -94,7 +98,7 @@ export type FilaEntidad = {
 
 export async function porEntidad(f: Filtros): Promise<FilaEntidad[]> {
   return rows<FilaEntidad>(
-    `WITH ${PLANTA}
+    `WITH ${await planta()}
      SELECT entidad_id, entidad, sector,
             count(*)::int AS planta,
             count(*) FILTER (WHERE n > 0)::int AS entrenados,
@@ -115,7 +119,7 @@ export type Semana = { semana: string; presencial: number; virtual_sincronica: n
 export async function asistenciaSemanal(f: Filtros): Promise<Semana[]> {
   // Todas las semanas del año (con ceros) para que el eje de tiempo sea continuo.
   return rows<Semana>(
-    `WITH ${PLANTA},
+    `WITH ${await planta()},
      datos AS (
        SELECT date_trunc('week', s.inicio AT TIME ZONE 'America/Bogota') AS semana, s.modalidad
        FROM core.asistencia a
@@ -139,7 +143,7 @@ export type PuntoAcumulado = { semana: string; certificados: number };
 /** Certificados acumulados por semana del año. */
 export async function certificadosAcumulados(f: Filtros): Promise<PuntoAcumulado[]> {
   return rows<PuntoAcumulado>(
-    `WITH ${PLANTA},
+    `WITH ${await planta()},
      semanas AS (
        SELECT generate_series(date_trunc('week', make_date($1::int, 1, 7)),
                               least(date_trunc('week', now()), date_trunc('week', make_date($1::int, 12, 31))),
@@ -167,7 +171,7 @@ export type FilaCurso = {
 /** Desempeño por temática: qué repetir y qué revisar. */
 export async function porCurso(f: Filtros): Promise<FilaCurso[]> {
   return rows<FilaCurso>(
-    `WITH ${PLANTA},
+    `WITH ${await planta()},
      s AS (SELECT * FROM core.sesion WHERE extract(year FROM inicio AT TIME ZONE 'America/Bogota') = $1)
      SELECT c.id AS curso_id, c.nombre AS curso, c.ciclo,
             count(DISTINCT s.id)::int AS sesiones,
@@ -207,7 +211,7 @@ export type Indicadores = {
 /** Los 4 indicadores del reto (METRICAS.md §1). El uso activo y el QR solo existen donde hay piloto. */
 export async function indicadores(f: Filtros): Promise<Indicadores> {
   const [r] = await rows<Indicadores>(
-    `WITH ${PLANTA},
+    `WITH ${await planta()},
      acceso AS (   -- personas de entidades donde Confía ya está desplegado
        SELECT p.persona_id FROM planta p
        WHERE p.entidad_id IN (SELECT DISTINCT entidad_id FROM core.calificacion_ciudadana)),
@@ -263,7 +267,7 @@ const FILTRO_ESTADO: Record<Estado, string> = {
 /** Lista de personas para seguimiento (máx. 200). */
 export async function personas(f: Filtros, estado: Estado | null, q: string | null): Promise<PersonaLista[]> {
   return rows<PersonaLista>(
-    `WITH ${PLANTA}
+    `WITH ${await planta()}
      SELECT b.persona_id, p.nombre_mostrar AS nombre, b.entidad, b.entidad_id, b.n, b.certificado,
             to_char(b.ultima AT TIME ZONE 'America/Bogota', 'YYYY-MM-DD') AS ultima
      FROM base b JOIN core.persona p ON p.id = b.persona_id
@@ -341,7 +345,8 @@ export async function trayectoria(personaId: string) {
 export type Avance = { n: number; pasos_fundamentos: number; ua_cultivando: number; en_cultivando: boolean };
 
 /** Avance de una persona hacia su próximo diploma en el año (academico.nivel, db/012). */
-export async function avanceDiploma(personaId: string, anio: number): Promise<Avance> {
+export async function avanceDiploma(personaId: string, anio: number): Promise<Avance | null> {
+  if (!(await academicoInstalado())) return null;
   const [a] = await rows<Avance>(
     `SELECT coalesce(nv.n, 0) AS n, coalesce(nv.pasos_fundamentos, 0) AS pasos_fundamentos,
             coalesce(nv.ua_cultivando, 0)::float AS ua_cultivando,

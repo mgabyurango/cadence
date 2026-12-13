@@ -10,7 +10,8 @@ const MODALIDAD: Record<string, string> = {
 };
 
 export async function Trayectoria({ personaId, anio, propia }: { personaId: string; anio: number; propia?: boolean }) {
-  const [t, av] = await Promise.all([trayectoria(personaId), avanceDiploma(personaId, anio)]);
+  const [t, avance] = await Promise.all([trayectoria(personaId), avanceDiploma(personaId, anio)]);
+  const av = avance ?? { n: 0, pasos_fundamentos: 0, ua_cultivando: 0, en_cultivando: false };
   if (!t) return <p className="text-sm text-[#5F5F5F]">No encontramos a esta persona.</p>;
   const { ficha, acciones, certificados } = t;
   const cert = certificados.find((c) => c.anio === anio);
@@ -43,7 +44,7 @@ export async function Trayectoria({ personaId, anio, propia }: { personaId: stri
           {simulado && <EtiquetaSimulado />}
         </div>
 
-        <p className="mt-4 text-lg text-[#1D1D1B]">{mensaje}</p>
+        <p className="mt-4 text-lg text-[#1D1D1B]">{avance ? mensaje : cert ? mensaje : "El avance hacia el diploma aparecerá cuando la base tenga el sistema académico."}</p>
         <div className="mt-3" aria-label={`${fmt(hecho)} de ${total} ${unidad} de ${programa}`}>
           <div className="h-3 overflow-hidden rounded-full bg-[#F5F5F2]">
             <div className="h-full rounded-full bg-[#C8102E]" style={{ width: `${(100 * hecho) / total}%` }} />
