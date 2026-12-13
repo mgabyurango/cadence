@@ -4,6 +4,19 @@
 
 GovTech Hackathon 2026 · reto *Cuidadores de la Confianza* · Secretaría General de la Alcaldía Mayor de Bogotá.
 
+## Prueba la demo
+
+**https://confia-web-xi.vercel.app/login**
+
+| Para ver… | Usuario | Contraseña |
+|---|---|---|
+| Funcionaria que **empieza** la ruta | `daniela` | `daniela` |
+| Funcionario **avanzado** | `camilo` | `camilo` |
+| Secretaría General | `secretaria` | `secretaria` |
+| Enlace de entidad (Hacienda) | `enlace` | `enlace` |
+
+Los datos de la demo (avances, sesiones, calificaciones y comentarios) son **simulados**; las encuestas de satisfacción son las reales.
+
 - Propuesta, arquitectura, modelo de datos y métricas: [`docs/`](docs/README.md)
 - Reparto del trabajo del hackathon: [`TAREAS.md`](TAREAS.md)
 
@@ -66,13 +79,13 @@ Sin Docker: cualquier PostgreSQL 15+ sirve. Aplica `db/001_schema.sql`, `db/003_
 
 ## Prototipo en línea (Vercel)
 
-**https://confia-web-xi.vercel.app** · usuarios de demo con la clave igual al usuario: `daniela`, `camilo`, `secretaria`, `enlace` (solo para la demo de la hackathon).
+**https://confia-web-xi.vercel.app/login** · usuarios de demo con la clave igual al usuario: `daniela`, `camilo`, `secretaria`, `enlace` (solo para la demo de la hackathon).
 
 Equipo **cadence** en Vercel, tres piezas:
 
 | Pieza | Proyecto | Variables |
 |---|---|---|
-| Web (`apps/web`) | `confia-web` → confia-web-xi.vercel.app | `DATABASE_URL` (la pone Neon), `AI_SERVICE_URL=https://confia-ai.vercel.app`, `AI_TOKEN`, `APP_URL`, `WHATSAPP_COMUNIDAD_URL` (opcional) |
+| Web (`apps/web`) | `confia-web` → confia-web-xi.vercel.app | `DATABASE_URL` (la pone Neon), `AI_SERVICE_URL=https://confia-ai.vercel.app`, `AI_TOKEN`, `APP_URL`, `WHATSAPP_COMUNIDAD_URL` (enlace del grupo de la comunidad) |
 | IA (`services/ai`) | `confia-ai` → confia-ai.vercel.app | `ANTHROPIC_API_KEY`, `AI_TOKEN` (el mismo de la web: sin él la IA responde 401) |
 | Base | Neon `confia-db` (marketplace de Vercel) | — |
 
@@ -126,7 +139,7 @@ cd apps/web && npm run usuarios:demo     # después de cargar las encuestas (usa
 | Secretaría General | `secretaria` | `CDdLllI63DZh` |
 | Enlace de entidad (Hacienda) | `enlace` | `Ql7Rk2Vw9Hn4` |
 
-> ⚠️ Estas claves son públicas: sirven solo para la demo en local. Los avances de Daniela y Camilo son simulados (`etl/perfiles_demo.py`). Si la app se publica en internet, borra estos usuarios o cámbiales la contraseña (`npm run usuario -- --usuario daniela --nombre "..." --rol servidor` genera una nueva).
+> ⚠️ Estas claves son públicas y sirven solo para la demo en local (Docker). En la [demo en línea](https://confia-web-xi.vercel.app/login) la clave de cada usuario es igual a su nombre de usuario. Los avances de Daniela y Camilo son simulados (`etl/perfiles_demo.py`). Si la app se publica en internet, borra estos usuarios o cámbiales la contraseña (`npm run usuario -- --usuario daniela --nombre "..." --rol servidor` genera una nueva).
 
 ### Crear más usuarios
 
