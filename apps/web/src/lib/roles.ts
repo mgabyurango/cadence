@@ -23,12 +23,13 @@ export type Seccion = { href: string; titulo: string; desc: string; roles: Rol[]
 
 /** Menú principal. El QR ciudadano no aparece: lo abre la ciudadanía desde el QR, sin login. */
 export const SECCIONES: Seccion[] = [
-  { href: "/servidor/diagnostico", titulo: "Diagnóstico", desc: "10 minutos para armar tu ruta", roles: ROLES.funcionario },
+  { href: "/servidor/diagnostico", titulo: "Diagnóstico", desc: "Fundamentos, diagnóstico y tu ruta Cultivando Confianza", roles: ROLES.funcionario },
   { href: "/servidor/practica", titulo: "Liga Confía", desc: "Casos reales para practicar hoy", roles: ROLES.funcionario },
   { href: "/servidor/lucero", titulo: "Cuéntale a Lucero", desc: "Convierte tu caso en una lección", roles: ROLES.funcionario },
   { href: "/servidor/perfil", titulo: "Mi perfil", desc: "Trayectoria, Luces y calificaciones", roles: ROLES.funcionario },
   { href: "/secretaria", titulo: "Secretaría General", desc: "Tablero de control: meta, entidades, personas e indicadores", roles: ROLES.secretaria },
   { href: "/secretaria/informes", titulo: "Informes", desc: "Informes motivadores para cada entidad, listos para enviar", roles: ROLES.secretaria },
+  { href: "/secretaria/catalogo", titulo: "Catálogo", desc: "Cursos, cobertura por habilidad y agente de clasificación (equipo EHS)", roles: ROLES.secretaria },
   { href: "/secretaria/casos", titulo: "Casos por revisar", desc: "Casos que enviaron los funcionarios con Lucero", roles: ROLES.secretaria },
   { href: "/entidad", titulo: "Vista entidad", desc: "Avance de cada entidad, a quién invitar y qué falta", roles: ROLES.entidad },
 ];

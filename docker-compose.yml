@@ -19,7 +19,13 @@ services:
       - ./db/007_indicadores.sql:/docker-entrypoint-initdb.d/007_indicadores.sql:ro
       - ./db/008_sigep_feedback.sql:/docker-entrypoint-initdb.d/008_sigep_feedback.sql:ro
       - ./db/010_boletin.sql:/docker-entrypoint-initdb.d/010_boletin.sql:ro
+      - ./db/009_p2_academico.sql:/docker-entrypoint-initdb.d/009_p2_academico.sql:ro
+      - ./db/011_p2_insumos.sql:/docker-entrypoint-initdb.d/011_p2_insumos.sql:ro
+      - ./db/012_p2_certificacion_v2.sql:/docker-entrypoint-initdb.d/012_p2_certificacion_v2.sql:ro
       - ./db/seed/001_catalogos.sql:/docker-entrypoint-initdb.d/010_seed_catalogos.sql:ro
+      - ./db/seed/003_academico.sql:/docker-entrypoint-initdb.d/013_seed_academico.sql:ro
+      - ./db/seed/004_insumo_familia.sql:/docker-entrypoint-initdb.d/014_seed_insumo_familia.sql:ro
+      - ./db/seed/005_habilidades_familias.sql:/docker-entrypoint-initdb.d/015_seed_habilidades_familias.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U confia"]
       interval: 5s

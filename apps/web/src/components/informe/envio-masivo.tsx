@@ -115,7 +115,7 @@ export function EnvioMasivo({ anio, filas, correoReal, migracionPendiente }: { a
           <span className="mr-1 text-xs font-bold uppercase tracking-wider text-[#5F5F5F]">Elegir</span>
           <button type="button" className={chip} onClick={() => elegir(() => true)}>Todas ({filas.length})</button>
           <button type="button" className={chip} onClick={() => elegir((f) => f.estado === "critico" || f.estado === "riesgo")}>Lejos de la meta</button>
-          <button type="button" className={chip} onClick={() => elegir((f) => f.estado === "cerca")}>Se cierran con 1 sesión</button>
+          <button type="button" className={chip} onClick={() => elegir((f) => f.estado === "cerca")}>Se cierran con quienes están a un paso</button>
           <button type="button" className={chip} onClick={() => elegir((f) => f.estado === "cumple")}>Cumplen</button>
           <button type="button" className={chip} onClick={() => elegir((f) => !informes.get(f.id))}>Sin informe</button>
           <button type="button" className="px-2 text-sm font-semibold text-[#C8102E] hover:underline" onClick={() => setSel(new Set())}>Ninguna</button>

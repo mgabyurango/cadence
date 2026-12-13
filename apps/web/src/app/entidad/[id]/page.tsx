@@ -106,8 +106,8 @@ export default async function Entidad({
             <Medidor valor={e.certificados} meta={e.meta} etiqueta={`${fmt(e.pct, 1)} % de quienes atienden (meta 10 %)`} />
           </Cifra>
           <Cifra etiqueta="Entrenados" valor={fmt(e.entrenados)} detalle={`${fmt(pct(e.entrenados, e.planta), 1)} % de la planta`} />
-          <Cifra etiqueta="A un paso" valor={fmt(e.a_un_paso)} detalle="2 sesiones: falta 1" />
-          <Cifra etiqueta="Listos sin emitir" valor={fmt(e.listos_sin_emitir)} detalle="3 sesiones válidas" />
+          <Cifra etiqueta="A un paso" valor={fmt(e.a_un_paso)} detalle="les falta 1 paso para su diploma" />
+          <Cifra etiqueta="Listos sin diploma" valor={fmt(e.listos_sin_emitir)} detalle="cumplen los requisitos" />
         </section>
 
         <p className="mt-4 rounded-3xl border border-[#E6E6E6] bg-white px-5 py-4 text-sm">
@@ -115,10 +115,10 @@ export default async function Entidad({
         </p>
 
         <section className="mt-4 grid gap-4 lg:grid-cols-2">
-          <Figura titulo="Personas a un paso de certificarse" lectura="Invítalas a la próxima sesión: con una más, cuentan para la meta." simulado={simulado}>
+          <Figura titulo="Personas a un paso de certificarse" lectura="Acompáñalas: con un curso, la evaluación integradora o 2 UA más reciben su diploma y cuentan para la meta." simulado={simulado}>
             <ListaPersonas personas={aUnPaso} anio={anio} verEntidad={false} />
           </Figura>
-          <Figura titulo="Listas para certificar" lectura="Ya cumplen 3 sesiones válidas: solo falta emitir el certificado." simulado={simulado}>
+          <Figura titulo="Cumplen los requisitos" lectura="El diploma se emite solo al completar; si aparece alguien aquí, revisa su registro." simulado={simulado}>
             <ListaPersonas personas={listos} anio={anio} verEntidad={false} />
           </Figura>
         </section>

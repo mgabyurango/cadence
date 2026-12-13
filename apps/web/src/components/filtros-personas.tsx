@@ -6,8 +6,8 @@ import type { Estado } from "@/lib/tablero";
 
 const ORDEN: { clave: Estado; nombre: string }[] = [
   { clave: "a_un_paso", nombre: "A un paso" },
-  { clave: "listos", nombre: "Listos sin emitir" },
-  { clave: "una", nombre: "Con 1 sesión" },
+  { clave: "listos", nombre: "Cumplen, sin diploma" },
+  { clave: "una", nombre: "En curso" },
   { clave: "certificados", nombre: "Certificados" },
   { clave: "sin_iniciar", nombre: "Sin iniciar" },
 ];

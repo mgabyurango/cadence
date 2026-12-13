@@ -54,10 +54,8 @@ export async function datosTablero(anio: number): Promise<DatosTablero> {
          SELECT DISTINCT ON (v.persona_id) v.persona_id, v.entidad_id, v.canal, v.tipo
          FROM core.vinculacion v WHERE v.hasta IS NULL AND v.atiende_ciudadania
          ORDER BY v.persona_id, v.desde DESC),
-       ses AS (
-         SELECT a.persona_id, count(DISTINCT a.sesion_id)::int AS n
-         FROM core.asistencia a JOIN core.sesion s ON s.id = a.sesion_id
-         WHERE a.valida AND extract(year FROM s.inicio AT TIME ZONE 'America/Bogota') = $1 GROUP BY 1),
+       -- Avance hacia el diploma (certificación v2, db/012): 0 sin iniciar, 1 en curso, 2 a un paso, 3 cumple
+       ses AS (SELECT persona_id, n FROM academico.nivel($1::int)),
        ultimo_mes AS (SELECT date_trunc('month', max(en)) AS mes FROM core.actividad WHERE extract(year FROM en) = $1)
        SELECT pl.persona_id AS id, pl.entidad_id, pl.canal, pl.tipo,
               coalesce(p.fecha_inicio_atencion > make_date($1::int - 1, 12, 31) - 365, false) AS nuevo,

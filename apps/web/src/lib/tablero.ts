@@ -3,10 +3,12 @@ import "server-only";
 import { rows } from "@/lib/db";
 
 // Consultas del tablero de control (Secretaría General y vista de entidad).
-// Regla oficial: una persona se certifica con ≥ 3 sesiones válidas en el año;
-// una entidad cumple cuando certifica al menos al 10 % de quienes atienden a la ciudadanía.
+// Certificación v2 (docs/academico/): una persona se certifica al recibir su diploma de Fundamentos de la Confianza
+// o de Cultivando Confianza; cada diploma queda en core.certificacion (db/012). El avance hacia el próximo diploma
+// sale de academico.nivel(año): 0 sin iniciar, 1 en curso, 2 a un paso, 3 cumple los requisitos.
+// Una entidad cumple cuando certifica al menos al 10 % de quienes atienden a la ciudadanía.
 
-export const SESIONES_PARA_CERTIFICAR = 3;
+export const NIVEL_CERTIFICABLE = 3;
 export const META_ENTIDAD = 0.1;
 
 export type Filtros = { anio: number; sector: string | null; entidadId: number | null };
@@ -20,11 +22,14 @@ const PLANTA = `
       AND ($2::text IS NULL OR e.sector = $2)
       AND ($3::int IS NULL OR e.id = $3)
     ORDER BY v.persona_id, v.desde DESC),
-  ses AS (
-    SELECT a.persona_id, count(DISTINCT a.sesion_id)::int AS n, max(s.inicio) AS ultima
+  ult AS (
+    SELECT a.persona_id, max(s.inicio) AS ultima
     FROM core.asistencia a JOIN core.sesion s ON s.id = a.sesion_id
     WHERE a.valida AND extract(year FROM s.inicio AT TIME ZONE 'America/Bogota') = $1
     GROUP BY 1),
+  ses AS (
+    SELECT coalesce(nv.persona_id, u.persona_id) AS persona_id, coalesce(nv.n, 0) AS n, u.ultima
+    FROM academico.nivel($1::int) nv FULL JOIN ult u ON u.persona_id = nv.persona_id),
   cert AS (SELECT DISTINCT persona_id FROM core.certificacion WHERE anio = $1),
   base AS (
     SELECT p.*, coalesce(s.n, 0) AS n, s.ultima, (c.persona_id IS NOT NULL) AS certificado
@@ -59,9 +64,9 @@ export async function resumen(f: Filtros): Promise<Resumen> {
        (SELECT count(*) FROM base WHERE n > 0)::int AS entrenados,
        (SELECT count(*) FROM base WHERE n = 1)::int AS una,
        (SELECT count(*) FROM base WHERE n = 2)::int AS a_un_paso,
-       (SELECT count(*) FROM base WHERE n >= ${SESIONES_PARA_CERTIFICAR})::int AS certificables,
+       (SELECT count(*) FROM base WHERE n >= ${NIVEL_CERTIFICABLE})::int AS certificables,
        (SELECT count(*) FROM base WHERE certificado)::int AS certificados,
-       (SELECT count(*) FROM base WHERE n >= ${SESIONES_PARA_CERTIFICAR} AND NOT certificado)::int AS listos_sin_emitir,
+       (SELECT count(*) FROM base WHERE n >= ${NIVEL_CERTIFICABLE} AND NOT certificado)::int AS listos_sin_emitir,
        (SELECT coalesce(sum(ceil(${META_ENTIDAD} * planta)), 0) FROM por_entidad)::int AS meta,
        (SELECT coalesce(sum(least(cert, ceil(${META_ENTIDAD} * planta))), 0) FROM por_entidad)::int AS cubiertos,
        (SELECT count(*) FROM por_entidad)::int AS entidades,
@@ -95,7 +100,7 @@ export async function porEntidad(f: Filtros): Promise<FilaEntidad[]> {
             count(*) FILTER (WHERE n > 0)::int AS entrenados,
             count(*) FILTER (WHERE n = 2)::int AS a_un_paso,
             count(*) FILTER (WHERE certificado)::int AS certificados,
-            count(*) FILTER (WHERE n >= ${SESIONES_PARA_CERTIFICAR} AND NOT certificado)::int AS listos_sin_emitir,
+            count(*) FILTER (WHERE n >= ${NIVEL_CERTIFICABLE} AND NOT certificado)::int AS listos_sin_emitir,
             ceil(${META_ENTIDAD} * count(*))::int AS meta,
             round(100.0 * count(*) FILTER (WHERE certificado) / count(*), 1)::float AS pct
      FROM base GROUP BY 1, 2, 3
@@ -249,7 +254,7 @@ export type Estado = "a_un_paso" | "listos" | "certificados" | "una" | "sin_inic
 
 const FILTRO_ESTADO: Record<Estado, string> = {
   a_un_paso: "n = 2",
-  listos: `n >= ${SESIONES_PARA_CERTIFICAR} AND NOT certificado`,
+  listos: `n >= ${NIVEL_CERTIFICABLE} AND NOT certificado`,
   certificados: "certificado",
   una: "n = 1",
   sin_iniciar: "n = 0",
@@ -331,6 +336,21 @@ export async function trayectoria(personaId: string) {
     ),
   ]);
   return { ficha, acciones, certificados };
+}
+
+export type Avance = { n: number; pasos_fundamentos: number; ua_cultivando: number; en_cultivando: boolean };
+
+/** Avance de una persona hacia su próximo diploma en el año (academico.nivel, db/012). */
+export async function avanceDiploma(personaId: string, anio: number): Promise<Avance> {
+  const [a] = await rows<Avance>(
+    `SELECT coalesce(nv.n, 0) AS n, coalesce(nv.pasos_fundamentos, 0) AS pasos_fundamentos,
+            coalesce(nv.ua_cultivando, 0)::float AS ua_cultivando,
+            EXISTS (SELECT 1 FROM academico.diploma d WHERE d.persona_id = $1 AND d.programa = 'fundamentos'
+                    AND d.emitido_en < make_timestamptz($2::int, 1, 1, 0, 0, 0, 'America/Bogota')) AS en_cultivando
+     FROM (SELECT 1) x LEFT JOIN academico.nivel($2::int) nv ON nv.persona_id = $1`,
+    [personaId, anio],
+  );
+  return a;
 }
 
 export { diagnosticoEntidad, type EstadoMeta } from "@/lib/diagnostico";
