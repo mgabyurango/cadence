@@ -13,17 +13,31 @@ function parar() {
   temporizador = null;
 }
 
+// Lucero cambia de expresión según la pausa.
+const LUCERO = {
+  inicio: ["feliz", null, "Soy Lucero. ¿Te tomas una pausa corta?"],
+  respirar: ["pensativa", "Respira conmigo", "Despacio, sin forzar."],
+  grounding: ["sorprendida", "Mira a tu alrededor", "Volvamos al aquí y al ahora."],
+  activa: ["ejercicio", "¡A moverse!", "Tu cuerpo también atiende todo el día."],
+  minuto: ["confundida", "Yo tampoco lo sé todo", "Y no pasa nada."],
+  fin: ["celebrando", "¡Lo lograste!", "Nos vemos en la próxima pausa."],
+};
+
 function ir(vista) {
   parar();
+  const [cara, titulo, dice] = LUCERO[vista];
+  $("lucero").src = `lucero/${cara}.png`;
+  $("saludo").textContent = titulo ?? saludo(new Date().getHours());
+  $("dice").textContent = dice;
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== vista;
   if (vista === "respirar") prepararRespirar();
   if (vista === "grounding") prepararGrounding();
   if (vista === "activa") prepararActiva();
   if (vista === "inicio") mostrarConteo();
-  const titulo = $(vista).querySelector("h1");
-  if (titulo) {
-    titulo.tabIndex = -1;
-    titulo.focus();
+  const encabezado = $(vista).querySelector("h1");
+  if (encabezado) {
+    encabezado.tabIndex = -1;
+    encabezado.focus();
   }
 }
 

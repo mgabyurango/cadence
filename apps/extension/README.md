@@ -31,6 +31,7 @@ Para ver un aviso sin esperar una hora: en `chrome://extensions`, en la tarjeta 
 | `pausas.js` | Contenido y lógica pura (fases de respiración, avisos, conteo). Se prueba con `npm test` (`node --test`, sin dependencias) |
 | `popup.html`, `popup.css`, `popup.js` | El popup; con `?ventana=1` se abre como ventana desde el aviso |
 | `background.js` | Service worker: programa la alarma y muestra el aviso |
-| `lucero.svg` | **Lucero provisional** (estrella de la marca Bogotá con carita). Cuando esté el dibujo oficial (tarea 3.6), reemplaza este archivo y vuelve a generar `iconos/*.png` (16, 32, 48 y 128 px, fondo transparente) |
+| `lucero/*.png` | Expresiones de Lucero (dibujo oficial), 256 px con fondo transparente: feliz (inicio), pensativa (respirar), sorprendida (aterrizar), ejercicio (pausa activa), confundida («deme un minuto»), celebrando (al terminar) y cansada (aviso). Recortadas de la hoja de personaje y limpias de restos de texto |
+| `iconos/*.png` | Ícono de la barra (16, 32, 48 y 128 px), hecho con `lucero/feliz.png` |
 
 Respeta `prefers-reduced-motion`: sin animación del círculo ni de la barra.

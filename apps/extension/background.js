@@ -27,7 +27,7 @@ chrome.alarms.onAlarm.addListener(async (alarma) => {
   await chrome.storage.local.set({ avisos: avisos + 1 });
   chrome.notifications.create(AVISO, {
     type: "basic",
-    iconUrl: "iconos/128.png",
+    iconUrl: "lucero/cansada.png",
     title: "Lucero",
     message: mensajeAviso(avisos),
     buttons: [{ title: "Hacer una pausa" }, { title: "Ahora no" }],
