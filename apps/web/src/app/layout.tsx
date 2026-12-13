@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
-      <body className="min-h-screen bg-amber-50/40 text-zinc-900 antialiased">
+      <body className="min-h-screen bg-[#F5F5F2] text-[#1D1D1B] antialiased">
         {/* Lee la sesión: va dentro de Suspense para no bloquear el resto de la página */}
         <Suspense fallback={null}>
           <Encabezado />

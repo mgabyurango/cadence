@@ -10,7 +10,7 @@ Objetivo de la demo: mostrar el ciclo completo del reto (se entrena → ve su tr
 | `db/seed/001_catalogos.sql` | 15 habilidades, 17 cursos del Plan 2026, 10 preguntas de diagnóstico, 3 casos publicados |
 | `etl/cargar_encuestas.py` | Carga 12.977 respuestas ciudadanas reales (presencial, telefónico, virtual). Se puede repetir sin duplicar |
 | `etl/simular_piloto.py` | ✅ Datos **simulados** marcados: 8.713 personas en 55 entidades, sesiones 2025–2026, asistencias, certificaciones, feedback, recordación, actividad y QR en 5 entidades piloto. Daniela queda con 2 sesiones en 2026 y certificada en 2025. `--borrar` limpia todo lo simulado |
-| `/secretaria` | ✅ Tablero de control: meta del 10 % por entidad, embudo, ritmo semanal por modalidad, avance y acción sugerida por entidad, temáticas, 4 indicadores, línea base real |
+| `/secretaria` | ✅ Tablero interactivo con paleta Bogotá (`components/tablero/`): filtros combinables de persona (sector, entidad, canal, vinculación, experiencia) y de sesión (modalidad, ciclo, temática, meses), clic en gráficos para filtrar, filtros en la URL para compartir la vista, pestañas Resumen / Entidades / Formación / Ciudadanía, "Ver tabla" en cada gráfico. Los datos llegan compactos (`lib/tablero-datos.ts`) y se agregan en el navegador |
 | `/secretaria/personas` y `/secretaria/personas/[id]` | ✅ Seguimiento: a un paso, listos sin emitir, 1 sesión, certificados; trayectoria de cada persona |
 | `/entidad/[id]` | ✅ Vista de entidad (el enlace solo ve la suya): a quién invitar, listos, asistencias, QR agregado n ≥ 5 |
 | `/servidor/perfil` | ✅ Trayectoria propia ("Tienes 2 acciones completas y te falta 1"); falta lo de Persona 2 |
