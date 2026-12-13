@@ -32,6 +32,7 @@ docker compose up -d db
 ./scripts/descargar_insumos.sh
 python3 -m venv .venv && .venv/bin/pip install -r etl/requirements.txt
 .venv/bin/python etl/cargar_encuestas.py   # ~13.000 respuestas ciudadanas, sep–dic 2026
+.venv/bin/python etl/simular_piloto.py     # datos SIMULADOS de entrenamiento para los tableros (después de npm run usuarios:demo)
 
 # 3. Servicio de IA (en otra terminal)
 .venv/bin/pip install -r services/ai/requirements.txt
