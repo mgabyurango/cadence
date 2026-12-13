@@ -5,6 +5,8 @@
 import { useEffect, useState } from "react";
 import type { Informe } from "@/lib/informes";
 import { informeTexto } from "@/lib/informe-texto";
+import { fechaLarga } from "@/lib/formato";
+import { leerJson } from "./leer-json";
 import { VistaInforme } from "./vista";
 
 const PASOS = [
@@ -53,9 +55,9 @@ export function BotonInforme({
     setCargando(true); setError(null); setAviso(null); setPaso(0); setAbierto(true);
     try {
       const res = await fetch("/api/informes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entidadId, anio }) });
-      const data = await res.json();
+      const data = await leerJson<Informe>(res);
       if (!res.ok) throw new Error(data.error ?? "No se pudo generar");
-      setInforme(data);
+      setInforme(data as Informe);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo generar");
     } finally {
@@ -67,12 +69,12 @@ export function BotonInforme({
     if (!informe) return;
     setError(null);
     const res = await fetch(`/api/informes/${informe.id}/envio`, { method: "POST" });
-    const data = await res.json();
+    const data = await leerJson<{ estado: "enviado" | "en_cola"; destinatarios: { correo: string }[] }>(res);
     if (!res.ok) return setError(data.error ?? "No se pudo enviar");
-    setInforme({ ...informe, enviado_en: new Date().toISOString(), destinatarios: data.destinatarios.map((d: { correo: string }) => d.correo) });
+    setInforme({ ...informe, enviado_en: new Date().toISOString(), destinatarios: (data.destinatarios ?? []).map((d) => d.correo) });
     setAviso(data.estado === "enviado"
-      ? `Enviado a ${data.destinatarios.length} enlace(s).`
-      : `Quedó en cola para ${data.destinatarios.length} enlace(s): falta configurar el buzón de Microsoft 365 (GRAPH_MAIL_SENDER).`);
+      ? `Enviado a ${data.destinatarios?.length ?? 0} enlace(s).`
+      : `Quedó en cola para ${data.destinatarios?.length ?? 0} enlace(s): falta configurar el buzón de Microsoft 365 (GRAPH_MAIL_SENDER).`);
   }
 
   async function copiar(texto: string, que: string) {
@@ -108,7 +110,7 @@ export function BotonInforme({
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#5F5F5F]">Informe para la entidad</p>
                 <p className="text-sm text-[#5F5F5F]">
-                  {informe?.enviado_en ? `Enviado el ${new Date(informe.enviado_en).toLocaleDateString("es-CO")}` : informe ? `Borrador del ${new Date(informe.creado_en).toLocaleDateString("es-CO")}` : ""}
+                  {informe?.enviado_en ? `Enviado el ${fechaLarga(informe.enviado_en)}` : informe ? `Borrador del ${fechaLarga(informe.creado_en)}` : ""}
                 </p>
               </div>
               <button type="button" onClick={() => setAbierto(false)} disabled={cargando} className="rounded-full px-3 py-1 text-2xl leading-none hover:bg-[#F5F5F2]" aria-label="Cerrar">×</button>

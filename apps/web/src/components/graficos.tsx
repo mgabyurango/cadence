@@ -4,6 +4,7 @@
 // separación 2px, grilla tenue, un solo eje, tooltip al pasar el mouse y tabla equivalente aparte.
 
 import { useState } from "react";
+import { numero } from "@/lib/formato";
 
 export const COLOR = {
   ink: "#1D1D1B",
@@ -17,7 +18,7 @@ export const COLOR = {
   azulOscuro: "#8A0C20",
 };
 
-const fmt = (n: number) => n.toLocaleString("es-CO");
+const fmt = (n: number) => numero(n);
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fechaCorta = (iso: string) => {
   const [, m, d] = iso.split("-").map(Number);
